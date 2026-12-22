@@ -1,0 +1,4092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基于构件化的嵌入式系统设计——STM32F103C8T6 外设与例程思路全书</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --card-sub: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+      --purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --success: #15803d;
+      --success-light: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-light: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --text: #1e293b;
+      --text-soft: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-text: #e2e8f0;
+      --code-border: #334155;
+      --sidebar-w: 288px;
+      --topbar-h: 62px;
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-sub: #1e293b;
+      --primary: #60a5fa;
+      --primary-dark: #3b82f6;
+      --primary-light: #172554;
+      --primary-border: #1d4ed8;
+      --accent: #2dd4bf;
+      --accent-light: #042f2e;
+      --accent-border: #115e59;
+      --purple: #a78bfa;
+      --purple-light: #2e1065;
+      --purple-border: #5b21b6;
+      --success: #4ade80;
+      --success-light: #052e16;
+      --success-border: #166534;
+      --warn: #fbbf24;
+      --warn-light: #451a03;
+      --warn-border: #92400e;
+      --danger: #f87171;
+      --danger-light: #450a0a;
+      --danger-border: #991b1b;
+      --text: #e2e8f0;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      --code-bg: #020617;
+      --code-header: #0f172a;
+      --code-border: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 14.5px;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      z-index: 300;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+    }
+    body.dark .topbar { background: rgba(17, 24, 39, 0.94); }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .app-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      flex-shrink: 0;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .view-tab {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .view-tab:hover { background: var(--primary-light); color: var(--primary); }
+    .view-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box {
+      width: 205px;
+      padding: 6px 28px 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s, width 0.2s;
+    }
+    .search-box:focus { border-color: var(--primary); width: 235px; }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: none;
+      padding: 0 4px;
+      line-height: 1;
+    }
+    .search-clear.show { display: block; }
+
+    .progress-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-light);
+      border: 1px solid var(--success-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tool-btn {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* 侧边栏 */
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 12px 36px;
+      z-index: 200;
+      transition: transform 0.22s ease;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .progress-card {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(29, 78, 216, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .sb-section { margin-bottom: 14px; }
+    .sb-heading {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sb-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 12.6px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+      margin-bottom: 2px;
+    }
+    .sb-item:hover { background: var(--primary-light); color: var(--primary); }
+    .sb-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 700;
+    }
+    .sb-item .sb-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .sb-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .sb-item.done .sb-tag {
+      background: var(--success-light);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    /* 主内容区 */
+    .main {
+      margin-left: var(--sidebar-w);
+      padding: calc(var(--topbar-h) + 22px) 26px 70px;
+      max-width: 1280px;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 搜索状态栏 */
+    .search-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--warn-light);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .search-banner.show { display: flex; }
+
+    /* Hero 区域 */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .hero p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      opacity: 0.94;
+      max-width: 820px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .stat-box .num { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .stat-box .lbl { font-size: 12px; opacity: 0.9; }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: calc(var(--topbar-h) + 18px);
+    }
+    .card.highlight-flash {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-blue { background: var(--primary-light); color: var(--primary); border-color: var(--primary-border); }
+    .b-teal { background: var(--accent-light); color: var(--accent); border-color: var(--accent-border); }
+    .b-purple { background: var(--purple-light); color: var(--purple); border-color: var(--purple-border); }
+    .b-green { background: var(--success-light); color: var(--success); border-color: var(--success-border); }
+    .b-amber { background: var(--warn-light); color: var(--warn); border-color: var(--warn-border); }
+    .b-red { background: var(--danger-light); color: var(--danger); border-color: var(--danger-border); }
+
+    .mastered-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .mastered-toggle:hover { border-color: var(--success); color: var(--success); }
+    .mastered-toggle input { accent-color: var(--success); cursor: pointer; margin: 0; }
+    .mastered-toggle.checked {
+      background: var(--success-light);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    h3.sec-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    h3.sec-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--primary);
+    }
+
+    /* 网格与信息块 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .mini-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .mini-box h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .mini-box p, .mini-box ul {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .mini-box ul { padding-left: 18px; }
+    .mini-box li { margin-bottom: 3px; }
+
+    /* 黄金五步流程条 */
+    .step-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin: 10px 0 6px;
+    }
+    .step-node {
+      position: relative;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .step-node .st-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .step-node .st-desc {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    /* 提示框 */
+    .callout {
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 12px 0;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .callout strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .callout ul { margin: 4px 0 0; padding-left: 18px; }
+    .callout li { margin-bottom: 3px; }
+    .c-warn { background: var(--warn-light); border-color: var(--warn-border); color: var(--warn); }
+    .c-warn ul, .c-warn p { color: var(--text-soft); }
+    .c-info { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary); }
+    .c-info ul, .c-info p { color: var(--text-soft); }
+    .c-tip { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+    .c-tip ul, .c-tip p { color: var(--text-soft); }
+    .c-danger { background: var(--danger-light); border-color: var(--danger-border); color: var(--danger); }
+    .c-danger ul, .c-danger p { color: var(--text-soft); }
+
+    /* 表格 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      background: var(--card);
+    }
+    th, td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-sub);
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--primary-light); }
+
+    code.inline {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      font-size: 12.2px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    /* 筛选条 */
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-chip {
+      cursor: pointer;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.14s;
+    }
+    .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 代码面板与语法高亮 */
+    .code-panel {
+      border: 1px solid var(--code-border);
+      border-radius: 11px;
+      overflow: hidden;
+      margin-top: 10px;
+      background: var(--code-bg);
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--code-header);
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--code-border);
+      flex-wrap: wrap;
+    }
+    .code-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .code-tab {
+      cursor: pointer;
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      transition: all 0.14s;
+    }
+    .code-tab:hover { color: #f8fafc; background: rgba(255,255,255,0.08); }
+    .code-tab.active {
+      color: #fff;
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+    .copy-btn {
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .code-pane { display: none; }
+    .code-pane.active { display: block; }
+    .code-pane pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      font-size: 12.6px;
+      line-height: 1.62;
+      color: var(--code-text);
+      tab-size: 4;
+    }
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-str { color: #86efac; }
+    .tok-pp  { color: #c084fc; }
+    .tok-kw  { color: #60a5fa; font-weight: 600; }
+    .tok-ty  { color: #2dd4bf; }
+    .tok-num { color: #fbbf24; }
+    .tok-mac { color: #f472b6; }
+
+    /* SVG 容器 */
+    .diagram-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .diagram-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* 构件装配清单 */
+    .bom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .bom-item {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12.3px;
+    }
+    .bom-item .bom-dir {
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .bom-item .bom-files {
+      color: var(--text-soft);
+      font-family: Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.5;
+    }
+
+    /* 思考步骤列表 */
+    .idea-list {
+      margin: 6px 0;
+      padding-left: 0;
+      list-style: none;
+    }
+    .idea-list li {
+      position: relative;
+      padding: 7px 12px 7px 34px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 7px;
+      font-size: 13.2px;
+      color: var(--text-soft);
+    }
+    .idea-list li .idea-idx {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .idea-list li strong { color: var(--text); }
+
+    /* 实验室表单与交互组件 */
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .field input[type="number"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-family: Consolas, monospace;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .field input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .lab-output {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .metric {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .metric .m-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .metric .m-val { font-size: 17px; font-weight: 800; color: var(--primary); font-family: Consolas, monospace; }
+
+    /* 数码管模拟器 */
+    .seg-board {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      background: #0b1120;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .seg-digit svg { display: block; }
+    .seg-meta {
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    /* CAN 位表格 */
+    .bit-grid {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(38px, 1fr));
+      gap: 4px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+    .bit-cell {
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 2px;
+      background: var(--card-sub);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .bit-cell .b-idx { font-size: 10px; color: var(--muted); }
+    .bit-cell .b-val { font-weight: 800; font-size: 14px; }
+    .bit-cell.match { background: var(--success-light); border-color: var(--success-border); color: var(--success); }
+    .bit-cell.ignore { background: var(--card-sub); border-color: var(--border); color: var(--muted); opacity: 0.8; }
+    .bit-cell.fail { background: var(--danger-light); border-color: var(--danger-border); color: var(--danger); }
+
+    /* 装配向导复选 */
+    .wizard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .wiz-chk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      cursor: pointer;
+      font-size: 12.8px;
+      font-weight: 700;
+      transition: all 0.14s;
+      user-select: none;
+    }
+    .wiz-chk:hover { border-color: var(--primary); }
+    .wiz-chk.selected {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .wiz-chk input { accent-color: var(--primary); margin: 0; }
+
+    /* 移动端遮罩 */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 180;
+    }
+    .backdrop.show { display: block; }
+
+    @media (max-width: 1080px) {
+      .topbar-center .view-tab { padding: 5px 8px; font-size: 12px; }
+      .search-box { width: 150px; }
+      .search-box:focus { width: 175px; }
+      .app-badge { display: none; }
+    }
+    @media (max-width: 860px) {
+      .menu-toggle { display: inline-block; }
+      .sidebar { transform: translateX(-100%); box-shadow: 4px 0 20px rgba(0,0,0,0.2); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: calc(var(--topbar-h) + 14px) 14px 60px; }
+      .topbar-center { display: none; }
+      .progress-pill { display: none; }
+      .search-box { width: 140px; }
+      .search-box:focus { width: 160px; }
+      .bit-grid { grid-template-columns: repeat(11, 36px); }
+    }
+
+    /* 高亮搜索词 */
+    .search-empty {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      display: none;
+    }
+    .search-empty.show { display: block; }
+
+    /* 快速视图切换条（移动端可见） */
+    .mobile-tabs {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 860px) {
+      .mobile-tabs { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部固定栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" title="展开目录">☰ 目录</button>
+      <div class="app-title">
+        <span>STM32 构件化嵌入式设计 · 思路全书</span>
+        <span class="app-badge">STM32F103C8T6 · 64MHz</span>
+      </div>
+    </div>
+
+    <nav class="topbar-center" id="topbarTabs">
+      <button class="view-tab active" data-view="overview">总览架构</button>
+      <button class="view-tab" data-view="peripherals">外设编程思路 (9)</button>
+      <button class="view-tab" data-view="examples">全书例程拆解 (13)</button>
+      <button class="view-tab" data-view="labs">交互实验室 (4)</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-box" placeholder="搜索外设 / 函数 / 引脚 / 概念..." />
+        <button id="searchClear" class="search-clear" title="清空搜索">×</button>
+      </div>
+      <span class="progress-pill" id="topProgressPill">已掌握 0/22</span>
+      <button class="tool-btn" id="themeToggle" title="切换浅色/深色主题">🌙 深色</button>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- 左侧导航栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-card">
+      <div class="progress-head">
+        <span>学习掌握进度</span>
+        <span id="sbProgressText">0 / 22 (0%)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="sbProgressFill"></div>
+      </div>
+      <div class="progress-actions">
+        <span>自动保存至本地浏览器</span>
+        <button class="link-btn" id="resetProgressBtn">重置进度</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading"><span>总览与规范</span></div>
+      <button class="sb-item active" data-view="overview" data-target="sec-arch">
+        <span class="sb-label">构件化三层架构与七目录</span>
+      </button>
+      <button class="sb-item" data-view="overview" data-target="sec-five-step">
+        <span class="sb-label">通用黄金五步编程法</span>
+      </button>
+      <button class="sb-item" data-view="overview" data-target="sec-pinout">
+        <span class="sb-label">实验板引脚与跳线速查</span>
+      </button>
+      <button class="sb-item" data-view="overview" data-target="sec-soft">
+        <span class="sb-label">06_Soft 通用软件工具箱</span>
+      </button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading"><span>九大外设编写思路</span><span id="pDoneCnt">0/9</span></div>
+      <div id="sbPeripherals"></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading"><span>八大项目 · 13个例程思路</span><span id="eDoneCnt">0/13</span></div>
+      <div id="sbExamples"></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading"><span>交互式演练实验室</span><span>4</span></div>
+      <button class="sb-item" data-view="labs" data-target="lab-timer">
+        <span class="sb-label">Timer/SysTick/PWM 计算仿真</span>
+      </button>
+      <button class="sb-item" data-view="labs" data-target="lab-adc">
+        <span class="sb-label">ADC换算 & TM1637数码管</span>
+      </button>
+      <button class="sb-item" data-view="labs" data-target="lab-can">
+        <span class="sb-label">CAN 11位过滤掩码实验台</span>
+      </button>
+      <button class="sb-item" data-view="labs" data-target="lab-wizard">
+        <span class="sb-label">构件化工程搭积木装配向导</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main" id="main">
+    <div class="mobile-tabs" id="mobileTabs">
+      <button class="filter-chip active" data-view="overview">总览架构</button>
+      <button class="filter-chip" data-view="peripherals">外设思路(9)</button>
+      <button class="filter-chip" data-view="examples">例程拆解(13)</button>
+      <button class="filter-chip" data-view="labs">交互实验室(4)</button>
+    </div>
+
+    <div class="search-banner" id="searchBanner">
+      <span id="searchBannerText"></span>
+      <button class="tool-btn" id="clearSearchBanner">退出搜索</button>
+    </div>
+
+    <!-- ==================== 视图1：总览架构 ==================== -->
+    <section class="view-section active" id="view-overview">
+      <div class="hero">
+        <h1>《基于构件化的嵌入式系统设计——STM32微控制器》</h1>
+        <p>
+          机械工业出版社 · 索明何、邢海霞、王宜怀、丁晓磊 著（ISBN 978-7-111-73324-9）。
+          本交互式全书严格依据配套工程资源 <code style="background:rgba(255,255,255,0.18);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;">03-Software</code> 与 20240608 版硬件引脚表整理，
+          系统拆解 <strong>9 大外设编程思路</strong> 与 <strong>13 个配套示例代码思路</strong>，并内置 4 个可实时计算的交互式实验室。
+        </p>
+        <div class="hero-stats">
+          <div class="stat-box"><div class="num">STM32F103C8T6</div><div class="lbl">LQFP48 · Cortex-M3 内核</div></div>
+          <div class="stat-box"><div class="num">64 MHz</div><div class="lbl">HSI/2 × 16 · APB1=32MHz</div></div>
+          <div class="stat-box"><div class="num">9 大外设</div><div class="lbl">底层构件 + 应用外设构件</div></div>
+          <div class="stat-box"><div class="num">8 项目 · 13 例程</div><div class="lbl">01Readme ~ 13Readme 全覆盖</div></div>
+        </div>
+      </div>
+
+      <!-- 构件化三层架构与七目录 -->
+      <article class="card searchable" id="sec-arch" data-keywords="架构 七目录 01_Doc 02_Core 03_MCU 04_Driver 05_App 06_Soft 07_Source includes.h main.c isr.c 时钟">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">一、构件化三层软件架构与七目录工程规范</h2>
+            <div class="card-subtitle">“搭积木”设计哲学：寄存器封装在底层，业务编排在应用层，换板/换芯片只需替换对应构件</div>
+          </div>
+          <span class="badge b-blue">核心思想</span>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 300" width="880" height="300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- 应用层 -->
+            <rect x="20" y="16" width="840" height="62" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="40" y="42" font-size="14" font-weight="800" fill="#1e40af">应用层软件构件（07_Source）—— 你每次写实验真正修改的 3 个文件</text>
+            <rect x="40" y="50" width="210" height="22" rx="6" fill="#2563eb"/>
+            <text x="145" y="65" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">includes.h（工程总头文件）</text>
+            <rect x="268" y="50" width="265" height="22" rx="6" fill="#1d4ed8"/>
+            <text x="400" y="65" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">xxx_main.c（初始化 + 主循环 for(;;)）</text>
+            <rect x="551" y="50" width="285" height="22" rx="6" fill="#1e40af"/>
+            <text x="693" y="65" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">xxx_isr.c（中断服务程序 · 标志驱动）</text>
+
+            <line x1="250" y1="78" x2="250" y2="104" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="630" y1="78" x2="630" y2="104" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- 应用外设构件 & 通用软件构件 -->
+            <rect x="20" y="106" width="465" height="66" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+            <text x="38" y="130" font-size="13.5" font-weight="800" fill="#0f766e">应用外设软件构件（05_App）—— 屏蔽外部器件电路与时序</text>
+            <text x="38" y="154" font-size="12" font-family="Consolas,monospace" fill="#115e59">light.c/h · sw.c/h · tm1637_led_kb.c/h · ds18b20.c/h</text>
+
+            <rect x="505" y="106" width="355" height="66" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+            <text x="523" y="130" font-size="13.5" font-weight="800" fill="#6d28d9">通用软件构件（06_Soft）—— 与硬件无关算法</text>
+            <text x="523" y="154" font-size="12" font-family="Consolas,monospace" fill="#4c1d95">common.c/h · printf.c/h · ValueType.c/h</text>
+
+            <line x1="250" y1="172" x2="250" y2="196" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="680" y1="172" x2="680" y2="196" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- MCU底层驱动构件 -->
+            <rect x="20" y="198" width="840" height="52" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="38" y="220" font-size="13.5" font-weight="800" fill="#b45309">MCU 底层驱动构件（04_Driver）—— 屏蔽 STM32F103 寄存器细节，提供标准 API（.h + .lib/.c）</text>
+            <text x="38" y="240" font-size="12" font-family="Consolas,monospace" fill="#92400e">gpio · timer · systick · uart · timer_pwm_incap · adc · spi · can</text>
+
+            <!-- 芯片与内核层 -->
+            <rect x="20" y="260" width="410" height="32" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <text x="225" y="280" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">03_MCU：startup_stm32f10x_md.s · stm32f10x.h · system_stm32f10x.c</text>
+            <rect x="450" y="260" width="410" height="32" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <text x="655" y="280" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">02_Core：core_cm3.h · cmsis_armcc.h · core_cmInstr/Func.h</text>
+          </svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>目录</th><th>角色定位</th><th>包含文件（实测自 03-Software）</th><th>开发时的操作习惯</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code class="inline">01_Doc</code></td><td>项目说明文档</td><td><code class="inline">01Readme_light.txt</code> ~ <code class="inline">13Readme_can.txt</code></td><td>新建工程前先看对应 Readme 的构件清单与连线说明</td></tr>
+              <tr><td><code class="inline">02_Core</code></td><td>CMSIS 内核支撑</td><td><code class="inline">core_cm3.h</code>, <code class="inline">cmsis_armcc.h</code>, <code class="inline">core_cmFunc.h</code>, <code class="inline">core_cmInstr.h</code>, <code class="inline">core_cmSimd.h</code></td><td>原样加入工程，<strong>禁止修改</strong></td></tr>
+              <tr><td><code class="inline">03_MCU</code></td><td>启动与系统时钟</td><td><code class="inline">startup_stm32f10x_md.s</code>, <code class="inline">stm32f10x.h</code>, <code class="inline">system_stm32f10x.c/h</code></td><td>决定中断向量函数名与默认 64MHz 时钟，<strong>通常不改</strong></td></tr>
+              <tr><td><code class="inline">04_Driver</code></td><td>MCU 底层驱动构件</td><td><code class="inline">gpio(.c/.h/.lib)</code>；<code class="inline">timer</code>/<code class="inline">systick</code>/<code class="inline">uart</code>/<code class="inline">timer_pwm_incap</code>/<code class="inline">adc</code>/<code class="inline">spi</code>/<code class="inline">can</code>（<code class="inline">.h + .lib</code>）</td><td>按需勾选加入 Keil 工程；注意只有 <code class="inline">gpio.c</code> 提供源码</td></tr>
+              <tr><td><code class="inline">05_App</code></td><td>板载/外部器件构件</td><td><code class="inline">light.c/h</code>, <code class="inline">sw.c/h</code>, <code class="inline">tm1637_led_kb.c/h</code>, <code class="inline">ds18b20.c/h</code></td><td>换硬件引脚或共阴/共阳极性时只需改 <code class="inline">.h</code> 宏定义</td></tr>
+              <tr><td><code class="inline">06_Soft</code></td><td>通用软件构件</td><td><code class="inline">common.c/h</code>, <code class="inline">printf.c/h</code>, <code class="inline">ValueType.c/h</code></td><td><code class="inline">common</code> 必加；需要串口打印加 <code class="inline">printf</code>，浮点数加 <code class="inline">ValueType</code></td></tr>
+              <tr><td><code class="inline">07_Source</code></td><td>应用层源代码</td><td><code class="inline">includes.h</code>, <code class="inline">xxx_main.c</code>, <code class="inline">xxx_isr.c</code></td><td><strong>所有业务逻辑都在这里编写</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout c-info">
+          <strong>🔑 时钟树关键数值（务必背熟，计算定时/PWM/波特率的唯一基准）</strong>
+          <p style="margin:0;">
+            <code class="inline">system_stm32f10x.c</code> 启用了 <code class="inline">#define HSI_PLL_SYSCLK</code> 和 <code class="inline">#define SYSCLK_FREQ_64MHz</code>：
+            内部 HSI 8MHz ÷ 2 × 16 = <strong>64MHz</strong>。因此：
+            <code class="inline">SYSTEM_CLK = AHB_CLK = CORE_CLK = APB2_CLK = 64MHz</code>，<code class="inline">APB1_CLK = 32MHz</code>（但 APB1 上的 TIM2/3/4 经 2 倍频后输入时钟仍为 64MHz）。
+            本教材底层构件统一将 Timer 64 分频为 <strong>1MHz（1µs/拍）</strong>；SysTick 直接使用内核 <strong>64MHz</strong>（最大约 262ms）；ADC 时钟配置为 <strong>8MHz</strong>。
+          </p>
+        </div>
+      </article>
+
+      <!-- 通用黄金五步编程法 -->
+      <article class="card searchable" id="sec-five-step" data-keywords="五步 编程法 编写思路 模板 includes.h 关总中断 开总中断 标志位 for(;;) volatile">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">二、本书所有例程通用的“黄金五步编程法”</h2>
+            <div class="card-subtitle">掌握这个骨架，就能快速读懂或写出任意一个 STM32 构件化实验工程</div>
+          </div>
+          <span class="badge b-teal">方法论</span>
+        </div>
+
+        <div class="step-flow">
+          <div class="step-node">
+            <div class="step-num">1</div>
+            <div class="st-title">搭积木 · 配总头文件</div>
+            <div class="st-desc">按 Readme 把 <code class="inline">.c/.lib</code> 加入工程，在 <code class="inline">includes.h</code> 中集中包含头文件、定义全局标志位与宏。</div>
+          </div>
+          <div class="step-node">
+            <div class="step-num">2</div>
+            <div class="st-title">关总中断 · 集中初始化</div>
+            <div class="st-desc">在 <code class="inline">main()</code> 开头执行 <code class="inline">DISABLE_INTERRUPTS;</code>，依次调用各构件 <code class="inline">xxx_init()</code>，防止配置半途中被中断打断。</div>
+          </div>
+          <div class="step-node">
+            <div class="step-num">3</div>
+            <div class="st-title">开外设中断 · 开总中断</div>
+            <div class="st-desc">如需中断，调用 <code class="inline">xxx_int_enable()</code> 开启模块中断与 NVIC，最后执行 <code class="inline">ENABLE_INTERRUPTS;</code>。</div>
+          </div>
+          <div class="step-node">
+            <div class="step-num">4</div>
+            <div class="st-title">主循环非阻塞调度</div>
+            <div class="st-desc">进入 <code class="inline">for(;;)</code>，查询软件标志位或外部输入，执行耗时计算、显示刷新、串口打印等业务并及时清标志。</div>
+          </div>
+          <div class="step-node">
+            <div class="step-num">5</div>
+            <div class="st-title">ISR 快进快出 · 仅置标志</div>
+            <div class="st-desc">在 <code class="inline">xxx_isr.c</code> 中先查中断标志→清标志→收/发关键数据→置位标志；<strong>禁止</strong>在中断里调用 <code class="inline">Delay_ms</code> 或长 <code class="inline">printf</code>。</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="mini-box">
+            <h4>为什么共享变量要用 <code class="inline">vuint8 / vuint16</code>？</h4>
+            <p><code class="inline">common.h</code> 把 <code class="inline">volatile unsigned char</code> 定义为 <code class="inline">vuint8</code>。当某个变量（如定时标志 <code class="inline">time_flag</code>、串口接收值 <code class="inline">recv_data</code>）在 ISR 中修改、在 <code class="inline">main()</code> 中读取时，若不加 <code class="inline">volatile</code>，编译器开启优化后可能把变量缓存在寄存器里，导致主循环永远读不到新值。</p>
+          </div>
+          <div class="mini-box">
+            <h4>J-Flash 下载与实验板安全操作</h4>
+            <ul>
+              <li>将 Keil 编译生成的 <code class="inline">..\Objects\STM32F103.hex</code> 写入 MCU 后，<strong>重新上电</strong>或在 J-Flash 点击 <code class="inline">Target → Manual Programming → Start Application</code> 即可运行。</li>
+              <li><strong>严禁</strong>将 5V、3.3V 与 GND 短路；Micro-USB 供电前须先断开 SWD 下载器。</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 实验板引脚与跳线速查 -->
+      <article class="card searchable" id="sec-pinout" data-keywords="引脚 分配表 STM32F103C8T6 PA0 PA1 PA2 PA3 PA4 PA5 PA6 PA7 PA8 PA9 PA10 PA11 PA12 PA13 PA14 PA15 PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7 PB8 PB9 PB10 PB11 PB12 PB13 PB14 PB15 PC13 PC14 PC15 PD0 PD1 JMP1 JMP2 JMP3">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">三、实验板核心引脚功能与跳线帽速查表（20240608版）</h2>
+            <div class="card-subtitle">对照硬件原理图与 <code class="inline">04_Driver/*.h</code>、<code class="inline">05_App/*.h</code> 核实，杜绝“引脚接错/复用了SWD”的低级问题</div>
+          </div>
+          <span class="badge b-amber">硬件必查</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>外设/器件</th><th>宏名 / 映射组</th><th>MCU 引脚</th><th>电平/电气特性</th><th>硬件注意点与复用冲突提示</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>小灯 LIGHT1</td><td><code class="inline">LIGHT1 / TIMER2_CH1</code></td><td><strong>PA0</strong></td><td>低电平亮 (<code class="inline">LIGHT_ON=0</code>)</td><td>实验板已将 PA0 与 LIGHT1 直连，可直接做 PWM 呼吸灯</td></tr>
+              <tr><td>小灯 LIGHT2 / 3</td><td><code class="inline">LIGHT2 / LIGHT3</code></td><td><strong>PA1 / PA2</strong></td><td>低电平亮</td><td>也分别复用为 <code class="inline">TIM2_CH2/CH3</code> 及 <code class="inline">USART2_RTS/TX</code></td></tr>
+              <tr><td>PWM 引出</td><td><code class="inline">TIMER2_CH4</code></td><td><strong>PA3</strong></td><td>3.3V 推挽复用输出</td><td>单排针引出，做输入捕获实验时用杜邦线连到 PA8</td></tr>
+              <tr><td>TM1637 数码管/键盘</td><td><code class="inline">TM1637_CLK / DIO</code></td><td><strong>PA4 / PA5</strong></td><td>双线类I2C串行</td><td>DIO 在读按键期间需动态切为 GPIO 上拉输入再切回输出</td></tr>
+              <tr><td>DS18B20 测温</td><td><code class="inline">DS18B20</code></td><td><strong>PA10</strong></td><td>单总线（1-Wire）</td><td>⚠️ <code class="inline">07Readme</code> 旧文字写 PTA12，以 <code class="inline">ds18b20.h</code> 与 2024 引脚表 <strong>PA10</strong> 为准</td></tr>
+              <tr><td>开关 SW1~SW3</td><td><code class="inline">SW1 / SW2 / SW3</code></td><td><strong>PC13 / PC14 / PC15</strong></td><td>内部上拉，低电平闭合</td><td><code class="inline">SW_CLOSE=0</code>, <code class="inline">SW_OPEN=1</code>；PC13~15 仅作低速输入/小电流</td></tr>
+              <tr><td>蜂鸣器 BZ</td><td>板载有源/无源</td><td><strong>PB1</strong></td><td>可复用 <code class="inline">TIM3_CH4</code></td><td>亦复用为 <code class="inline">ADC12_IN9</code></td></tr>
+              <tr><td>ADC 默认通道</td><td><code class="inline">ADC12_IN8</code></td><td><strong>PB0</strong></td><td>0~3.3V 模拟输入</td><td><strong>JMP2 短路帽</strong>默认将电位器接 PB0；测 PA6 等需拔帽用杜邦线连接</td></tr>
+              <tr><td>输入捕获 INCAP</td><td><code class="inline">TIMER1_CH1</code></td><td><strong>PA8</strong></td><td>单排针引出</td><td>TIM1 为高级定时器，通道中断函数名为 <code class="inline">TIM1_CC_IRQHandler</code></td></tr>
+              <tr><td>UART1（调试口）</td><td><code class="inline">UART1_GROUP = 2</code></td><td><strong>PB6(TX) / PB7(RX)</strong></td><td>3.3V TTL</td><td><code class="inline">printf.h</code> 默认 <code class="inline">UART_Debug=UART1</code>；接 USB-TTL 时 <strong>TX↔RX 交叉</strong></td></tr>
+              <tr><td>UART3</td><td><code class="inline">UART3_GROUP = 1</code></td><td><strong>PB10(TX) / PB11(RX)</strong></td><td>3.3V TTL</td><td>单排针引出，可用于双串口扩展</td></tr>
+              <tr><td>SPI1（重映射）</td><td><code class="inline">SPI1_GROUP = 2</code></td><td><strong>PA15 / PB3 / PB4 / PB5</strong></td><td>NSS/SCK/MISO/MOSI</td><td>占用 JTAG 引脚，底层需禁用 JTAG 保留 SWD</td></tr>
+              <tr><td>SPI2</td><td><code class="inline">SPI2_GROUP = 1</code></td><td><strong>PB12 / PB13 / PB14 / PB15</strong></td><td>NSS/SCK/MISO/MOSI</td><td>单排针引出，双机实验常选 SPI1 主 ↔ SPI2 从</td></tr>
+              <tr><td>CAN1（重映射）</td><td><code class="inline">CAN1_GROUP = 2</code></td><td><strong>PB8(RX) / PB9(TX)</strong></td><td>经收发器接 CAN-H/L</td><td><strong>JMP3 短路帽</strong>选终端电阻；≥3 节点时中间节点须拔掉 JMP3</td></tr>
+              <tr><td>SWD / BOOT</td><td>系统最小引脚</td><td><strong>PA13/14, PB2, BOOT0</strong></td><td>保留禁用改动</td><td><strong>JMP1</strong> 设 <code class="inline">BOOT1:BOOT0=00</code>（片内 Flash 启动）；切勿把 PA13/14 当普通 IO</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 06_Soft 通用软件工具箱 -->
+      <article class="card searchable" id="sec-soft" data-keywords="common.h common.c printf.h ValueType.h DoubleToStr Delay_us Delay_ms SecAdd1 int_digit MPSort datas_ave datas_mid BSET BCLR BGET BRVS myprintf">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">四、<code class="inline">06_Soft</code> 通用软件构件速查（写实验省一半代码）</h2>
+            <div class="card-subtitle">这些函数与硬件寄存器解耦，可在任意 STM32 项目里直接复用</div>
+          </div>
+          <span class="badge b-purple">06_Soft</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-box">
+            <h4><code class="inline">common.h / common.c</code></h4>
+            <ul>
+              <li>位操作宏：<code class="inline">BSET/BCLR/BGET/BRVS(R,bit)</code></li>
+              <li>开关总中断：<code class="inline">DISABLE_INTERRUPTS</code> / <code class="inline">ENABLE_INTERRUPTS</code></li>
+              <li>软件延时：<code class="inline">Delay_us(t)</code>、<code class="inline">Delay_ms(t)</code>（基于 64MHz 空循环）</li>
+              <li>时间进位：<code class="inline">SecAdd1(uint8 b[])</code>（24h 时分秒数组）</li>
+              <li>整数位数：<code class="inline">int_digit(uint32 num)</code></li>
+              <li>排序与滤波：<code class="inline">MPSort</code>、<code class="inline">datas_ave</code>、<code class="inline">datas_mid</code></li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <h4><code class="inline">printf.h / printf.c</code></h4>
+            <ul>
+              <li>通过 <code class="inline">#define printf myprintf</code> 重定向到 <code class="inline">UART_Debug</code>（默认 <code class="inline">UART1</code>）</li>
+              <li>内部调用 <code class="inline">uart_send1(UART_Debug, data)</code></li>
+              <li><strong>仅支持</strong> <code class="inline">%d %u %x %X %o %c %s %p</code></li>
+              <li>⚠️ <strong>不支持 <code class="inline">%f</code> 浮点格式化</strong>！</li>
+            </ul>
+          </div>
+          <div class="mini-box">
+            <h4><code class="inline">ValueType.h / ValueType.c</code></h4>
+            <ul>
+              <li><code class="inline">DoubleToStr(double num, uint8 n, uint8 *buf)</code></li>
+              <li>将实数转为保留 <code class="inline">n</code> 位小数的字符串</li>
+              <li>配套 <code class="inline">printf("%s", buf)</code> 实现浮点数串口输出</li>
+              <li>常见用途：输入捕获频率/占空比、ADC 电压值打印</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout c-warn">
+          <strong>⚠️ 源码实测小瑕疵提醒（<code class="inline">common.c</code> &amp; <code class="inline">gpio.c</code> &amp; <code class="inline">ValueType.c</code>）</strong>
+          <ul>
+            <li><code class="inline">common.c</code> 中 <code class="inline">datas_ave(b, n)</code> 循环内写成了 <code class="inline">ave = sum / n;</code>（整数相除截断，且每轮重复除），若需要高精度小数平均，建议自己在应用层用 <code class="inline">float</code> 求和后再除。</li>
+            <li><code class="inline">gpio.c</code> 中 <code class="inline">gpio_out_speed()</code> 操作 <code class="inline">CRH</code> 时未减 <code class="inline">8</code>（<code class="inline">pin*4</code> 应为 <code class="inline">(pin-8)*4</code>），若设置 8~15 号引脚输出速度请留意该 bug；常规默认中速 <code class="inline">gpio_init()</code> 无此问题。</li>
+            <li><code class="inline">ValueType.c</code> 第 9 行包含 <code class="inline">#include "valueType.h"</code>（小写 v），在 Windows 下正常，移植到 Linux 大小写敏感环境需改为 <code class="inline">"ValueType.h"</code>。</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 视图2：外设编程思路（JS渲染） ==================== -->
+    <section class="view-section" id="view-peripherals">
+      <div class="filter-bar" id="periFilters">
+        <span style="font-size:12.5px;font-weight:700;color:var(--muted);">按类别筛选：</span>
+        <button class="filter-chip active" data-cat="all">全部外设 (9)</button>
+        <button class="filter-chip" data-cat="io">GPIO与板载器件</button>
+        <button class="filter-chip" data-cat="timer">定时与PWM/捕获</button>
+        <button class="filter-chip" data-cat="analog">模拟采集ADC</button>
+        <button class="filter-chip" data-cat="comm">串行通信与总线</button>
+      </div>
+      <div id="peripheralsContainer"></div>
+    </section>
+
+    <!-- ==================== 视图3：13个示例代码思路（JS渲染） ==================== -->
+    <section class="view-section" id="view-examples">
+      <div class="filter-bar" id="exFilters">
+        <span style="font-size:12.5px;font-weight:700;color:var(--muted);">按项目筛选：</span>
+        <button class="filter-chip active" data-proj="all">全部例程 (13)</button>
+        <button class="filter-chip" data-proj="1">项目一 GPIO</button>
+        <button class="filter-chip" data-proj="2">项目二 定时中断</button>
+        <button class="filter-chip" data-proj="3">项目三 综合应用</button>
+        <button class="filter-chip" data-proj="4">项目四 UART</button>
+        <button class="filter-chip" data-proj="5">项目五 PWM/捕获</button>
+        <button class="filter-chip" data-proj="6">项目六 ADC</button>
+        <button class="filter-chip" data-proj="7">项目七 SPI</button>
+        <button class="filter-chip" data-proj="8">项目八 CAN</button>
+      </div>
+      <div id="examplesContainer"></div>
+    </section>
+
+    <!-- ==================== 视图4：交互实验室 ==================== -->
+    <section class="view-section" id="view-labs">
+      <!-- 实验1：Timer / SysTick / PWM 计算与波形仿真器 -->
+      <article class="card searchable" id="lab-timer" data-keywords="Timer SysTick PWM 计算 仿真 周期 占空比 频率 CCR ARR 64MHz 1MHz">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">实验室 1：Timer / SysTick / PWM 参数计算与波形仿真器</h2>
+            <div class="card-subtitle">实时验证 <code class="inline">timer_init</code>、<code class="inline">systick_init</code>、<code class="inline">timer_pwm_init</code> 的合法范围与实际波形</div>
+          </div>
+          <span class="badge b-blue">实时仿真</span>
+        </div>
+
+        <div class="lab-controls">
+          <div class="field">
+            <label for="simMode">外设模式</label>
+            <select id="simMode">
+              <option value="timer">Timer 基本定时 (1~65536 us)</option>
+              <option value="systick">SysTick 内核定时 (1~262 ms)</option>
+              <option value="pwm">Timer PWM 输出 (100~65535 us)</option>
+            </select>
+          </div>
+          <div class="field" id="simPeriodWrap">
+            <label for="simPeriod" id="simPeriodLbl">定时周期 time_us (us)</label>
+            <input type="number" id="simPeriod" value="2000" min="1" max="65536" />
+          </div>
+          <div class="field" id="simDutyWrap" style="display:none;">
+            <label for="simDuty">高电平占空比 duty (%): <span id="simDutyVal">35</span>%</label>
+            <input type="range" id="simDuty" min="0" max="100" value="35" />
+          </div>
+          <div class="field" id="simPolWrap" style="display:none;">
+            <label for="simPol">PWM 极性 &amp; 对齐</label>
+            <select id="simPol">
+              <option value="PWM_P|PWM_EDGE">正极性 PWM_P / 边沿对齐</option>
+              <option value="PWM_N|PWM_EDGE">负极性 PWM_N / 边沿对齐</option>
+              <option value="PWM_P|PWM_CENTER">正极性 PWM_P / 中心对齐</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lab-output" id="simMetrics"></div>
+        <div class="diagram-box" id="simWaveform"></div>
+        <div class="code-panel">
+          <div class="code-bar">
+            <span style="color:#94a3b8;font-size:12px;font-family:Consolas,monospace;">自动生成的构件调用代码</span>
+            <button class="copy-btn" data-copy-target="simCodeOut">复制代码</button>
+          </div>
+          <div class="code-pane active"><pre id="simCodeOut"></pre></div>
+        </div>
+      </article>
+
+      <!-- 实验2：ADC 电压换算 & TM1637 四位数码管模拟器 -->
+      <article class="card searchable" id="lab-adc" data-keywords="ADC 电压表 TM1637 数码管 LED_table 笔形码 0~4095 3.3V 小数点">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">实验室 2：ADC 采样电压换算 &amp; TM1637 四位数码管模拟器</h2>
+            <div class="card-subtitle">拖动模拟电位器，同步查看 12 位 ADC 转换值、电压计算过程、小数点下标偏移（+10）及段码</div>
+          </div>
+          <span class="badge b-teal">软硬联动</span>
+        </div>
+
+        <div class="lab-controls">
+          <div class="field">
+            <label for="adcRaw">12 位 ADC 采样值 <code class="inline">ad_val</code> (0~4095)：<strong id="adcRawText">2048</strong></label>
+            <input type="range" id="adcRaw" min="0" max="4095" value="2048" />
+          </div>
+          <div class="field">
+            <label for="adcVref">参考电压 Vref (V)</label>
+            <input type="number" id="adcVref" value="3.3" step="0.1" min="1.8" max="5.0" />
+          </div>
+          <div class="field">
+            <label for="segMode">TM1637 显示内容</label>
+            <select id="segMode">
+              <option value="volt">电压值（X.XXX V，第1位加小数点）</option>
+              <option value="raw">ADC 原始值（0000~4095）</option>
+              <option value="temp">温度演示（+25.6℃ / -12.5℃）</option>
+            </select>
+          </div>
+          <div class="field" id="tempDemoWrap" style="display:none;">
+            <label for="tempDemoVal">模拟 DS18B20 温度 (℃)：<strong id="tempDemoText">25.6</strong></label>
+            <input type="range" id="tempDemoVal" min="-550" max="1250" value="256" />
+          </div>
+        </div>
+
+        <div class="lab-output" id="adcMetrics"></div>
+        <div class="seg-board" id="segBoard"></div>
+        <div class="table-wrap" id="segTableWrap"></div>
+      </article>
+
+      <!-- 实验3：CAN 11位过滤器掩码逐位匹配实验台 -->
+      <article class="card searchable" id="lab-can" data-keywords="CAN 掩码 过滤器 RecvID FilterMask 标准帧 11位 0x7FF 匹配">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">实验室 3：CAN 11位标准帧过滤器与掩码逐位匹配实验台</h2>
+            <div class="card-subtitle">验证 <code class="inline">can_init(BaudRate, RecvID, FilterMask)</code> 规则：掩码位=1 必须严格相等，掩码位=0 忽略该位</div>
+          </div>
+          <span class="badge b-purple">协议实验</span>
+        </div>
+
+        <div class="lab-controls">
+          <div class="field">
+            <label for="canRecvId">期望接收 RecvID (十六进制 0x000~0x7FF)</label>
+            <input type="text" id="canRecvId" value="0x123" />
+          </div>
+          <div class="field">
+            <label for="canMask">掩码 FilterMask (1有关 / 0无关)</label>
+            <input type="text" id="canMask" value="0x7F0" />
+          </div>
+          <div class="field">
+            <label for="canTxId">对方发送帧 ID (测试是否通过过滤)</label>
+            <input type="text" id="canTxId" value="0x12A" />
+          </div>
+          <div class="field">
+            <label for="canPreset">快速预设</label>
+            <select id="canPreset">
+              <option value="custom">自定义</option>
+              <option value="exact">精确匹配单节点 (0x123 / 0x7FF / 0x123)</option>
+              <option value="group">接收整组 0x120~0x12F (0x123 / 0x7F0 / 0x12A)</option>
+              <option value="all">接收全部报文 (0x000 / 0x000 / 0x555)</option>
+              <option value="reject">被拒收示例 (0x123 / 0x7FF / 0x124)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="canResultBanner" class="callout c-tip"></div>
+        <div style="font-size:12.2px;color:var(--muted);font-weight:700;margin-top:8px;">逐位比较（bit10 → bit0）：第1行 RecvID | 第2行 Mask | 第3行 TxID</div>
+        <div class="bit-grid" id="canBitGrid"></div>
+      </article>
+
+      <!-- 实验4：构件化工程“搭积木”装配向导 -->
+      <article class="card searchable" id="lab-wizard" data-keywords="装配 向导 includes.h 搭积木 文件清单 工程 创建 构件">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">实验室 4：构件化工程“搭积木”装配向导</h2>
+            <div class="card-subtitle">勾选你的课程设计要用的功能，自动生成 Keil 工程文件清单、所需头文件 <code class="inline">includes.h</code> 及引脚冲突检查</div>
+          </div>
+          <span class="badge b-green">工程生成器</span>
+        </div>
+
+        <div class="wizard-grid" id="wizardChecks"></div>
+        <div id="wizardConflict"></div>
+        <div class="bom-grid" id="wizardBom"></div>
+        <div class="code-panel">
+          <div class="code-bar">
+            <span style="color:#94a3b8;font-size:12px;font-family:Consolas,monospace;">07_Source / includes.h（自动生成）</span>
+            <button class="copy-btn" data-copy-target="wizardIncludesOut">复制 includes.h</button>
+          </div>
+          <div class="code-pane active"><pre id="wizardIncludesOut"></pre></div>
+        </div>
+      </article>
+    </section>
+
+    <div class="search-empty" id="searchEmpty">
+      <div style="font-size:32px;margin-bottom:6px;">🔍</div>
+      <div style="font-weight:700;font-size:15px;">当前视图下没有匹配的内容</div>
+      <div style="font-size:13px;margin-top:4px;">试试切换到“外设编程思路”或“全书例程拆解”，或者换个关键词（如 <code class="inline">PWM</code>、<code class="inline">PB0</code>、<code class="inline">滤波</code>、<code class="inline">can_init</code>）。</div>
+    </div>
+  </main>
+
+  <script>
+  // =========================================================================
+  // 数据层 1：九大外设编写思路（严格对齐 D:\第1次课需要下载的资源\03-Software）
+  // =========================================================================
+  const PERIPHERALS = [
+    {
+      id: "p-gpio",
+      cat: "io",
+      title: "P1. GPIO 通用输入输出与小灯/开关构件",
+      subtitle: "一切外设的基础：用位掩码编码端口与引脚，分离底层寄存器与器件有效电平",
+      badges: ["04_Driver: gpio.c/h", "05_App: light.c/h, sw.c/h", "PA0~PA2 / PC13~PC15"],
+      keywords: "GPIO light sw gpio_init gpio_set gpio_get gpio_reverse gpio_pull gpio_out_speed CRL CRH BSRR BRR ODR IDR JTAG AFIO PA0 PC13",
+      hardware: [
+        "端口与引脚统一编码为 16 位整型 <code>(端口<<8) | 引脚号</code>，例如 <code>PTA|0</code> 表示 PA0（<code>0x0000</code>），<code>PTC|13</code> 表示 PC13（<code>0x020D</code>）。",
+        "可用引脚：PA0~PA12、PA15，PB0~PB1、PB3~PB15，PC13~PC15，PD0~PD1。注意 <strong>PA13/PA14</strong> 为 SWD 调试口、<strong>PB2</strong> 为 BOOT1，不可误用。",
+        "板载小灯 <code>LIGHT1~3 = PA0~PA2</code>，低电平点亮（<code>LIGHT_ON=0</code>）；板载开关 <code>SW1~3 = PC13~PC15</code>，启用内部上拉，低电平闭合（<code>SW_CLOSE=0</code>）。"
+      ],
+      encapsulation: "源码 <code>gpio.c</code> 是整个 <code>04_Driver</code> 唯一公开实现源码的底层构件，非常值得精读：作者建立基地址指针数组 <code>GPIO_ARR[] = {GPIOA, GPIOB, GPIOC, GPIOD}</code>，内部函数 <code>gpio_port_pin()</code> 拆解高低字节后，自动使能 APB2 时钟 <code>1 << (port+2)</code>；遇到 PA15/PB3/PB4 自动开启 AFIO 并关闭 JTAG（保留 SWD）；遇到 PD0/PD1 自动重映射。配置方向操作 <code>CRL/CRH</code>，写电平优先使用原子寄存器 <code>BSRR/BRR</code>（避免读-改-写竞争）。应用层 <code>light.c</code> 与 <code>sw.c</code> 再进一步屏蔽“低电平有效”与“必须开上拉”的硬件细节。",
+      steps: [
+        { t: "明确硬件接法", d: "确认器件接哪几个引脚、是输入还是输出、高电平还是低电平有效。" },
+        { t: "封装应用构件", d: "仿照 <code>light.h</code>/<code>sw.h</code> 用宏定义引脚与逻辑状态，隔离电路极性。" },
+        { t: "输出初始化", d: "调用 <code>gpio_init(pin, GPIO_OUT, 初始电平)</code>（默认推挽+中速10MHz）。" },
+        { t: "输入初始化+上拉", d: "调用 <code>gpio_init(pin, GPIO_IN, 1)</code> 后紧跟 <code>gpio_pull(pin, PULL_UP)</code>。" },
+        { t: "读写或翻转", d: "输出用 <code>gpio_set/gpio_reverse</code>；输入用 <code>gpio_get</code> 并结合软件消抖。" }
+      ],
+      apis: [
+        ["void gpio_init(uint16 port_pin, uint8 dir, uint8 state)", "配置为推挽输出或输入；输入时 state 填 0/1 均可", "gpio_init((PTB|5), GPIO_OUT, 1);"],
+        ["void gpio_set(uint16 port_pin, uint8 state)", "通过 BSRR/BRR 原子置 1 或清 0", "gpio_set((PTA|0), 0);"],
+        ["uint8 gpio_get(uint16 port_pin)", "读取 IDR 寄存器对应位，返回 0 或 1", "st = gpio_get((PTC|13));"],
+        ["void gpio_reverse(uint16 port_pin)", "读 ODR 判断当前电平后通过 BSRR/BRR 翻转", "gpio_reverse((PTA|1));"],
+        ["void gpio_pull(uint16 port_pin, uint8 pull_select)", "配置 CNF=10 并用 BSRR/BRR 选 PULL_UP/PULL_DOWN", "gpio_pull((PTC|13), PULL_UP);"],
+        ["void gpio_out_speed(uint16 port_pin, uint8 speed)", "设置输出速度（LOW/MEDIUM/HIGH_SPEED）", "gpio_out_speed((PTB|5), HIGH_SPEED);"],
+        ["light_init / light_control / light_change", "小灯语义封装：LIGHT_ON(0) / LIGHT_OFF(1)", "light_control(LIGHT1, LIGHT_ON);"],
+        ["sw_init / sw_get", "开关语义封装：内部自动调用 gpio_pull 上拉", "if(sw_get(SW1)==SW_CLOSE)"]
+      ],
+      pitfalls: [
+        "<strong>输入引脚悬空抖动：</strong>调用 <code>gpio_init(..., GPIO_IN, 1)</code> 只是浮空输入，接机械开关时<strong>必须</strong>再调 <code>gpio_pull(pin, PULL_UP)</code>（或使用 <code>sw_init()</code>）。",
+        "<strong>误踩 SWD 引脚：</strong>PA13/PA14 一旦被配置为普通 GPIO，SWD 下载器将失联，必须按住复位键重新下载。",
+        "<strong>源码 bug 提醒：</strong><code>gpio.c</code> 的 <code>gpio_out_speed()</code> 在处理 <code>pin >= 8</code>（CRH 寄存器）时漏写了 <code>(pin-8)*4</code>，请勿对高 8 位引脚调用此函数。"
+      ]
+    },
+    {
+      id: "p-timer",
+      cat: "timer",
+      title: "P2. Timer 通用定时器基本定时",
+      subtitle: "告别死等 Delay_ms！用 1µs 硬件节拍产生精准定时中断，解放 CPU 并发能力",
+      badges: ["04_Driver: timer.h/.lib", "1MHz 计数时钟", "1~65536 us"],
+      keywords: "TIMER timer_init timer_update_int_enable timer_uif_get timer_uif_clear TIM1_UP_IRQHandler TIM2_IRQHandler TIM3_IRQHandler TIM4_IRQHandler UIF 更新中断",
+      hardware: [
+        "STM32F103C8T6 内含 4 个 16 位定时器：<code>TIMER1</code>（高级）、<code>TIMER2/3/4</code>（通用）。",
+        "虽然 APB1 为 32MHz，但硬件自动 2 倍频给 TIM2~4 提供 64MHz；构件内部统一进行 <strong>64 分频</strong>，得到 <strong>TIMER_CLK = 1MHz（每拍 1µs）</strong>。",
+        "由于寄存器是 16 位（计数范围 1~65536），单次定时上限为 <strong>65536 µs（≈65.5 ms）</strong>。想要定时 500ms、1s，需在中断里用<strong>软件计数器累加</strong>（如 50ms × 10 = 500ms）。"
+      ],
+      encapsulation: "底层构件 <code>timer.lib</code> 屏蔽了 RCC 使能、PSC 预分频（64-1）、ARR 自动重装值（time_us-1）、DIER 更新中断位、SR 状态标志位和 NVIC 通道配置。应用层只需传微秒数，无需手算预分频器。",
+      steps: [
+        { t: "拆分定时间隔", d: "若目标周期 ≤ 65ms 直接定；若更长（如 1s），选公因数（如 50ms × 20 次）。" },
+        { t: "关中断并初始化", d: "<code>DISABLE_INTERRUPTS;</code> 后调用 <code>timer_init(TIMER2, 50000);</code>。" },
+        { t: "开更新中断与总中断", d: "<code>timer_update_int_enable(TIMER2);</code> 然后 <code>ENABLE_INTERRUPTS;</code>。" },
+        { t: "匹配正确的中断函数名", d: "查阅 <code>startup_stm32f10x_md.s</code>：TIM1 用 <code>TIM1_UP_IRQHandler</code>，TIM2~4 用 <code>TIMx_IRQHandler</code>。" },
+        { t: "ISR 判标志-清标志-计数", d: "先查 <code>timer_uif_get</code>，<strong>立刻调 <code>timer_uif_clear</code></strong>，再做软件计数或置位标志。" }
+      ],
+      apis: [
+        ["void timer_init(uint8 TIMERx, uint32 time_us)", "TIMERx 取 TIMER1~TIMER4；time_us 范围 1~65536 us", "timer_init(TIMER2, 50000);"],
+        ["void timer_update_int_enable(uint8 TIMERx)", "使能指定定时器的溢出更新中断（UIE + NVIC）", "timer_update_int_enable(TIMER2);"],
+        ["void timer_update_int_disable(uint8 TIMERx)", "禁止更新中断", "timer_update_int_disable(TIMER2);"],
+        ["uint8 timer_uif_get(uint8 TIMERx)", "查询更新中断标志 UIF（1=有更新）", "if(timer_uif_get(TIMER2))"],
+        ["void timer_uif_clear(uint8 TIMERx)", "清除 UIF 标志（不清除会无限重入中断！）", "timer_uif_clear(TIMER2);"]
+      ],
+      pitfalls: [
+        "<strong>忘记清 UIF 标志：</strong>ISR 里若漏调 <code>timer_uif_clear(TIMER2)</code>，退出中断后会立刻再次进入，主程序彻底卡死。",
+        "<strong>TIM1 向量名不同：</strong>高级定时器更新中断是 <code>TIM1_UP_IRQHandler</code>，而不是 <code>TIM1_IRQHandler</code>！写错名编译不报错，但中断永远不触发。",
+        "<strong>参数超范围：</strong><code>timer_init(TIMER2, 500000)</code> 是错的（16 位计数器溢出截断）！要定时 500ms 必须拆成如 50ms × 10。"
+      ]
+    },
+    {
+      id: "p-systick",
+      cat: "timer",
+      title: "P3. SysTick 内核定时器",
+      subtitle: "Cortex-M3 内核自带的“系统心跳”，不占用宝贵的 TIM1~TIM4 外设资源",
+      badges: ["04_Driver: systick.h/.lib", "64MHz 内核时钟", "1~262 ms"],
+      keywords: "SysTick systick_init SysTick_Handler 内核定时器 心跳 24位 262ms 定时标志",
+      hardware: [
+        "SysTick 是 ARM Cortex-M3 内核内置的 <strong>24 位递减计数器</strong>，直接挂在内核时钟 <strong>64MHz</strong> 上。",
+        "最大计数ticks = 2²⁴ = 16,777,216；最大定时间隔 = 16,777,216 ÷ 64,000 ≈ <strong>262.14 ms</strong>，故构件参数合理范围为 <strong>1~262 ms</strong>。",
+        "在本书项目三（数码管更新、DS18B20 周期测温）中优先选用 SysTick 作为“系统节拍器”，把 TIM1~TIM4 留给 PWM 和输入捕获。"
+      ],
+      encapsulation: "<code>systick.h</code> 极简——只有 1 个对外函数 <code>systick_init(int_ms)</code>。内部自动计算 <code>LOAD = int_ms * 64000 - 1</code>、选择内核时钟并同时使能中断与计数；且 Cortex-M3 进入 <code>SysTick_Handler</code> 后硬件自动清中断挂起标志，<strong>无需软件手动清标志</strong>！",
+      steps: [
+        { t: "确定系统心跳粒度", d: "常用 10ms、50ms 或 100ms（必须落在 1~262ms 内）。" },
+        { t: "初始化 SysTick", d: "在 <code>DISABLE_INTERRUPTS;</code> 后调用 <code>systick_init(50);</code>。" },
+        { t: "开启总中断", d: "执行 <code>ENABLE_INTERRUPTS;</code>，立即开始周期触发中断。" },
+        { t: "编写 SysTick_Handler", d: "函数名固定为 <code>SysTick_Handler(void)</code>，使用 <code>static</code> 静态计数器分频。" },
+        { t: "多任务标志派发", d: "例如每 50ms 进一次，每 20 次（1s）置位 <code>temp_flag=1</code>，主循环读标志后清零执行。" }
+      ],
+      apis: [
+        ["void systick_init(uint16 int_ms)", "初始化内核定时器并自动开启中断；范围 1~262ms", "systick_init(50);"],
+        ["void SysTick_Handler(void)", "固定异常服务函数名（硬件自动清标志）", "在 xxx_isr.c 中定义"]
+      ],
+      pitfalls: [
+        "<strong>systick_init(1000) 会溢出：</strong>很多人想当然填 1000ms，但 64MHz 下 24 位寄存器最多只能装 262ms！想定时 1s 请用 <code>systick_init(100)</code> + 中断内计数 10 次。",
+        "<strong>不要与延时冲突：</strong>本教材的 <code>Delay_us/Delay_ms</code> 采用软件空循环而非 SysTick，因此与 SysTick 中断完全兼容、互不干扰。",
+        "<strong>在 ISR 里直接读 DS18B20：</strong>绝对禁止！DS18B20 单总线包含毫秒级延时，必须采用“ISR 置标志位，主循环去读取”的解耦写法。"
+      ]
+    },
+    {
+      id: "p-softserial",
+      cat: "io",
+      title: "P4. 软件模拟串行外设（TM1637 数码管/键盘 & DS18B20 测温）",
+      subtitle: "没有专用硬件外设时，如何用 GPIO + Delay_us 严格按芯片数据手册“抠”出时序",
+      badges: ["05_App: tm1637_led_kb.c/h", "05_App: ds18b20.c/h", "PA4/PA5 · PA10"],
+      keywords: "TM1637 DS18B20 数码管 矩阵键盘 单总线 1-Wire 笔形码 LED_table kb_table 消抖 补码 0.625 PA4 PA5 PA10",
+      hardware: [
+        "<strong>TM1637（共阳极数码管 + 4×4 矩阵键盘）：</strong>仅占 2 根 IO：<code>CLK=PA4</code>、<code>DIO=PA5</code>。协议形似 I²C（有起始、应答、停止信号），但<strong>无器件地址</strong>且<strong>低位在前（LSB first）</strong>。",
+        "<strong>DS18B20（单总线温度传感器）：</strong>仅占 1 根双向数据线 <code>PA10</code>（1-Wire 协议）。默认 12 位精度，温度分辨率 0.0625℃/LSB，负温以补码形式存放在 16 位寄存器中。"
+      ],
+      encapsulation: "两者都在 <code>05_App</code> 层直接调用底层 <code>gpio</code> 和 <code>Delay_us</code> 封装出高层语义函数：<br>① <code>tm1637_led_kb.c</code> 把起始/写字节/等待应答/停止隐藏为 <code>static</code> 内部函数，向外暴露 <code>tm1637_leds_display()</code>、<code>led_buff_update()</code> 和 <code>tm1637_kb_scan()</code>。<br>② <code>ds18b20.c</code> 把微秒级复位/写/读时序隐藏为 <code>static</code> 函数，向外只提供 <code>ds18b20_get_temperature(&flag)</code>，并巧妙地将结果放大 10 倍返回（避免浮点运算，如 25.6℃ 返回 256）。",
+      steps: [
+        { t: "通读时序图", d: "确认空闲电平、起始/复位脉宽、数据在时钟沿的建立/保持时间、高低位顺序。" },
+        { t: "封装原语为 static", d: "先写好 <code>reset/start/write/read/ack/stop</code>，限定在本文件内复用。" },
+        { t: "处理双向引脚切换", d: "单总线读字节或 TM1637 读按键时：<code>先拉高 → 切 GPIO_IN + PULL_UP → 采样 → 切回 GPIO_OUT</code>。" },
+        { t: "查表与数据解码", d: "数码管通过 <code>LED_table[]</code>（下标+10 带小数点）；键盘通过 <code>kb_table[]</code> 键值转键名；DS18B20 判高 5 位处理负温补码。" },
+        { t: "上层防抖与调度", d: "按键加入 15~20ms 消抖及松手检测；测温用定时标志位触发（如每 1s 测一次），不要高频死刷。" }
+      ],
+      apis: [
+        ["void tm1637_init(void)", "初始化 PA4(CLK)、PA5(DIO) 为推挽输出高电平", "tm1637_init();"],
+        ["void tm1637_leds_display(uint8 *buff)", "发送 0x40(自动加1)→0xC0(首地址)→写4个笔形码→0x8F(亮度)", "tm1637_leds_display(disp);"],
+        ["void tm1637_leds_clear(void)", "写入全灭下标 29，清空 4 位数码管", "tm1637_leds_clear();"],
+        ["void led_buff_update(uint32 dispdata, uint8 led_buff[])", "将整数拆分为千/百/十/个位存入缓冲区", "led_buff_update(1234, disp);"],
+        ["uint8 tm1637_kb_scan(void)", "发送 0x42 读键值并查表返回键名字符，无键返回 0xFF", "key = tm1637_kb_scan();"],
+        ["uint16 ds18b20_get_temperature(uint8 *flag)", "返回温度绝对值×10；*flag=0正/1负", "temp = ds18b20_get_temperature(&neg);"]
+      ],
+      pitfalls: [
+        "<strong>Readme 笔误：</strong><code>07Readme_ds18b20.txt</code> 写的 PTA12 为旧版文档错误，<strong>以 <code>ds18b20.h</code> 宏定义与 20240608 引脚表中的 <code>PA10</code> 为准</strong>。",
+        "<strong>小数点下标技巧：</strong><code>LED_table[0~9]</code> 是无小数点，<code>LED_table[10~19]</code> 是带小数点 <code>0.~9.</code>。显示 25.6℃ 时，只需将十位下标 <code>+ 10</code> 即可（如 <code>disp[2] += 10</code>）。",
+        "<strong>DS18B20 转换时间：</strong>源码里 <code>Delay_ms(5)</code> 偏短（12 位转换手册典型需 750ms），所以连续读可能会读到上一次转换结果或刚上电时的默认 85.0℃；工程实践中建议隔 1s 读一次，或把“启动转换”与“读取结果”拆成两次定时任务。",
+        "<strong>按键读回比特序：</strong>注意 <code>tm1637_kb_scan()</code> 里写的是 <code>key_value |= gpio_get(TM1637_DIO) << (7-i)</code>，因此 <code>kb_table[]</code> 中的十六进制键值与该移位顺序严格配套，不要随意单改一处。"
+      ]
+    },
+    {
+      id: "p-uart",
+      cat: "comm",
+      title: "P5. UART 异步串行通信与 printf / DoubleToStr",
+      subtitle: "嵌入式最强大的“调试之眼”：上位机 ↔ 下位机双向指令交互与浮点数打印",
+      badges: ["04_Driver: uart.h/.lib", "06_Soft: printf, ValueType", "UART1: PB6/PB7"],
+      keywords: "UART USART uart_init uart_send1 uart_sendN uart_send_string uart_recv1 uart_recvN uart_recv_int_enable uart_recv_int_get USART1_IRQHandler printf DoubleToStr 波特率",
+      hardware: [
+        "STM32F103C8T6 拥有 3 路串口：默认调试口为 <code>UART1_GROUP = 2</code>（<strong>PB6-TX, PB7-RX</strong>）；另引出 <code>UART3</code>（PB10-TX, PB11-RX）。",
+        "与 PC 通信需通过 USB-TTL 模块，<strong>务必交叉接线：</strong>USB-TTL 的 RX(白) → 板子 TX(PB6)，TX(绿) → 板子 RX(PB7)，GND(黑) → 板子 GND。",
+        "通信双方约定一致的帧格式（本构件默认 8N1）与波特率（常用 9600 或 115200 bit/s）。"
+      ],
+      encapsulation: "<code>uart.lib</code> 把 GPIO 复用、波特率寄存器 BRR 计算、TXE/RXNE 标志等待和 NVIC 中断配置封装完毕；<code>printf.c</code> 又在 <code>uart_send1</code> 之上实现轻量级 <code>myprintf</code>，并宏重定向为 <code>printf</code>。为了节省 Flash 空间，<code>myprintf</code> 砍掉了浮点引擎，配合 <code>ValueType.c</code> 的 <code>DoubleToStr()</code> 完美补齐小数打印。",
+      steps: [
+        { t: "选定串口与波特率", d: "调试优先用 <code>UART1</code>（与 <code>printf.h</code> 中 <code>UART_Debug</code> 一致），如 9600 或 115200。" },
+        { t: "初始化串口", d: "调用 <code>uart_init(UART1, 9600);</code>（若需接收中断先关总中断）。" },
+        { t: "选择收发策略", d: "<strong>发数据：</strong>主循环用 <code>uart_send1/sendN/send_string/printf</code>；<strong>收数据：</strong>强烈建议用接收中断而非死等轮询。" },
+        { t: "编写接收 ISR", d: "在 <code>USART1_IRQHandler</code> 中调用 <code>uart_recv1(UART1, &flag)</code>（<strong>自动清中断标志</strong>），存入缓冲区或置标志。" },
+        { t: "浮点数输出规范", d: "先 <code>DoubleToStr(val, 2, str);</code>，再 <code>printf(\"%s\", str);</code>。" }
+      ],
+      apis: [
+        ["void uart_init(uint8 UARTx, uint32 BaudRate)", "初始化 UART1~UART3，建议 9600 / 115200", "uart_init(UART1, 115200);"],
+        ["uint8 uart_send1(uint8 UARTx, uint8 send_data)", "阻塞发送 1 字节，成功返回 1", "uart_send1(UART1, 'A');"],
+        ["uint8 uart_sendN(uint8 UARTx, uint16 n, uint8 *buff)", "发送指定长度 n 字节（适合二进制协议帧）", "uart_sendN(UART1, 4, buf);"],
+        ["uint8 uart_send_string(uint8 UARTx, uint8 *buff)", "发送以 '\\0' 结尾的字符串", "uart_send_string(UART1, \"OK\\r\\n\");"],
+        ["uint8 uart_recv1(uint8 UARTx, uint8 *re_flag)", "接收 1 字节并自动清除接收中断标志 RXNE", "ch = uart_recv1(UART1, &flag);"],
+        ["uint8 uart_recvN(uint8 UARTx, uint16 n, uint8 *buff)", "阻塞接收 n 个字节", "uart_recvN(UART1, 5, rxBuf);"],
+        ["void uart_recv_int_enable(uint8 UARTx)", "使能接收中断（RXNEIE + NVIC）", "uart_recv_int_enable(UART1);"],
+        ["uint8 uart_recv_int_get(uint8 UARTx)", "查询接收中断标志", "if(uart_recv_int_get(UART1))"],
+        ["void DoubleToStr(double num, uint8 n, uint8 *buf)", "实数转保留 n 位小数的字符串（ValueType.h）", "DoubleToStr(v, 2, s);"]
+      ],
+      pitfalls: [
+        "<strong>直接写 <code>printf(\"%.2f\", v)</code> 会失效！</strong>因为 <code>printf.h</code> 把 <code>printf</code> 重定向到了精简版 <code>myprintf</code>，不支持 <code>%f</code>。必须用 <code>DoubleToStr()</code> 转成字符串再用 <code>%s</code> 打印。",
+        "<strong>USB-TTL 线序接反：</strong>TX 接 TX、RX 接 RX 是初学者头号错误，必须交叉连接且<strong>共地 GND</strong>。",
+        "<strong>中断服务函数里打印长字符串：</strong>在 <code>USART1_IRQHandler</code> 内尽量只收 1 字节并置位 <code>rx_flag</code>，回显/命令解析放回主循环。"
+      ]
+    },
+    {
+      id: "p-pwm-incap",
+      cat: "timer",
+      title: "P6. Timer 高级应用：PWM 输出与输入捕获 INCAP",
+      subtitle: "同一颗定时器硬件的“一出一入”：用 CCR 比较输出波形，用 CCR 锁存测量脉宽与频率",
+      badges: ["04_Driver: timer_pwm_incap.h/.lib", "PWM: PA0/PA3", "INCAP: PA8"],
+      keywords: "PWM INCAP timer_pwm_init timer_pwm_update timer_incap_init timer_incap_mode timer_incap_get_value timer_ch_int_enable timer_chf_get timer_chf_clear TIM1_CC_IRQHandler 呼吸灯 占空比 捕获 溢出",
+      hardware: [
+        "计数时钟同样固定为 <strong>1MHz（1µs/拍）</strong>。",
+        "<strong>PWM 输出：</strong><code>TIMER2_CH1 = PA0</code> 已在实验板上直连 <code>LIGHT1</code>（做呼吸灯免接线）；<code>TIMER2_CH4 = PA3</code> 单排针引出。周期合理范围 <strong>100~65535 µs</strong>（对应约 15.26Hz ~ 10kHz），占空比 <strong>0~100%</strong>。",
+        "<strong>输入捕获 INCAP：</strong><code>TIMER1_CH1 = PA8</code> 单排针引出。测 PWM 信号时用杜邦线将 PWM 输出引脚（如 PA0/PA3）连至 PA8。"
+      ],
+      encapsulation: "<code>timer_pwm_incap.h</code> 用位编码宏 <code>TIMERx_CHy</code> 同时描述定时器号、通道号与引脚映射组（<code>TIMERx_REMAP</code>）。<br>① <strong>PWM 端</strong>：将 ARR=period、CCR=period×duty/100 封装进 <code>timer_pwm_init</code>，调光调速只需改 CCR（<code>timer_pwm_update</code>）。<br>② <strong>输入捕获端</strong>：捕获到跳变沿时硬件自动把 CNT 锁存进 CCR 并置位 <code>CCxIF</code>；调用 <code>timer_incap_get_value()</code> 读 CCR 时<strong>硬件自动清除 CCxIF</strong>！",
+      steps: [
+        { t: "PWM 输出步骤", d: "直接调 <code>timer_pwm_init(TIMER2_CH1, PWM_P, PWM_EDGE, 周期us, 初始占空比)</code>，主循环周期性调 <code>timer_pwm_update()</code>。" },
+        { t: "INCAP 初始化", d: "关总中断，调 <code>timer_incap_init(TIMER1_CH1, CAP_UP)</code> 从上升沿启动捕获。" },
+        { t: "使能通道中断", d: "调 <code>timer_ch_int_enable(TIMER1_CH1)</code> 后开总中断。注意 TIM1 用 <code>TIM1_CC_IRQHandler</code>！" },
+        { t: "四次边沿捕获状态机", d: "<code>cap_cnt=1</code>（第1上升沿）清零 <code>TIM1-&gt;CNT=0</code>、切下降沿并调 <code>timer_chf_clear()</code>；<code>cap_cnt=2</code>（第1下降沿）记 <code>cap_value[0]</code>；<code>cap_cnt=3</code>（第2上升沿）记 <code>cap_value[1]</code>；<code>cap_cnt=4</code>（第2下降沿）记 <code>cap_value[2]</code>。" },
+        { t: "计算脉宽/周期与回绕修正", d: "若 <code>cap_value[2] &lt; cap_value[1]</code> 则 <code>+65536</code>；高电平脉宽 <code>g_pw_cnt = cap_value[2] - cap_value[1]</code>，周期 <code>g_period_cnt = cap_value[2] - cap_value[0]</code>，然后复位 <code>cap_cnt=0</code>、<code>TIM1-&gt;CNT=0</code> 并切回上升沿。" }
+      ],
+      apis: [
+        ["void timer_pwm_init(uint16 ch, uint8 pol, uint8 align, uint32 period, uint8 duty)", "pol: PWM_P/N；align: PWM_EDGE/CENTER；period: 100~65535us", "timer_pwm_init(TIMER2_CH1, PWM_P, PWM_EDGE, 1000, 0);"],
+        ["void timer_pwm_update(uint16 ch, uint8 duty)", "动态更新高电平占空比（0~100）", "timer_pwm_update(TIMER2_CH1, 50);"],
+        ["void timer_incap_init(uint16 ch, uint8 capmode)", "CAP_UP 上升沿 / CAP_DOWN 下降沿", "timer_incap_init(TIMER1_CH1, CAP_UP);"],
+        ["void timer_incap_mode(uint16 ch, uint8 capmode)", "在中断中动态切换下一次捕获的边沿极性", "timer_incap_mode(TIMER1_CH1, CAP_DOWN);"],
+        ["uint16 timer_incap_get_value(uint16 ch)", "读取 CCR 锁存值，同时硬件自动清除 CCxIF 标志", "t = timer_incap_get_value(TIMER1_CH1);"],
+        ["timer_ch_int_enable / disable / timer_chf_get / clear", "通道中断开关与标志查询/清除", "timer_ch_int_enable(TIMER1_CH1);"]
+      ],
+      pitfalls: [
+        "<strong>同一颗 Timer 的周期共享：</strong>TIMER2 的 4 个通道共用一个 ARR！不要把同一颗 TIM2 同时既做 PWM 又做任意频率的输入捕获，建议 PWM 用 TIMER2、INCAP 用 TIMER1。",
+        "<strong>LIGHT1 是低电平点亮：</strong>用 <code>PWM_P</code> 正极性时，占空比越大平均电压越高，小灯反而<strong>越暗</strong>！想让占空比 0%→100% 对应灯从灭到最亮，应选 <code>PWM_N</code>（负极性）。",
+        "<strong>可测信号周期上限：</strong>16 位计数器 65536µs 溢出一次，被测信号周期必须 <strong>&lt; 65535µs</strong>（频率 &gt; 15.3Hz），否则两次上升沿之间计数器会溢出多圈导致结果错误。"
+      ]
+    },
+    {
+      id: "p-adc",
+      cat: "analog",
+      title: "P7. ADC 模数转换与数字滤波",
+      subtitle: "把连续模拟电压变成 0~4095 离散数字量，并用排序/平均滤波抑制跳动",
+      badges: ["04_Driver: adc.h/.lib", "12位精度 (0~4095)", "默认通道 IN8 (PB0)"],
+      keywords: "ADC adc_init adc_get ADC_1 ADC_2 PB0 JMP2 电位器 数字电压表 3.3V 4095 滤波 datas_mid datas_ave MPSort",
+      hardware: [
+        "STM32F103C8T6 内置 2 个 12 位逐次逼近型 ADC（<code>ADC_1</code> / <code>ADC_2</code>），测量范围 <strong>0~3.3V</strong>，转换结果范围 <strong>0~4095（2¹²-1）</strong>。",
+        "ADC 转换时钟为 <strong>8MHz</strong>。外部输入通道 <code>IN0~IN7 → PA0~PA7</code>，<code>IN8~IN9 → PB0~PB1</code>。",
+        "实验板上 <strong>JMP2 短路帽</strong>默认把可调电位器输出端接到 <strong>PB0（ADC_IN8）</strong>；若改测 PA6（IN6）等外部信号，需拔掉 JMP2 用杜邦线连接。"
+      ],
+      encapsulation: "底层构件封装为单通道软件触发单次转换模式（最简单、零中断开销），无需手动配置规则组序列、采样时间、校准与 EOC 轮询等待——每次调用 <code>adc_get(ADC_1, 8)</code> 即可直接拿到本次 12 位采样结果。",
+      steps: [
+        { t: "检查跳线与量程", d: "确认 JMP2 短路帽插好（使用 PB0/IN8），待测电压严禁超过 3.3V。" },
+        { t: "初始化 ADC 模块", d: "调用 <code>adc_init(ADC_1);</code>（或 <code>ADC_2</code>）。" },
+        { t: "多次采样 + 数字滤波", d: "连续采 N 次（如 9 次）存入数组，调用 <code>datas_mid()</code> 中值滤波或求浮点平均值，消除电源纹波抖动。" },
+        { t: "量纲换算", d: "<code>voltage = ad_val * 3.3 / 4095.0;</code>（注意除以 <strong>4095.0</strong> 而非整数 4095）。" },
+        { t: "双端输出显示", d: "PC 串口端用 <code>DoubleToStr()</code> + <code>printf()</code>；板载数码管端放大 1000 倍拆分各位并给第 1 位加小数点。" }
+      ],
+      apis: [
+        ["void adc_init(uint8 ADCx)", "ADCx 取 ADC_1 或 ADC_2；配置 8MHz 时钟并完成上电校准", "adc_init(ADC_1);"],
+        ["uint16 adc_get(uint8 ADCx, uint8 adc_ch)", "adc_ch 取 0~9（IN0~IN9），返回 0~4095", "ad = adc_get(ADC_1, 8);"]
+      ],
+      pitfalls: [
+        "<strong>整数除法变 0：</strong><code>ad_val / 4095 * 3.3</code> 会因为整数除法永远得到 <code>0</code>（除非满量程 4095）！必须先乘后除或写成浮点 <code>ad_val * 3.3 / 4095.0</code>。",
+        "<strong>与外设引脚冲突：</strong><code>PA0~PA2</code> 接了小灯、<code>PA4~PA5</code> 接了 TM1637，因此实验板特意将默认电位器安排在 <code>PB0(IN8)</code>，避免冲突。",
+        "<strong><code>datas_ave()</code> 精度注意：</strong>前文提醒过 <code>common.c</code> 的 <code>datas_ave()</code> 存在整数截断，ADC 采样更推荐用 <code>datas_mid(buf, 9)</code> 中值滤波或自己写 <code>sum/9.0f</code>。"
+      ]
+    },
+    {
+      id: "p-spi",
+      cat: "comm",
+      title: "P8. SPI 同步串行外设接口",
+      subtitle: "高速全双工主从通信：主发时钟、收发同步移位，CPOL/CPHA 四种模式必须配对",
+      badges: ["04_Driver: spi.h/.lib", "SPI1 (PA15/PB3~5)", "SPI2 (PB12~15)"],
+      keywords: "SPI spi_init spi_send1 spi_sendN spi_recv1 spi_recvN spi_recv_int_enable spi_recv_int_get SPI1_IRQHandler SPI2_IRQHandler CPOL CPHA 全双工 主从",
+      hardware: [
+        "4 线全双工总线：<code>NSS</code>(片选)、<code>SCK</code>(时钟)、<code>MISO</code>(主入从出)、<code>MOSI</code>(主出从入)。",
+        "<strong>SPI1_GROUP = 2：</strong><code>PA15(NSS), PB3(SCK), PB4(MISO), PB5(MOSI)</code>（重映射释放 JTAG，保留 SWD）。",
+        "<strong>SPI2_GROUP = 1：</strong><code>PB12(NSS), PB13(SCK), PB14(MISO), PB15(MOSI)</code>。单板回环或双板对接时，注意 <strong>SCK↔SCK、MOSI↔MOSI、MISO↔MISO、NSS↔NSS、GND↔GND</strong>（同名直连，切勿像 UART 那样交叉！）。"
+      ],
+      encapsulation: "<code>spi.lib</code> 将 GPIO 重映射、主从模式、波特率分频、CPOL/CPHA 模式位及 NVIC 接收中断统一封装，对外接口风格与 <code>uart.h</code> 高度对称（<code>spi_send1/sendN/recv1/recvN</code>），大幅降低迁移学习成本。",
+      steps: [
+        { t: "确认主从与线序", d: "一端设 <code>SPI_MASTER</code>，另一端设 <code>SPI_SLAVE</code>；信号线<strong>同名直连 + 共地</strong>。" },
+        { t: "统一 CPOL 与 CPHA", d: "主从双方必须选相同的时钟极性与相位（推荐均设 <code>0, 0</code>）及合理波特率（如 500 kbit/s）。" },
+        { t: "初始化并开接收中断", d: "关总中断 → <code>spi_init(...)</code> → <code>spi_recv_int_enable(...)</code> → 开总中断。" },
+        { t: "编写 SPIx_IRQHandler", d: "调用 <code>spi_recv1(SPIx, &flag)</code> 读取字节并自动清接收标志，存入变量/缓冲区并置位标志。" },
+        { t: "配合 UART 观测结果", d: "主循环将收到的数据通过 <code>UART1</code> 打印到 PC 串口助手验证通信正确性。" }
+      ],
+      apis: [
+        ["void spi_init(uint8 SPIx, uint8 ms, uint32 baud, uint8 CPOL, uint8 CPHA)", "ms: SPI_MASTER/SLAVE；baud 单位 kbit/s (250~16000)", "spi_init(SPI_1, SPI_MASTER, 500, 0, 0);"],
+        ["uint8 spi_send1(uint8 SPIx, uint8 send_data)", "发送 1 字节，成功返回 1", "spi_send1(SPI_1, 0x55);"],
+        ["uint8 spi_sendN(uint8 SPIx, uint16 n, uint8 *buff)", "连续发送 n 字节", "spi_sendN(SPI_1, 5, tx);"],
+        ["uint8 spi_recv1(uint8 SPIx, uint8 *re_flag)", "接收 1 字节并自动清接收中断标志", "d = spi_recv1(SPI_2, &flag);"],
+        ["uint8 spi_recvN(uint8 SPIx, uint16 n, uint8 *buff)", "连续接收 n 字节", "spi_recvN(SPI_2, 5, rx);"],
+        ["spi_recv_int_enable / disable / get", "接收中断使能、禁止与标志查询", "spi_recv_int_enable(SPI_2);"]
+      ],
+      pitfalls: [
+        "<strong>SPI 同名直连 ≠ UART 交叉！</strong>MOSI（Master Out Slave In）本身就包含主出从入含义，所以主机 MOSI 必须连从机 MOSI，MISO 连 MISO。",
+        "<strong>从机无法主动发起时钟：</strong>SPI 时钟 SCK 只能由主机产生。只有当主机调用 <code>spi_send1</code> 产生 SCK 时，从机才能同时收到主机数据并把移位寄存器里的数据推回主机。",
+        "<strong>CPOL/CPHA 不匹配：</strong>主从只要有一位不同，收到的字节必然整体错位或乱码。"
+      ]
+    },
+    {
+      id: "p-can",
+      cat: "comm",
+      title: "P9. CAN 控制器局域网总线",
+      subtitle: "工业/汽车级多机广播总线：无需主机、按报文 ID 硬件过滤、差分抗干扰",
+      badges: ["04_Driver: can.h/.lib", "PB8(RX) / PB9(TX)", "JMP3 终端电阻"],
+      keywords: "CAN can_init can_send can_recv can_recv_int_enable CAN_Msg USB_LP_CAN1_RX0_IRQHandler FilterMask RecvID IDE RTR DataLen JMP3 终端电阻 差分",
+      hardware: [
+        "<code>CAN1_GROUP = 2</code>：<strong>PB8(CAN_RX)</strong>、<strong>PB9(CAN_TX)</strong>，经板载 CAN 收发器转为差分信号 <strong>CAN-H / CAN-L</strong>。",
+        "两块板子互联时需用杜邦线连接 <strong>CAN-H↔CAN-H、CAN-L↔CAN-L、5V↔5V、GND↔GND</strong>（严禁反接）。",
+        "<strong>JMP3 短路帽</strong>接入 120Ω 终端电阻：2 节点时两板均插上；≥3 节点组网时<strong>中间节点须拔掉 JMP3</strong>，仅保留总线两端。"
+      ],
+      encapsulation: "<code>can.h</code> 抽象出统一数据包结构体 <code>CAN_Msg</code>（包含 <code>ID</code>、<code>IDE</code> 标准/扩展帧、<code>RTR</code> 数据/远程帧、<code>DataLen</code> 0~8 字节、<code>data[8]</code>）。底层 <code>can.lib</code> 封装了 bxCAN 复杂的时间量子位时序（Tq/BS1/BS2）、筛选器组配置和 FIFO0 邮箱管理。",
+      steps: [
+        { t: "设计组网通信协议", d: "规划统一波特率（如 200kbit/s）、各节点发送的帧 ID、以及期望接收的 <code>RecvID</code> 与掩码 <code>FilterMask</code>。" },
+        { t: "硬件连线与终端电阻", d: "连接 CAN-H/L/5V/GND 并检查 JMP3 终端电阻状态。" },
+        { t: "初始化 CAN 与接收中断", d: "关总中断 → <code>can_init(200, 0x123, 0x7FF)</code> → 接收节点调 <code>can_recv_int_enable()</code> → 开总中断。" },
+        { t: "发送节点构造 CAN_Msg", d: "填好 <code>ID/IDE=0/RTR=0/DataLen/data[]</code>，调 <code>can_send(&tx_msg)</code>。" },
+        { t: "接收节点 ISR 取包+主循环解析", d: "在 <code>USB_LP_CAN1_RX0_IRQHandler</code> 中调 <code>can_recv(&rx_msg)</code> 并置位标志；主循环按 ID/数据控制外设。" }
+      ],
+      apis: [
+        ["typedef struct { uint32 ID; uint8 IDE; uint8 RTR; uint8 DataLen; uint8 data[8]; } CAN_Msg;", "统一 CAN 报文结构体（IDE=0标准帧11位；RTR=0数据帧）", "CAN_Msg tx = {0x123,0,0,2,{1,0}};"],
+        ["void can_init(uint16 BaudRate, uint32 RecvID, uint32 FilterMask)", "波特率 5~1000kbit/s；掩码 1=必须相等，0=忽略", "can_init(200, 0x123, 0x7FF);"],
+        ["uint8 can_send(CAN_Msg *SendMsg)", "向发送邮箱提交一帧报文，成功返回 1", "can_send(&send_msg);"],
+        ["uint8 can_recv(CAN_Msg *RecvMsg)", "从 FIFO0 读取一帧报文，收到返回 1", "if(can_recv(&recv_msg))"],
+        ["can_recv_int_enable / disable", "开关 FIFO0 接收挂号中断", "can_recv_int_enable();"]
+      ],
+      pitfalls: [
+        "<strong>中断服务函数名极易写错！</strong>STM32F103 中 USB 与 CAN1_RX0 共享中断向量，函数名是 <code>USB_LP_CAN1_RX0_IRQHandler</code>，而不是 <code>CAN1_RX0_IRQHandler</code>！",
+        "<strong>ID 高 7 位不能全为 1：</strong><code>can.h</code> 明确标注标准帧（0~0x7FF）与扩展帧 ID 高 7 位不能同时为 1（CAN 协议保留给隐性/错误帧语义）。",
+        "<strong>单板无应答重发卡死：</strong>正常 CAN 通信需要至少 2 个节点（接收节点会回 ACK 位）。只给 1 块板上电发送会导致一直等待应答，务必双板联调。"
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 数据层 2：八大项目 · 13 个配套示例代码思路（严格对齐 01Readme ~ 13Readme）
+  // =========================================================================
+  const EXAMPLES = [
+    {
+      id: "ex-01", proj: 1, num: "01", readme: "01Readme_light.txt",
+      title: "闪灯与流水灯（嵌入式软件最小系统）",
+      subtitle: "验证开发环境、J-Flash 下载与构件化三层工程骨架的第一课",
+      usesInt: false,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h, gpio.lib (gpio.c)" },
+        { dir: "05_App", files: "light.h, light.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, light_main.c, light_isr.c(空)" }
+      ],
+      flow: ["关总中断\nDISABLE_INTERRUPTS", "light_init()\n初始化LIGHT1~3熄灭", "开总中断\n(本例未用中断)", "for(;;) 主循环\n亮→Delay_ms→灭→切换"],
+      ideas: [
+        "<strong>最小闭环目标：</strong>确认 <code>startup → SystemInit(64MHz) → main()</code> 整条启动链跑通，且 Keil 编译与 J-Flash 烧录流程无误。",
+        "<strong>善用应用构件隔离电平：</strong>直接调 <code>light_init(LIGHT1, LIGHT_OFF)</code>，无需在主函数里记住“PA0 是低电平点亮”。",
+        "<strong>两种实现对比：</strong>单灯闪烁直接反复调 <code>light_change(LIGHT1)</code>；流水灯按 LIGHT1 → LIGHT2 → LIGHT3 依次点亮并延时 <code>Delay_ms(500)</code>。",
+        "<strong>软件延时的局限：</strong><code>Delay_ms(500)</code> 让 CPU 空转，为项目二引入“定时中断”埋下伏笔。"
+      ],
+      extensions: [
+        "改写为“跑马灯 + 往返流水灯”（LIGHT1→2→3→2→1），并用数组 <code>const uint16 lights[] = {LIGHT1,LIGHT2,LIGHT3};</code> 简化循环。",
+        "实现二进制 3 位计数器（000~111），用三盏灯的亮灭直观表示 0~7。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h —— 工程总头文件
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+// 1. 包含底层驱动、应用外设、通用软件构件头文件
+#include "common.h"      // 公共要素：类型别名、位操作、Delay_ms等
+#include "gpio.h"        // GPIO底层驱动构件
+#include "light.h"       // 小灯应用外设构件
+
+// 2. 全局变量与常量宏定义（本例暂无跨文件全局变量）
+
+#endif`
+        },
+        {
+          name: "light_main.c",
+          code: `// 07_Source/light_main.c —— 闪灯与流水灯主程序
+#include "includes.h"
+
+int main(void)
+{
+    // 1. 声明局部变量
+    uint8 count = 0;
+
+    // 2. 关总中断，初始化各硬件构件
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);   // PA0初始化为熄灭(高电平)
+    light_init(LIGHT2, LIGHT_OFF);   // PA1初始化为熄灭
+    light_init(LIGHT3, LIGHT_OFF);   // PA2初始化为熄灭
+    ENABLE_INTERRUPTS;               // 开总中断（养成标准习惯）
+
+    // 3. 主循环：实现三灯流水效果
+    for (;;)
+    {
+        light_control(LIGHT1, (count == 0) ? LIGHT_ON : LIGHT_OFF);
+        light_control(LIGHT2, (count == 1) ? LIGHT_ON : LIGHT_OFF);
+        light_control(LIGHT3, (count == 2) ? LIGHT_ON : LIGHT_OFF);
+
+        count = (count + 1) % 3;     // 0 -> 1 -> 2 -> 0 循环
+        Delay_ms(500);               // 软件延时500ms（CPU阻塞空转）
+    }
+}`
+        },
+        {
+          name: "light_isr.c",
+          code: `// 07_Source/light_isr.c —— 中断服务程序源文件
+#include "includes.h"
+
+// 本工程未使用中断，保留空文件以保持构件化工程结构一致`
+        }
+      ]
+    },
+    {
+      id: "ex-02", proj: 1, num: "02", readme: "02Readme_sw.txt",
+      title: "开关状态检测与控制",
+      subtitle: "将 GPIO 从“纯输出”扩展到“带内部上拉的输入 + 实时查询响应”",
+      usesInt: false,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h, gpio.lib (gpio.c)" },
+        { dir: "05_App", files: "light.h, light.c; sw.h, sw.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, sw_main.c, sw_isr.c(空)" }
+      ],
+      flow: ["sw_init(SW1~3)\n输入+内部上拉", "light_init(LIGHT1~3)\n默认熄灭", "for(;;) 查询\nsw_get(SWx)", "闭合→LIGHT_ON\n断开→LIGHT_OFF"],
+      ideas: [
+        "<strong>输入必开上拉：</strong><code>sw_init(SW1)</code> 内部自动完成 <code>gpio_init(SW1, GPIO_IN, 1)</code> + <code>gpio_pull(SW1, PULL_UP)</code>，开关断开时稳定读到高电平 <code>SW_OPEN(1)</code>，闭合接地读到低电平 <code>SW_CLOSE(0)</code>。",
+        "<strong>一对一映射查询：</strong>在 <code>for(;;)</code> 中高频轮询 3 个开关状态，实时驱动对应小灯。",
+        "<strong>思考：</strong>如果改为“按一次翻转一次灯状态”，就必须加入 <strong>15~20ms 软件消抖 + 等待松手</strong>，否则机械抖动会导致一次按下翻转多次。"
+      ],
+      extensions: [
+        "改造为“自锁按键”：按一下 SW1，LIGHT1 翻转一次（加入 20ms 延时消抖与 <code>while(sw_get(SW1)==SW_CLOSE);</code> 松手检测）。",
+        "利用 SW1~SW3 实现三速调节：不同组合控制流水灯延时 200ms / 500ms / 1000ms。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "light.h"
+#include "sw.h"          // 新增：开关应用外设构件
+
+#endif`
+        },
+        {
+          name: "sw_main.c",
+          code: `// 07_Source/sw_main.c —— 查询方式检测开关并控制小灯
+#include "includes.h"
+
+int main(void)
+{
+    // 1. 关总中断，初始化小灯与开关构件
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);
+    light_init(LIGHT2, LIGHT_OFF);
+    light_init(LIGHT3, LIGHT_OFF);
+
+    sw_init(SW1);    // PC13 输入+内部上拉
+    sw_init(SW2);    // PC14 输入+内部上拉
+    sw_init(SW3);    // PC15 输入+内部上拉
+    ENABLE_INTERRUPTS;
+
+    // 2. 主循环查询：开关闭合点亮对应小灯，断开熄灭
+    for (;;)
+    {
+        if (sw_get(SW1) == SW_CLOSE)
+            light_control(LIGHT1, LIGHT_ON);
+        else
+            light_control(LIGHT1, LIGHT_OFF);
+
+        if (sw_get(SW2) == SW_CLOSE)
+            light_control(LIGHT2, LIGHT_ON);
+        else
+            light_control(LIGHT2, LIGHT_OFF);
+
+        if (sw_get(SW3) == SW_CLOSE)
+            light_control(LIGHT3, LIGHT_ON);
+        else
+            light_control(LIGHT3, LIGHT_OFF);
+    }
+}`
+        },
+        {
+          name: "sw_isr.c",
+          code: `// 07_Source/sw_isr.c
+#include "includes.h"
+
+// 本工程采用查询方式检测开关，未使用中断`
+        }
+      ]
+    },
+    {
+      id: "ex-03", proj: 2, num: "03", readme: "03Readme_timer.txt",
+      title: "Timer 定时中断实现频闪灯",
+      subtitle: "首次引入“硬件定时中断 + 软件计数分频”，主循环彻底解放",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h/.lib; timer.h/.lib" },
+        { dir: "05_App", files: "light.h, light.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, timer_main.c, timer_isr.c" }
+      ],
+      flow: ["timer_init(TIMER2, 50000)\n每50ms产生更新事件", "timer_update_int_enable\nENABLE_INTERRUPTS", "main() for(;;)\n原地踏步待命", "TIM2_IRQHandler\n清UIF → 计满10次翻转灯"],
+      ideas: [
+        "<strong>长定时拆分技巧：</strong>Timer 最大单次定时 65536µs，想要 500ms（半秒翻转）必须拆分：选 <strong>50ms（50000µs）× 10 次 = 500ms</strong>。",
+        "<strong>主函数极简：</strong>初始化完毕并开启中断后，主循环只需空转（实际工程中可同时跑按键扫描、通讯等任务）。",
+        "<strong>ISR 三板斧：</strong>① 查标志 <code>timer_uif_get(TIMER2)</code> → ② 清标志 <code>timer_uif_clear(TIMER2)</code> → ③ 执行静态计数与业务动作。",
+        "<strong>文档勘误提示：</strong><code>03Readme_timer.txt</code> 中文件名拼写为 <code>tmier_main.c / tmier_isr.c</code>，实际自己建工程建议用规范拼写 <code>timer_main.c / timer_isr.c</code>。"
+      ],
+      extensions: [
+        "让 3 盏灯分别以 200ms、500ms、1000ms 不同周期异步频闪（只需在 50ms 中断里维护 3 个独立的 static 计数器）。",
+        "进阶：ISR 中只置位 <code>time_flag = 1</code>，把翻转灯与业务逻辑放回主循环执行，践行“ISR 快进快出”。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "timer.h"       // 新增：Timer基本定时底层驱动构件
+#include "light.h"
+
+#endif`
+        },
+        {
+          name: "timer_main.c",
+          code: `// 07_Source/timer_main.c —— Timer定时中断实现频闪灯
+#include "includes.h"
+
+int main(void)
+{
+    // 1. 关总中断，依次初始化小灯与定时器
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);
+    timer_init(TIMER2, 50000);         // 定时50000us = 50ms (<=65536us)
+
+    // 2. 使能TIMER2更新中断，再开总中断
+    timer_update_int_enable(TIMER2);
+    ENABLE_INTERRUPTS;
+
+    // 3. 主循环原地踏步，全部定时翻转由中断驱动
+    for (;;)
+    {
+        // 空闲：可随时添加其他并发任务而不影响定时精度
+    }
+}`
+        },
+        {
+          name: "timer_isr.c",
+          code: `// 07_Source/timer_isr.c —— Timer2更新中断服务程序
+#include "includes.h"
+
+// 函数名必须与 startup_stm32f10x_md.s 中的中断向量名完全一致！
+void TIM2_IRQHandler(void)
+{
+    static uint8 cnt = 0;              // 静态变量保存跨中断计数值
+
+    if (timer_uif_get(TIMER2) == 1)    // 1) 确认更新标志UIF=1
+    {
+        timer_uif_clear(TIMER2);       // 2) 务必立刻清除UIF标志！
+
+        cnt++;
+        if (cnt >= 10)                 // 3) 50ms * 10 = 500ms
+        {
+            cnt = 0;
+            light_change(LIGHT1);      // 翻转小灯状态（周期1s闪烁）
+        }
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-04", proj: 2, num: "04", readme: "04Readme_systick.txt",
+      title: "SysTick 内核定时器实现频闪灯",
+      subtitle: "零外设占用实现系统心跳定时，对比通用 Timer 的极简用法",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h/.lib; systick.h/.lib" },
+        { dir: "05_App", files: "light.h, light.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, systick_main.c, systick_isr.c" }
+      ],
+      flow: ["light_init(LIGHT1)\n默认熄灭", "systick_init(50)\n50ms心跳(自动开中断)", "main() for(;;)\n原地踏步", "SysTick_Handler\n硬件自动清标志 → 计满10次翻转"],
+      ideas: [
+        "<strong>与 Timer 最大差异 ①：</strong>无需单独调 <code>int_enable</code>，<code>systick_init(50)</code> 内部已自动打开中断。",
+        "<strong>与 Timer 最大差异 ②：</strong>进入 <code>SysTick_Handler</code> 后硬件自动清标志，ISR 代码比 Timer 更干净。",
+        "<strong>与 Timer 最大差异 ③：</strong>最大周期 <strong>262ms</strong>（单位是 ms 而非 us），本例选 50ms × 10 = 500ms 实现 1Hz 频闪。"
+      ],
+      extensions: [
+        "结合 <code>common.c</code> 的 <code>SecAdd1(hms)</code> 函数，在 <code>SysTick_Handler</code> 中每计满 1s（50ms×20）走时一次，实现软件电子表核心。",
+        "思考：为什么项目三（TM1637 动态更新 + DS18B20 测温）都改用 SysTick 而不是 TIM2？答：省出全部 TIM1~4 给 PWM 和输入捕获。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "systick.h"     // 新增：SysTick内核定时器构件
+#include "light.h"
+
+#endif`
+        },
+        {
+          name: "systick_main.c",
+          code: `// 07_Source/systick_main.c —— SysTick定时中断实现频闪灯
+#include "includes.h"
+
+int main(void)
+{
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);
+    systick_init(50);       // 初始化SysTick，每50ms中断一次（范围1~262ms）
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        // 主循环空闲，由内核定时器节拍驱动LED频闪
+    }
+}`
+        },
+        {
+          name: "systick_isr.c",
+          code: `// 07_Source/systick_isr.c —— SysTick中断服务程序
+#include "includes.h"
+
+void SysTick_Handler(void)
+{
+    static uint8 cnt = 0;
+
+    // 硬件自动清中断标志，无需手动清除
+    cnt++;
+    if (cnt >= 10)          // 50ms * 10 = 500ms
+    {
+        cnt = 0;
+        light_change(LIGHT1);
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-05", proj: 3, num: "05", readme: "05Readme_tm1637_led.txt",
+      title: "TM1637 数码管显示（延时法 vs 定时中断法）",
+      subtitle: "理解显示缓冲区概念，体会“前后台解耦”如何让计数器与刷新互不卡顿",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h/.lib; [定时版加: systick.h/.lib]" },
+        { dir: "05_App", files: "tm1637_led_kb.h, tm1637_led_kb.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, tm1637_led_main.c, tm1637_led_isr.c" }
+      ],
+      flow: ["tm1637_init()\nsystick_init(100)", "ISR 每100ms×10=1s\n更新 dispdata & 置位 flag", "主循环检测 flag\nled_buff_update()", "tm1637_leds_display\n推入4位笔形码"],
+      ideas: [
+        "<strong>核心数据结构——显示缓冲区：</strong><code>uint8 disp_buff[LED_NUM]</code> 存的不是 ASCII 码，也不是段码，而是 <code>LED_table[]</code> 的<strong>数组下标</strong>（0~9、10~19 带小数点、29 全灭）。",
+        "<strong>方案对比 ①（不用中断）：</strong>主循环里 <code>led_buff_update → tm1637_leds_display → Delay_ms(1000)</code>，简单但无法同时响应按键。",
+        "<strong>方案对比 ②（SysTick 中断）：</strong>中断每 1s 递增计数值并更新标志/缓冲区，主循环只负责把缓冲区推给 TM1637，随时可并行扫描按键。"
+      ],
+      extensions: [
+        "把两位小时、两位分钟合并成 4 位 <code>HH.MM</code>，利用 <code>LED_table[mm_hi + 10]</code> 点亮中间小数点做数字时钟。",
+        "实现高位消隐（如显示 <code>0023</code> 时把前两位改为下标 <code>29</code> 全灭，显示为 <code>  23</code>）。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h（定时中断版）
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "systick.h"
+#include "tm1637_led_kb.h"
+
+// 跨文件共享的全局缓冲区与刷新标志（加 volatile 防优化）
+extern vuint8  g_disp_buff[LED_NUM];
+extern vuint8  g_refresh_flag;
+extern vuint32 g_count;
+
+#endif`
+        },
+        {
+          name: "tm1637_led_main.c",
+          code: `// 07_Source/tm1637_led_main.c —— 定时中断驱动的4位计数器
+#include "includes.h"
+
+vuint8  g_disp_buff[LED_NUM] = {0, 0, 0, 0};
+vuint8  g_refresh_flag = 1;      // 上电先显示一次 0000
+vuint32 g_count = 0;
+
+int main(void)
+{
+    DISABLE_INTERRUPTS;
+    tm1637_init();               // PA4(CLK), PA5(DIO) 初始化
+    tm1637_leds_clear();         // 清屏消除残影
+    systick_init(100);           // 100ms系统节拍
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        if (g_refresh_flag == 1)
+        {
+            g_refresh_flag = 0;
+            // 把十进制整数拆成4个数字下标写入缓冲区
+            led_buff_update(g_count, (uint8 *)g_disp_buff);
+            // 串行发送给 TM1637 显示
+            tm1637_leds_display((uint8 *)g_disp_buff);
+        }
+    }
+}`
+        },
+        {
+          name: "tm1637_led_isr.c",
+          code: `// 07_Source/tm1637_led_isr.c —— 每1s更新一次计数并置刷新标志
+#include "includes.h"
+
+void SysTick_Handler(void)
+{
+    static uint8 cnt = 0;
+
+    cnt++;
+    if (cnt >= 10)               // 100ms * 10 = 1s
+    {
+        cnt = 0;
+        g_count = (g_count + 1) % 10000;   // 0000~9999 循环
+        g_refresh_flag = 1;                // 通知主循环刷新数码管
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-06", proj: 3, num: "06", readme: "06Readme_tm1637_kb.txt",
+      title: "TM1637 矩阵键盘检测与控制",
+      subtitle: "理解 DIO 双向引脚复用，以及“消抖 + 查表 + 键值解码 + 状态控制”标准流程",
+      usesInt: false,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h, gpio.lib (gpio.c)" },
+        { dir: "05_App", files: "tm1637_led_kb.h, tm1637_led_kb.c" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, tm1637_kb_main.c, tm1637_kb_isr.c(空)" }
+      ],
+      flow: ["tm1637_init()\n初始化并清屏", "tm1637_kb_scan()\n无键返回 0xFF", "≠0xFF → Delay_ms(20)\n二次确认消除抖动", "按字符映射为下标\n刷新数码管显示"],
+      ideas: [
+        "<strong>底层复用原理：</strong>TM1637 内部自带 4×4 键扫描电路。MCU 发 <code>0x42</code> 读键命令后，将 <code>DIO(PA5)</code> 切换为上拉输入读取 8 位键值，读完再切回推挽输出。",
+        "<strong>软件消抖标准写法：</strong>首次扫到 <code>key != 0xFF</code> → <code>Delay_ms(20)</code> 避开弹片抖动 → 再次扫仍等于 <code>key</code> 才认定有效按键；若不希望长按连发，加上 <code>while(tm1637_kb_scan() != 0xFF);</code> 等待松手。",
+        "<strong>键名到笔形码下标的映射：</strong>数字键 <code>'0'~'9'</code> → 下标 <code>key - '0'</code>；字母键 <code>'A'~'D'</code> → 下标 <code>20, 21, 22, 23</code>（对应 A, b, C, d）。"
+      ],
+      extensions: [
+        "实现 4 位密码输入器：每次按键左移缓冲区并填入新数字，按 <code>'#'</code> 校验密码、按 <code>'*'</code> 退格清屏。",
+        "联动小灯与蜂鸣器：按 1/2/3 切换 LIGHT1/2/3 亮灭状态，实现人机交互控制面板。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "tm1637_led_kb.h"
+
+#endif`
+        },
+        {
+          name: "tm1637_kb_main.c",
+          code: `// 07_Source/tm1637_kb_main.c —— 矩阵键盘检测与数码管回显
+#include "includes.h"
+
+// 辅助：将键名字符转为 LED_table 下标
+static uint8 key_to_idx(uint8 ch)
+{
+    if (ch >= '0' && ch <= '9') return ch - '0';
+    if (ch == 'A') return 20;    // 'A'
+    if (ch == 'B') return 21;    // 'b'
+    if (ch == 'C') return 22;    // 'C'
+    if (ch == 'D') return 23;    // 'd'
+    return 27;                   // '*' / '#' 显示短横线 '-'
+}
+
+int main(void)
+{
+    uint8 key;
+    uint8 disp[LED_NUM] = {29, 29, 29, 29};   // 初始全灭
+
+    DISABLE_INTERRUPTS;
+    tm1637_init();
+    tm1637_leds_clear();
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        key = tm1637_kb_scan();
+        if (key != 0xFF)
+        {
+            Delay_ms(20);                     // 软件消抖 20ms
+            if (tm1637_kb_scan() == key)      // 二次确认有效按下
+            {
+                // 移位显示：新按键从最右侧进入
+                disp[0] = disp[1];
+                disp[1] = disp[2];
+                disp[2] = disp[3];
+                disp[3] = key_to_idx(key);
+                tm1637_leds_display(disp);
+
+                // 等待按键释放，防止长按连发
+                while (tm1637_kb_scan() != 0xFF);
+            }
+        }
+    }
+}`
+        },
+        {
+          name: "tm1637_kb_isr.c",
+          code: `// 07_Source/tm1637_kb_isr.c
+#include "includes.h"
+
+// 本工程未使用中断`
+        }
+      ]
+    },
+    {
+      id: "ex-07", proj: 3, num: "07", readme: "07Readme_ds18b20.txt",
+      title: "DS18B20 温度采集与数码管显示",
+      subtitle: "综合 GPIO + SysTick + TM1637 + DS18B20 四大构件的完整测温仪表",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "gpio.h/.lib; systick.h/.lib" },
+        { dir: "05_App", files: "tm1637_led_kb.c/h; ds18b20.c/h" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, ds18b20_main.c, ds18b20_isr.c" }
+      ],
+      flow: ["初始化 TM1637\n与 SysTick(100ms)", "ISR 每1s置位\ntemp_flag = 1", "主循环读取\nds18b20_get_temperature", "拆位+负号+小数点\n推入数码管显示"],
+      ideas: [
+        "<strong>硬件连接核实：</strong>实际引脚是 <strong>PA10</strong>（<code>ds18b20.h</code> 宏定义与 20240608 引脚表一致，忽略 Readme 中过时的 PTA12 描述）。",
+        "<strong>为什么不放 ISR 里读温度？</strong>单总线复位/读写包含大量 <code>Delay_us</code> 与 <code>Delay_ms(5)</code>，若放进中断会拖慢整个系统。正确做法是 <strong>SysTick 中断只置位 <code>g_temp_flag = 1</code>，主循环去读取并显示</strong>。",
+        "<strong>整数缩放显示法：</strong><code>ds18b20_get_temperature(&neg)</code> 返回 10 倍温度绝对值（如 25.6℃→<code>256</code>），只需拆出百/十/个位，给<strong>十位（下标 2）加 10</strong> 点亮小数点，最左侧 <code>disp[0]</code> 依据 <code>neg</code> 显示负号（下标 <code>27</code>）或熄灭（<code>29</code>），末尾可显示 <code>C</code>（下标 <code>22</code>）或移位留空。"
+      ],
+      extensions: [
+        "增加高温报警：若 <code>!neg &amp;&amp; temp &gt;= 300</code>（≥30.0℃），点亮 LIGHT1 并控制 PB1 蜂鸣器报警。",
+        "叠加串口构件：同时把温度值通过 UART1 发送给上位机绘制温度曲线。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "systick.h"
+#include "tm1637_led_kb.h"
+#include "ds18b20.h"
+
+extern vuint8 g_temp_flag;   // 1s测温触发标志
+
+#endif`
+        },
+        {
+          name: "ds18b20_main.c",
+          code: `// 07_Source/ds18b20_main.c —— 周期采集DS18B20温度并显示
+#include "includes.h"
+
+vuint8 g_temp_flag = 1;      // 上电立即采集一次
+
+int main(void)
+{
+    uint16 temp;             // 温度绝对值的10倍（如 25.6℃ -> 256）
+    uint8  neg = 0;          // 0=正温, 1=负温
+    uint8  disp[LED_NUM];
+
+    DISABLE_INTERRUPTS;
+    tm1637_init();
+    tm1637_leds_clear();
+    systick_init(100);       // 100ms 节拍
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        if (g_temp_flag == 1)
+        {
+            g_temp_flag = 0;
+            temp = ds18b20_get_temperature(&neg);   // 读取温度(PA10)
+
+            // 组装4位数码管缓冲区：如 "25.6C" 或 "-12.5"
+            if (neg == 0)
+            {
+                disp[0] = (temp / 100) % 10;        // 十位
+                disp[1] = ((temp / 10) % 10) + 10;  // 个位 + 小数点(+10)
+                disp[2] = temp % 10;                // 小数第1位
+                disp[3] = 22;                       // 字母 'C'
+            }
+            else
+            {
+                disp[0] = 27;                       // 负号 '-'
+                disp[1] = (temp / 100) % 10;
+                disp[2] = ((temp / 10) % 10) + 10;  // 个位 + 小数点
+                disp[3] = temp % 10;
+            }
+            tm1637_leds_display(disp);
+        }
+    }
+}`
+        },
+        {
+          name: "ds18b20_isr.c",
+          code: `// 07_Source/ds18b20_isr.c —— 每1s置位一次测温标志
+#include "includes.h"
+
+void SysTick_Handler(void)
+{
+    static uint8 cnt = 0;
+    cnt++;
+    if (cnt >= 10)           // 100ms * 10 = 1s
+    {
+        cnt = 0;
+        g_temp_flag = 1;     // 仅置标志，禁止在中断内做单总线延时！
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-08", proj: 4, num: "08", readme: "08Readme_uart.txt",
+      title: "UART 上位机与下位机通信与调试",
+      subtitle: "打通 PC ↔ STM32 双向数据链路，掌握中断收包 + printf/DoubleToStr 打印",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "uart.h/.lib; [可选: gpio.h/.lib]" },
+        { dir: "05_App", files: "[可选: light.h, light.c]" },
+        { dir: "06_Soft", files: "common.c/h; [printf.c/h; ValueType.c/h]" },
+        { dir: "07_Source", files: "includes.h, uart_main.c, uart_isr.c" }
+      ],
+      flow: ["uart_init(UART1, 9600)\nPB6-TX / PB7-RX", "uart_recv_int_enable\nENABLE_INTERRUPTS", "PC发指令→USART1_IRQ\nuart_recv1清标志并置flag", "主循环回显/控灯\nDoubleToStr + printf"],
+      ideas: [
+        "<strong>调试连线必查：</strong>USB-TTL 的 RX/TX 与板子 PB6(TX)/PB7(RX) <strong>交叉相连并共地</strong>，串口助手波特率与程序完全一致。",
+        "<strong>中断接收 + 主循环解析：</strong>在 <code>USART1_IRQHandler</code> 中调 <code>uart_recv1(UART1, &ok)</code>，它既读出字符又自动清除中断标志；置位 <code>g_rx_flag</code> 交给主循环回显或控制 <code>LIGHT1</code>（如收 <code>'1'</code> 开灯、收 <code>'0'</code> 关灯）。",
+        "<strong>浮点打印黄金组合：</strong>绝不要用 <code>printf(\"%f\")</code>，演示了用 <code>DoubleToStr(3.1415, 2, str)</code> 配合 <code>printf(\"PI=%s\\r\\n\", str)</code>。"
+      ],
+      extensions: [
+        "升级为定长/帧头帧尾命令协议（如收到 <code>#L1ON*</code> 开灯、<code>#L1OFF*</code> 关灯），用状态机在 ISR 里逐字节收帧。",
+        "结合 SysTick 每 2s 自动向 PC 汇报一次板子运行秒数与当前 LED 状态。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "uart.h"
+#include "light.h"
+#include "printf.h"       // 重定向 printf 到 UART1
+#include "ValueType.h"    // 提供 DoubleToStr 浮点转字符串
+
+extern vuint8 g_rx_data;
+extern vuint8 g_rx_flag;
+
+#endif`
+        },
+        {
+          name: "uart_main.c",
+          code: `// 07_Source/uart_main.c —— UART中断接收指令与printf调试输出
+#include "includes.h"
+
+vuint8 g_rx_data = 0;
+vuint8 g_rx_flag = 0;
+
+int main(void)
+{
+    uint8 fstr[16];
+    double pi = 3.14159;
+
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);
+    uart_init(UART1, 9600);           // PB6(TX), PB7(RX), 9600bps
+    uart_recv_int_enable(UART1);      // 使能UART1接收中断
+    ENABLE_INTERRUPTS;
+
+    // 演示普通打印与浮点数打印（myprintf 不支持 %f）
+    DoubleToStr(pi, 2, fstr);
+    printf("STM32 UART Ready! pi=%s\\r\\n", fstr);
+    printf("Send '1' to ON, '0' to OFF\\r\\n");
+
+    for (;;)
+    {
+        if (g_rx_flag == 1)
+        {
+            g_rx_flag = 0;
+            if (g_rx_data == '1')
+            {
+                light_control(LIGHT1, LIGHT_ON);
+                uart_send_string(UART1, (uint8 *)"LIGHT1 ON\\r\\n");
+            }
+            else if (g_rx_data == '0')
+            {
+                light_control(LIGHT1, LIGHT_OFF);
+                uart_send_string(UART1, (uint8 *)"LIGHT1 OFF\\r\\n");
+            }
+            else
+            {
+                printf("Echo: %c (0x%02X)\\r\\n", g_rx_data, g_rx_data);
+            }
+        }
+    }
+}`
+        },
+        {
+          name: "uart_isr.c",
+          code: `// 07_Source/uart_isr.c —— UART1接收中断服务程序
+#include "includes.h"
+
+void USART1_IRQHandler(void)
+{
+    uint8 ok = 0;
+
+    if (uart_recv_int_get(UART1) == 1)
+    {
+        // uart_recv1 会同时清除接收中断标志
+        g_rx_data = uart_recv1(UART1, &ok);
+        if (ok == 1)
+        {
+            g_rx_flag = 1;            // 通知主循环解析命令
+        }
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-09", proj: 5, num: "09", readme: "09Readme_timer_pwm.txt",
+      title: "Timer PWM 呼吸灯调光",
+      subtitle: "固定周期、平滑调整占空比 0%↔100%，用平均电压实现无级调光",
+      usesInt: false,
+      bom: [
+        { dir: "04_Driver", files: "timer_pwm_incap.h, timer_pwm_incap.lib" },
+        { dir: "05_App", files: "无（PA0已直连LIGHT1）" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, timer_pwm_main.c, timer_pwm_isr.c(空)" }
+      ],
+      flow: ["timer_pwm_init\nTIM2_CH1, PWM_N, 1000us", "for(;;) 循环\nduty: 0→100→0", "timer_pwm_update\n实时写入CCR", "Delay_ms(20)\n肉眼平滑呼吸效果"],
+      ideas: [
+        "<strong>免接线直驱：</strong>实验板硬件已把 <code>TIMER2_CH1(PA0)</code> 与 <code>LIGHT1</code> 连接，初始化后无需再调用 <code>light_init()</code>（避免覆盖复用输出模式）。",
+        "<strong>为什么选 1000µs (1kHz)？</strong>周期太长（如 100ms）人眼会看到闪烁；1kHz 远超人眼视觉暂留极限，亮度极其均匀。",
+        "<strong>极性细节：</strong>LIGHT1 为低电平点亮，使用 <code>PWM_N</code>（负极性）时，“有效电平”是低电平，因此 <code>duty</code> 从 0 增到 100，小灯刚好从<strong>全灭渐亮到最亮</strong>。"
+      ],
+      extensions: [
+        "结合 ADC 电位器实时调节 PWM 占空比（<code>duty = ad_val * 100 / 4095</code>），做成无级调光旋钮灯。",
+        "同时输出 <code>TIMER2_CH4(PA3)</code> 作为信号源，用杜邦线连到 <code>TIMER1_CH1(PA8)</code> 供下一个例程捕获测试。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "timer_pwm_incap.h"
+
+#endif`
+        },
+        {
+          name: "timer_pwm_main.c",
+          code: `// 07_Source/timer_pwm_main.c —— PWM控制LIGHT1呼吸灯效果
+#include "includes.h"
+
+int main(void)
+{
+    uint8 duty = 0;
+    int8  step = 1;                  // 步进方向：+1渐亮，-1渐暗
+
+    DISABLE_INTERRUPTS;
+    // 初始化 TIMER2_CH1(PA0)，负极性适配低电平点亮的LIGHT1
+    // 边沿对齐，周期1000us(1kHz)，初始占空比0%
+    timer_pwm_init(TIMER2_CH1, PWM_N, PWM_EDGE, 1000, 0);
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        timer_pwm_update(TIMER2_CH1, duty);
+        Delay_ms(20);                // 每步20ms，全周期约 4s
+
+        if (duty >= 100) step = -1;
+        else if (duty == 0) step = 1;
+        duty = (uint8)(duty + step);
+    }
+}`
+        },
+        {
+          name: "timer_pwm_isr.c",
+          code: `// 07_Source/timer_pwm_isr.c
+#include "includes.h"
+
+// 本工程纯硬件输出PWM波形，未使用中断`
+        }
+      ]
+    },
+    {
+      id: "ex-10", proj: 5, num: "10", readme: "10Readme_timer_incap.txt",
+      title: "Timer 输入捕获测量脉冲周期与脉宽",
+      subtitle: "教材原书四次边沿捕获法（cap_cnt=1~4 + TIM1->CNT清零），实测 TIMER2_CH4 (10000us, 20%) 周期与脉宽",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "timer_pwm_incap.h/.lib; uart.h/.lib" },
+        { dir: "05_App", files: "无" },
+        { dir: "06_Soft", files: "common.c/h; printf.c/h; ValueType.c/h" },
+        { dir: "07_Source", files: "includes.h, main.c, isr.c" }
+      ],
+      flow: ["PA3 (TIMER2_CH4)\n──杜邦线──▶ PA8 (TIMER1_CH1)", "cap_cnt=1 第1上升沿\nTIM1->CNT=0 归零 + 手动清标志", "cap_cnt=2,3 抓下降/上升\n记录 cap_value[0], [1]", "cap_cnt=4 第2下降沿\n算 g_pw_cnt / g_period_cnt → 打印"],
+      ideas: [
+        "<strong>硬件接线（必查）：</strong>顶部黑色单排针 <strong><code>A3</code>（PA3 = <code>TIMER2_CH4</code>）用 1 根杜邦线直连 <code>A8</code>（PA8 = <code>TIMER1_CH1</code>）</strong>，<code>UART1</code>（PB6-TXD / PB7-RXD / GND）接 USB-TTL 模块（TX↔RX 交叉共地）；<strong>切勿把 <code>JMP2</code> 的 <code>ADC</code> 电位器接到 <code>PA3</code></strong>。",
+        "<strong>原书四次边沿捕获流程（<code>cap_cnt == 1~4</code>）：</strong><br>• <code>cap_cnt==1</code>（第1上升沿）：清零 <code>TIM1-&gt;CNT=0</code> 作计数起点，切为下降沿捕获，<strong>手动调用 <code>timer_chf_clear(TIMERx_CHy)</code></strong>。<br>• <code>cap_cnt==2</code>（第1下降沿）：调 <code>timer_incap_get_value()</code> 存 <code>cap_value[0]</code>，切为上升沿捕获。<br>• <code>cap_cnt==3</code>（第2上升沿）：调 <code>timer_incap_get_value()</code> 存 <code>cap_value[1]</code>，切为下降沿捕获。<br>• <code>cap_cnt==4</code>（第2下降沿）：存 <code>cap_value[2]</code>，做回绕修正后计算脉宽与周期，并复位 <code>cap_cnt=0</code>、<code>TIM1-&gt;CNT=0</code>、切回上升沿准备下一轮。",
+        "<strong>为什么只有 <code>cap_cnt==1</code> 要手动清标志？</strong>因为第 1 次上升沿只把 <code>TIM1-&gt;CNT</code> 清零，没有调用 <code>timer_incap_get_value()</code> 读取 CCR 寄存器，硬件不会自动清 <code>CC1IF</code>；而 <code>cap_cnt==2,3,4</code> 均读取了 CCR，硬件自动清标志。",
+        "<strong>周期与脉宽计算公式 &amp; 回绕处理：</strong>从第 1 次下降沿到第 2 次下降沿恰好 1 个完整周期 <code>g_period_cnt = cap_value[2] - cap_value[0]</code>（预期 ≈ <code>10000</code>）；从第 2 次上升沿到第 2 次下降沿恰好是高电平脉宽 <code>g_pw_cnt = cap_value[2] - cap_value[1]</code>（预期 ≈ <code>2000</code>）；若 <code>cap_value[2] &lt; cap_value[1]</code> 说明期间发生过 16 位计数溢出，需 <code>cap_value[2] += 65536</code> 修正。",
+        "<strong>防嵌套与中断向量名：</strong>原书在 <code>TIM1_CC_IRQHandler</code> 首尾配对使用 <code>DISABLE_INTERRUPTS;</code> 与 <code>ENABLE_INTERRUPTS;</code> 保护 4 次状态切换不被打断；注意 TIMER1 捕获中断向量名必须是 <code>TIM1_CC_IRQHandler</code>。"
+      ],
+      extensions: [
+        "【学以致用与创新 1】根据原书 5.1.2 节的输入捕获原理，画出 <code>cap_cnt = 1, 2, 3, 4</code> 四次跳变沿的波形与计数器归零/锁存时序图，彻底理解中断服务程序。",
+        "【学以致用与创新 2】完善主程序（见下方 <code>main_扩展(学以致用).c</code> 标签页）：用 <code>(float)g_period_cnt / TIMER_CLK_KHZ</code> 和 <code>(float)g_pw_cnt / TIMER_CLK_KHZ</code> 将计数次数换算为实际周期与脉宽（单位 ms），再通过 <code>DoubleToStr(..., 2, float_str)</code> + <code>printf</code> 打印（还可进一步算出占空比）。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "timer_pwm_incap.h"
+#include "uart.h"
+#include "printf.h"
+#include "ValueType.h"
+
+#endif`
+        },
+        {
+          name: "main.c",
+          code: `//========================================================================
+// 文件名称：main.c
+// 功能概要：主程序源文件（按教材原书 p.141 还原）
+// 工程说明：详见 01_Doc 文件夹中的 Readme.txt 文件
+// 版权所有：江苏电子-索明何
+// 版本更新：2023-01-22 V1.0
+//========================================================================
+// 1. 包含总头文件
+#include "includes.h"
+// 2. 定义全局变量
+uint32 g_period_cnt;      // 存放脉冲信号周期对应的计数次数
+uint32 g_pw_cnt;          // 存放脉冲信号脉宽对应的计数次数
+// 3. 主程序
+int main(void)
+{
+    // (1) 定义局部变量，并给有关变量赋初值
+
+    // (2) 关总中断
+    DISABLE_INTERRUPTS;
+    // (3) 初始化功能模块和外设模块
+    uart_init(UART1, 9600);                              // 初始化 UART1，波特率为 9600bit/s
+    // 初始化 TIMER2_CH4 通道 PWM，正极性，边沿对齐，周期为 10000us，占空比为 20%
+    timer_pwm_init(TIMER2_CH4, PWM_P, PWM_EDGE, 10000, 20);
+    // 初始化 TIMER1_CH1 通道输入捕获功能，上升沿捕获
+    timer_incap_init(TIMER1_CH1, CAP_UP);
+    // (4) 使能模块中断
+    timer_ch_int_enable(TIMER1_CH1);                     // 使能 TIMER1_CH1 通道中断
+    // (5) 开总中断
+    ENABLE_INTERRUPTS;
+    // (6) 进入主循环
+    for (;;)
+    {
+        Delay_ms(200);                                   // 延时 200ms
+        printf("period count=%d,", g_period_cnt);        // 输出脉冲信号周期对应的计数次数
+        printf("pw count=%d\\n\\n", g_pw_cnt);             // 输出脉冲信号脉宽对应的计数次数
+    }
+}`
+        },
+        {
+          name: "isr.c",
+          code: `//========================================================================
+// 文件名称：isr.c
+// 功能概要：中断服务程序源文件（按教材原书 p.142~143 还原）
+// 芯片类型：STM32F103C8T6
+// 技术参考：03_MCU\\startup_stm32f10x_md.s (查看中断服务函数名)
+// 版权所有：江苏电子-索明何
+// 版本更新：2023-01-23 V1.0
+//========================================================================
+// 1. 包含总头文件
+#include "includes.h"
+// 2. 声明外部变量（在 main.c 中定义）
+extern uint32 g_period_cnt;      // 存放脉冲信号周期对应的计数次数
+extern uint32 g_pw_cnt;          // 存放脉冲信号脉宽对应的计数次数
+// 3. 中断服务程序
+// TIMER1 定时器中断服务程序
+// 函数功能：若产生通道中断，则记录当前捕获值
+void TIM1_CC_IRQHandler(void)
+{
+    DISABLE_INTERRUPTS;                         // 关总中断
+    static uint16 TIMERx_CHy = TIMER1_CH1;      // 赋实际使用的通道引脚宏定义
+    static uint32 cap_value[3];                 // 存放捕获的通道值
+    static uint8  cap_cnt = 0;                  // 捕获的次数
+    // 若有通道输入捕获事件
+    if (timer_chf_get(TIMERx_CHy))              // 获取通道标志
+    {
+        cap_cnt++;
+        if (cap_cnt == 1)
+        {
+            TIM1->CNT = 0;                      // 计数器清零（从0开始计数，便于计算次数）
+            timer_incap_mode(TIMERx_CHy, CAP_DOWN);   // 开启下降沿捕获
+            timer_chf_clear(TIMERx_CHy);        // 清除通道标志（未读CCR必须手动清！）
+        }
+        else if (cap_cnt == 2)
+        {
+            cap_value[0] = timer_incap_get_value(TIMERx_CHy);  // 获取下降沿捕获值
+            timer_incap_mode(TIMERx_CHy, CAP_UP);              // 开启上升沿捕获
+        }
+        else if (cap_cnt == 3)
+        {
+            cap_value[1] = timer_incap_get_value(TIMERx_CHy);  // 获取上升沿捕获值
+            timer_incap_mode(TIMERx_CHy, CAP_DOWN);            // 开启下降沿捕获
+        }
+        else if (cap_cnt == 4)
+        {
+            cap_value[2] = timer_incap_get_value(TIMERx_CHy);  // 获取下降沿捕获值
+            if (cap_value[2] < cap_value[1])
+                cap_value[2] = cap_value[2] + 65536;
+            g_pw_cnt = cap_value[2] - cap_value[1];            // 高电平脉宽对应计数次数
+            g_period_cnt = cap_value[2] - cap_value[0];        // 周期对应计数次数
+            cap_cnt = 0;                                       // 捕获次数清零，准备下一轮
+            TIM1->CNT = 0;                                     // 计数器清零
+            timer_incap_mode(TIMERx_CHy, CAP_UP);              // 开启上升沿捕获
+        }
+    }
+    ENABLE_INTERRUPTS;                          // 开总中断
+}`
+        },
+        {
+          name: "main_扩展(学以致用).c",
+          code: `// 教材 p.143【学以致用与创新】第 2 题：换算并输出实际周期与脉宽(ms)
+#include "includes.h"
+
+uint32 g_period_cnt;      // 存放脉冲信号周期对应的计数次数
+uint32 g_pw_cnt;          // 存放脉冲信号脉宽对应的计数次数
+
+int main(void)
+{
+    // (1) 定义局部变量，并给有关变量赋初值
+    float period;                 // 存放脉冲信号的周期（单位 ms）
+    float pw;                     // 存放脉冲信号的脉宽（单位 ms）
+    uint8 float_str[10];          // 存放实数转换后的字符串
+
+    // (2) 关总中断
+    DISABLE_INTERRUPTS;
+    // (3) 初始化功能模块和外设模块
+    uart_init(UART1, 9600);
+    timer_pwm_init(TIMER2_CH4, PWM_P, PWM_EDGE, 10000, 20);
+    timer_incap_init(TIMER1_CH1, CAP_UP);
+    // (4) 使能模块中断
+    timer_ch_int_enable(TIMER1_CH1);
+    // (5) 开总中断
+    ENABLE_INTERRUPTS;
+    // (6) 进入主循环
+    for (;;)
+    {
+        Delay_ms(200);                                            // 延时 200ms
+        // TIMER_CLK_KHZ = 1000，计数次数 / 1000 = 毫秒数(ms)
+        period = (float)g_period_cnt / TIMER_CLK_KHZ;
+        pw     = (float)g_pw_cnt / TIMER_CLK_KHZ;
+
+        DoubleToStr(period, 2, float_str);
+        printf("period=%s ms, ", float_str);                      // 输出脉冲信号周期
+        DoubleToStr(pw, 2, float_str);
+        printf("pw=%s ms\\n\\n", float_str);                      // 输出脉冲信号脉宽
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-11", proj: 6, num: "11", readme: "11Readme_adc.txt",
+      title: "ADC 简易数字电压表（PC串口 + 板载数码管）",
+      subtitle: "转动电位器实时采值、中值滤波、换算电压并双端输出",
+      usesInt: false,
+      bom: [
+        { dir: "04_Driver", files: "adc.h/.lib; [PC: uart.h/.lib]; [数码管: gpio.h/.lib]" },
+        { dir: "05_App", files: "[数码管: tm1637_led_kb.h, tm1637_led_kb.c]" },
+        { dir: "06_Soft", files: "common.c/h; [PC: printf.c/h, ValueType.c/h]" },
+        { dir: "07_Source", files: "includes.h, adc_main.c, adc_isr.c(空)" }
+      ],
+      flow: ["adc_init(ADC_1)\n(JMP2默认接PB0/IN8)", "连续采样9次\ndatas_mid中值滤波", "换算 voltage =\nad * 3.3 / 4095.0", "PC: DoubleToStr+printf\n板载: X.XXX 四位数码管"],
+      ideas: [
+        "<strong>为什么做 9 次中值滤波？</strong>电位器机械接触和电源纹波会产生偶发尖峰，直接调用 <code>common.c</code> 的 <code>datas_mid(buf, 9)</code> 排序取中值，显示读数立刻稳如泰山。",
+        "<strong>PC 显示分支：</strong><code>DoubleToStr(volt, 3, vstr)</code> 转出类似 <code>\"1.650\"</code> 字符串，配合 <code>printf(\"AD=%u, U=%s V\\r\\n\", ad, vstr)</code> 输出。",
+        "<strong>板载数码管分支：</strong>将电压放大 1000 倍为毫伏整数（如 <code>1.650V → 1650</code>），调 <code>led_buff_update(mv, disp)</code> 后给最高位 <code>disp[0] += 10</code> 点亮小数点，显示为 <code>1.650</code>！"
+      ],
+      extensions: [
+        "在 <code>adc_main.c</code> 中同时增加通道切换：拔下 JMP2 短路帽后，用杜邦线将 <code>PA6(IN6)</code> 接到待测电压源，只需把 <code>adc_get(ADC_1, 8)</code> 的 <code>8</code> 改为 <code>6</code>。",
+        "做成阈值电压监测器：电压大于 2.5V 时点亮 LIGHT1 并蜂鸣报警。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h（PC串口 + 数码管双显示版）
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "gpio.h"
+#include "adc.h"
+#include "uart.h"
+#include "tm1637_led_kb.h"
+#include "printf.h"
+#include "ValueType.h"
+
+#endif`
+        },
+        {
+          name: "adc_main.c",
+          code: `// 07_Source/adc_main.c —— 简易数字电压表（PB0 / ADC1_IN8）
+#include "includes.h"
+
+int main(void)
+{
+    uint16 buf[9], ad_val, mv;
+    uint8  i, disp[LED_NUM], vstr[16];
+    double volt;
+
+    DISABLE_INTERRUPTS;
+    adc_init(ADC_1);
+    uart_init(UART1, 9600);
+    tm1637_init();
+    tm1637_leds_clear();
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        // 1. 连续采样9次并做中值滤波
+        for (i = 0; i < 9; i++)
+        {
+            buf[i] = adc_get(ADC_1, 8);       // PB0 = ADC_IN8
+            Delay_ms(2);
+        }
+        ad_val = datas_mid(buf, 9);
+
+        // 2. 换算电压值（注意浮点除法 4095.0）
+        volt = ad_val * 3.3 / 4095.0;
+
+        // 3. PC 串口显示
+        DoubleToStr(volt, 3, vstr);
+        printf("AD=%u, Volt=%s V\\r\\n", ad_val, vstr);
+
+        // 4. 板载4位数码管显示 X.XXX
+        mv = (uint16)(volt * 1000.0 + 0.5);   // 四舍五入为毫伏
+        if (mv > 3300) mv = 3300;
+        led_buff_update(mv, disp);
+        disp[0] += 10;                        // 最高位点亮小数点 -> X.XXX
+        tm1637_leds_display(disp);
+
+        Delay_ms(300);
+    }
+}`
+        },
+        {
+          name: "adc_isr.c",
+          code: `// 07_Source/adc_isr.c
+#include "includes.h"
+
+// 本工程采用单次查询采样，未使用中断`
+        }
+      ]
+    },
+    {
+      id: "ex-12", proj: 7, num: "12", readme: "12Readme_spi.txt",
+      title: "SPI 同步串行多机通信与调试",
+      subtitle: "主机发时钟与数据、从机中断接收，并通过 UART1 验证字节完整无误",
+      usesInt: true,
+      bom: [
+        { dir: "04_Driver", files: "spi.h/.lib; uart.h/.lib" },
+        { dir: "05_App", files: "无" },
+        { dir: "06_Soft", files: "common.h, common.c" },
+        { dir: "07_Source", files: "includes.h, spi_main.c, spi_isr.c" }
+      ],
+      flow: ["SPI_1(主) ──同名直连──▶\nSPI_2(从) (CPOL=0,CPHA=0)", "主循环 spi_send1\n周期发送递增数据", "从机 SPI2_IRQHandler\nspi_recv1清标志并置flag", "从机主循环 uart_send1\n发给PC串口验证"],
+      ideas: [
+        "<strong>接线原则再次强调：</strong>SPI 是<strong>同名直连</strong>：<code>PA15(NSS)↔PB12</code>、<code>PB3(SCK)↔PB13</code>、<code>PB4(MISO)↔PB14</code>、<code>PB5(MOSI)↔PB15</code>，外加 <code>GND↔GND</code>。",
+        "<strong>单板自测小窍门：</strong>因为 STM32F103C8T6 同时拥有 <code>SPI_1</code> 和 <code>SPI_2</code>，一块实验板就能同时把 SPI_1 配为主机、SPI_2 配为从机完成回环调试！",
+        "<strong>波特率与极性配对：</strong>主从均设为 <code>500 kbit/s, CPOL=0, CPHA=0</code>。从机开启 <code>spi_recv_int_enable(SPI_2)</code>，中断中收数据、主循环中打印。"
+      ],
+      extensions: [
+        "改成双机全双工：主机发送命令字节的同时，从机预先写入传感器数据，实现一拍双向数据交换。",
+        "使用 <code>spi_sendN / spi_recvN</code> 传输包含校验和的多字节数据包。"
+      ],
+      files: [
+        {
+          name: "includes.h",
+          code: `// 07_Source/includes.h（单板 SPI1主 -> SPI2从 回环示例）
+#ifndef _INCLUDES_H
+#define _INCLUDES_H
+
+#include "common.h"
+#include "spi.h"
+#include "uart.h"
+
+extern vuint8 g_spi_rx;
+extern vuint8 g_spi_flag;
+
+#endif`
+        },
+        {
+          name: "spi_main.c",
+          code: `// 07_Source/spi_main.c —— SPI1主发、SPI2从中断收，UART1回显
+#include "includes.h"
+
+vuint8 g_spi_rx = 0;
+vuint8 g_spi_flag = 0;
+
+int main(void)
+{
+    uint8 tx = 'A';
+
+    DISABLE_INTERRUPTS;
+    uart_init(UART1, 9600);
+    // 主从波特率、CPOL、CPHA必须完全一致！
+    spi_init(SPI_1, SPI_MASTER, 500, 0, 0);
+    spi_init(SPI_2, SPI_SLAVE,  500, 0, 0);
+    spi_recv_int_enable(SPI_2);
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        spi_send1(SPI_1, tx);         // 主机发送1字节并产生8个SCK脉冲
+        Delay_ms(10);                 // 给从机留出处理余量
+
+        if (g_spi_flag == 1)
+        {
+            g_spi_flag = 0;
+            uart_send1(UART1, g_spi_rx);   // 串口输出接收到的字符
+        }
+
+        tx = (tx >= 'Z') ? 'A' : (uint8)(tx + 1);
+        Delay_ms(500);
+    }
+}`
+        },
+        {
+          name: "spi_isr.c",
+          code: `// 07_Source/spi_isr.c —— SPI2从机接收中断服务程序
+#include "includes.h"
+
+void SPI2_IRQHandler(void)
+{
+    uint8 ok = 0;
+
+    if (spi_recv_int_get(SPI_2) == 1)
+    {
+        // spi_recv1 读取 DR 寄存器并自动清除接收标志
+        g_spi_rx = spi_recv1(SPI_2, &ok);
+        if (ok == 1)
+        {
+            g_spi_flag = 1;
+        }
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: "ex-13", proj: 8, num: "13", readme: "13Readme_can.txt",
+      title: "CAN 双节点多机通信与控制",
+      subtitle: "工业级总线实战：节点 A 周期广播指令帧，节点 B 硬件过滤 + 中断接收并控制小灯",
+      usesInt: true,
+      bom: [
+        { dir: "节点A (发送)", files: "can.h/.lib + common.c/h + canA_main.c + canA_isr.c(空)" },
+        { dir: "节点B (接收)", files: "gpio.h/.lib + can.h/.lib + light.c/h + common.c/h + canB_main.c + canB_isr.c" }
+      ],
+      flow: ["节点A: can_init(200)\n构造 CAN_Msg (ID=0x123)", "can_send(&tx_msg)\n经收发器送往 CAN-H/L", "节点B: 硬件滤波匹配\nUSB_LP_CAN1_RX0_IRQ", "can_recv(&g_rx_msg)\n主循环解析 data[0] 控灯"],
+      ideas: [
+        "<strong>双工程结构：</strong>需准备 2 块实验板，分别烧录节点 A 和节点 B 的 <code>.hex</code> 文件，用杜邦线将 <strong>CAN-H、CAN-L、5V、GND</strong> 一一对应连接（两板 JMP3 短路帽均插上）。",
+        "<strong>节点 A（发送端）：</strong>主循环交替写入 <code>data[0] = 1</code> 和 <code>data[0] = 0</code>，调 <code>can_send(&amp;tx_msg)</code> 每秒发送一帧 ID 为 <code>0x123</code> 的标准数据帧（<code>IDE=0, RTR=0, DataLen=1</code>）。",
+        "<strong>节点 B（接收端）：</strong>调用 <code>can_init(200, 0x123, 0x7FF)</code> 开启精确过滤（只有 ID 等于 <code>0x123</code> 的帧才进入 FIFO0 并触发 <code>USB_LP_CAN1_RX0_IRQHandler</code>）；中断内调 <code>can_recv()</code> 取包置标志，主循环按 <code>data[0]</code> 开关 <code>LIGHT1</code>。"
+      ],
+      extensions: [
+        "扩展为 3 节点网络：中间节点拔掉 <strong>JMP3</strong> 终端电阻，节点 A 发送不同 ID（如 0x121 / 0x122）分别精准控制节点 B 和节点 C。",
+        "综合毕业设计思路：把项目三（DS18B20 温度）或项目六（ADC 电压）采集到的数据打包进 <code>CAN_Msg.data[]</code> 发给节点 B，由节点 B 的 TM1637 数码管远程显示！"
+      ],
+      files: [
+        {
+          name: "canA_main.c",
+          code: `// 节点A：07_Source/canA_main.c —— 周期发送 CAN 控制帧
+#include "common.h"
+#include "can.h"
+
+int main(void)
+{
+    CAN_Msg tx_msg;
+    uint8   cmd = 0;
+
+    DISABLE_INTERRUPTS;
+    // 波特率200kbit/s（须与节点B一致），接收ID与掩码可任意合法值
+    can_init(200, 0x321, 0x7FF);
+    ENABLE_INTERRUPTS;
+
+    tx_msg.ID      = 0x123;   // 11位标准帧ID（高7位不能全为1）
+    tx_msg.IDE     = 0;       // 0 = 标准帧
+    tx_msg.RTR     = 0;       // 0 = 数据帧
+    tx_msg.DataLen = 1;       // 携带1字节数据
+
+    for (;;)
+    {
+        cmd = (uint8)!cmd;        // 在 1 和 0 之间交替
+        tx_msg.data[0] = cmd;
+        can_send(&tx_msg);        // 发送一帧 CAN 报文
+        Delay_ms(1000);
+    }
+}`
+        },
+        {
+          name: "canB_main.c",
+          code: `// 节点B：07_Source/canB_main.c —— 解析 CAN 指令控制 LIGHT1
+#include "common.h"
+#include "gpio.h"
+#include "light.h"
+#include "can.h"
+
+CAN_Msg g_rx_msg;
+vuint8  g_can_flag = 0;
+
+int main(void)
+{
+    DISABLE_INTERRUPTS;
+    light_init(LIGHT1, LIGHT_OFF);
+    // 精确过滤：仅接收标准帧 ID == 0x123 的报文
+    can_init(200, 0x123, 0x7FF);
+    can_recv_int_enable();
+    ENABLE_INTERRUPTS;
+
+    for (;;)
+    {
+        if (g_can_flag == 1)
+        {
+            g_can_flag = 0;
+            if (g_rx_msg.ID == 0x123 && g_rx_msg.DataLen >= 1)
+            {
+                if (g_rx_msg.data[0] == 1)
+                    light_control(LIGHT1, LIGHT_ON);
+                else
+                    light_control(LIGHT1, LIGHT_OFF);
+            }
+        }
+    }
+}`
+        },
+        {
+          name: "canB_isr.c",
+          code: `// 节点B：07_Source/canB_isr.c —— CAN1 FIFO0 接收中断服务程序
+#include "common.h"
+#include "can.h"
+
+extern CAN_Msg g_rx_msg;
+extern vuint8  g_can_flag;
+
+// 切记！STM32F103 中断向量名是 USB_LP_CAN1_RX0_IRQHandler
+void USB_LP_CAN1_RX0_IRQHandler(void)
+{
+    if (can_recv(&g_rx_msg) == 1)
+    {
+        g_can_flag = 1;       // 收到有效报文，交给主循环解析
+    }
+}`
+        }
+      ]
+    }
+  ];
+
+  // TM1637 笔形码表（与 tm1637_led_kb.h 完全一致）
+  const LED_TABLE = [
+    0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, // 0~9
+    0xBF, 0x86, 0xDB, 0xCF, 0xE6, 0xED, 0xFD, 0x87, 0xFF, 0xEF, // 0.~9.
+    0x77, 0x7C, 0x39, 0x5E, 0x79, 0x71, 0x76, 0x40, 0xFF, 0x00  // A,b,C,d,E,F,H,-,全亮,全灭
+  ];
+  const LED_LABELS = [
+    "0","1","2","3","4","5","6","7","8","9",
+    "0.","1.","2.","3.","4.","5.","6.","7.","8.","9.",
+    "A","b","C","d","E","F","H","-","全亮","全灭"
+  ];
+  </script>
+
+  <script>
+  (function () {
+    // =========================================================================
+    // 1. 工具函数：HTML 转义 & 单遍扫描 C 语法高亮
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    const C_KEYWORDS = new Set([
+      "void","int","char","short","long","float","double","unsigned","signed",
+      "const","static","extern","volatile","struct","typedef","enum","union",
+      "if","else","for","while","do","switch","case","default","break","continue","return","sizeof"
+    ]);
+    const C_TYPES = new Set([
+      "uint8","uint16","uint32","uint64","int8","int16","int32","int64",
+      "vuint8","vuint16","vuint32","vuint64","vint8","vint16","vint32","vint64",
+      "CAN_Msg","GPIO_TypeDef"
+    ]);
+    const C_MACROS = new Set([
+      "DISABLE_INTERRUPTS","ENABLE_INTERRUPTS","LIGHT1","LIGHT2","LIGHT3","LIGHT_ON","LIGHT_OFF",
+      "SW1","SW2","SW3","SW_CLOSE","SW_OPEN","GPIO_IN","GPIO_OUT","PULL_UP","PULL_DOWN",
+      "TIMER1","TIMER2","TIMER3","TIMER4","TIMER1_CH1","TIMER2_CH1","TIMER2_CH4",
+      "PWM_P","PWM_N","PWM_EDGE","PWM_CENTER","CAP_UP","CAP_DOWN",
+      "UART1","UART2","UART3","ADC_1","ADC_2","SPI_1","SPI_2","SPI_MASTER","SPI_SLAVE",
+      "LED_NUM","DS18B20","PTA","PTB","PTC","PTD"
+    ]);
+
+    function highlightC(rawCode) {
+      const escaped = escapeHtml(rawCode);
+      // 单遍正则：注释 | 字符串/字符 | 预处理指令 | 十六进制/数字 | 标识符
+      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^[ \t]*#[a-zA-Z_]+[^\n]*)|(\b0[xX][0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+      return escaped.replace(tokenRe, function (match, com, str, pp, num, id) {
+        if (com) return '<span class="tok-com">' + com + '</span>';
+        if (str) return '<span class="tok-str">' + str + '</span>';
+        if (pp)  return '<span class="tok-pp">'  + pp  + '</span>';
+        if (num) return '<span class="tok-num">' + num + '</span>';
+        if (id) {
+          if (C_KEYWORDS.has(id)) return '<span class="tok-kw">' + id + '</span>';
+          if (C_TYPES.has(id))    return '<span class="tok-ty">' + id + '</span>';
+          if (C_MACROS.has(id))   return '<span class="tok-mac">' + id + '</span>';
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 2. 持久化状态（学习进度 + 主题）
+    // =========================================================================
+    const STORE_KEY = "stm32_comp_study_progress_v1";
+    const THEME_KEY = "stm32_comp_study_theme_v1";
+    let mastered = {};
+    try {
+      mastered = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {};
+    } catch (e) { mastered = {}; }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(mastered)); } catch (e) {}
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const pDone = PERIPHERALS.filter(p => mastered[p.id]).length;
+      const eDone = EXAMPLES.filter(x => mastered[x.id]).length;
+      const total = PERIPHERALS.length + EXAMPLES.length;
+      const done = pDone + eDone;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById("topProgressPill").textContent = "已掌握 " + done + "/" + total;
+      document.getElementById("sbProgressText").textContent = done + " / " + total + " (" + pct + "%)";
+      document.getElementById("sbProgressFill").style.width = pct + "%";
+      document.getElementById("pDoneCnt").textContent = pDone + "/" + PERIPHERALS.length;
+      document.getElementById("eDoneCnt").textContent = eDone + "/" + EXAMPLES.length;
+
+      document.querySelectorAll(".sb-item[data-track]").forEach(btn => {
+        const id = btn.getAttribute("data-track");
+        const isDone = !!mastered[id];
+        btn.classList.toggle("done", isDone);
+        const tag = btn.querySelector(".sb-tag");
+        if (tag) tag.textContent = isDone ? "✓" : tag.getAttribute("data-orig");
+      });
+
+      document.querySelectorAll(".mastered-toggle input[data-id]").forEach(cb => {
+        const id = cb.getAttribute("data-id");
+        cb.checked = !!mastered[id];
+        cb.closest(".mastered-toggle").classList.toggle("checked", cb.checked);
+      });
+    }
+
+    // =========================================================================
+    // 3. 渲染：侧边栏 + 外设思路卡片 + 13个例程卡片
+    // =========================================================================
+    function renderSidebarLists() {
+      const sbP = document.getElementById("sbPeripherals");
+      sbP.innerHTML = PERIPHERALS.map((p, i) => `
+        <button class="sb-item" data-view="peripherals" data-target="${p.id}" data-track="${p.id}">
+          <span class="sb-label">${p.title}</span>
+          <span class="sb-tag" data-orig="P${i + 1}">P${i + 1}</span>
+        </button>
+      `).join("");
+
+      const sbE = document.getElementById("sbExamples");
+      sbE.innerHTML = EXAMPLES.map(ex => `
+        <button class="sb-item" data-view="examples" data-target="${ex.id}" data-track="${ex.id}">
+          <span class="sb-label">${ex.num}. ${ex.title}</span>
+          <span class="sb-tag" data-orig="项${ex.proj}">项${ex.proj}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderPeripherals() {
+      const box = document.getElementById("peripheralsContainer");
+      box.innerHTML = PERIPHERALS.map(p => {
+        const badgesHtml = p.badges.map((b, idx) => {
+          const cls = idx === 0 ? "b-blue" : (idx === 1 ? "b-teal" : "b-purple");
+          return `<span class="badge ${cls}">${escapeHtml(b)}</span>`;
+        }).join("");
+
+        const stepsHtml = p.steps.map((s, idx) => `
+          <div class="step-node">
+            <div class="step-num">${idx + 1}</div>
+            <div class="st-title">${s.t}</div>
+            <div class="st-desc">${s.d}</div>
+          </div>
+        `).join("");
+
+        const apiRows = p.apis.map(r => `
+          <tr>
+            <td><code class="inline">${escapeHtml(r[0])}</code></td>
+            <td>${escapeHtml(r[1])}</td>
+            <td><code class="inline">${escapeHtml(r[2])}</code></td>
+          </tr>
+        `).join("");
+
+        return `
+          <article class="card searchable peri-card" id="${p.id}" data-cat="${p.cat}" data-keywords="${escapeHtml(p.keywords + ' ' + p.title + ' ' + p.subtitle)}">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">${escapeHtml(p.title)}</h2>
+                <div class="card-subtitle">${escapeHtml(p.subtitle)}</div>
+                <div class="badge-row">${badgesHtml}</div>
+              </div>
+              <label class="mastered-toggle">
+                <input type="checkbox" data-id="${p.id}" />
+                <span>标记已掌握</span>
+              </label>
+            </div>
+
+            <h3 class="sec-title">1. 硬件机制与核心参数</h3>
+            <ul class="idea-list">
+              ${p.hardware.map((h, i) => `<li><span class="idea-idx">${i + 1}</span>${h}</li>`).join("")}
+            </ul>
+
+            <h3 class="sec-title">2. 底层驱动构件封装思路（“透明、见底、可复用”）</h3>
+            <div class="callout c-info" style="margin-top:6px;">
+              <p style="margin:0;">${p.encapsulation}</p>
+            </div>
+
+            <h3 class="sec-title">3. 编写该外设代码的标准化五步思路</h3>
+            <div class="step-flow">${stepsHtml}</div>
+
+            <h3 class="sec-title">4. 对外接口 API 精确速查表</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>函数原型 / 定义</th><th>功能与参数范围</th><th>典型调用示例</th></tr></thead>
+                <tbody>${apiRows}</tbody>
+              </table>
+            </div>
+
+            <h3 class="sec-title">5. 高频坑点与避错清单</h3>
+            <div class="callout c-warn" style="margin-top:6px;">
+              <ul style="margin:0;">
+                ${p.pitfalls.map(f => `<li>${f}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderFlowSvg(nodes) {
+      const w = 185, gap = 26, h = 58, pad = 12;
+      const totalW = pad * 2 + nodes.length * w + (nodes.length - 1) * gap;
+      let parts = [`<svg viewBox="0 0 ${totalW} ${h + 20}" width="${totalW}" height="${h + 20}" xmlns="http://www.w3.org/2000/svg">`];
+      parts.push(`<defs><marker id="farr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker></defs>`);
+      nodes.forEach((txt, i) => {
+        const x = pad + i * (w + gap);
+        const lines = txt.split("\n");
+        const fill = i === nodes.length - 1 ? "#f0fdfa" : "#eff6ff";
+        const stroke = i === nodes.length - 1 ? "#0f766e" : "#2563eb";
+        const tc = i === nodes.length - 1 ? "#115e59" : "#1e3a8a";
+        parts.push(`<rect x="${x}" y="10" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`);
+        lines.forEach((ln, li) => {
+          const y = lines.length === 1 ? 43 : (33 + li * 18);
+          parts.push(`<text x="${x + w / 2}" y="${y}" font-size="11.5" font-weight="${li === 0 ? 800 : 600}" fill="${tc}" text-anchor="middle">${escapeHtml(ln)}</text>`);
+        });
+        if (i < nodes.length - 1) {
+          const lx1 = x + w + 2;
+          const lx2 = x + w + gap - 4;
+          parts.push(`<line x1="${lx1}" y1="39" x2="${lx2}" y2="39" stroke="#2563eb" stroke-width="2" marker-end="url(#farr)"/>`);
+        }
+      });
+      parts.push(`</svg>`);
+      return parts.join("");
+    }
+
+    function renderExamples() {
+      const box = document.getElementById("examplesContainer");
+      box.innerHTML = EXAMPLES.map(ex => {
+        const bomHtml = ex.bom.map(b => `
+          <div class="bom-item">
+            <div class="bom-dir">${escapeHtml(b.dir)}</div>
+            <div class="bom-files">${escapeHtml(b.files)}</div>
+          </div>
+        `).join("");
+
+        const tabsHtml = ex.files.map((f, idx) => `
+          <button class="code-tab ${idx === 0 ? "active" : ""}" data-pane="${ex.id}-pane-${idx}">${escapeHtml(f.name)}</button>
+        `).join("");
+
+        const panesHtml = ex.files.map((f, idx) => `
+          <div class="code-pane ${idx === 0 ? "active" : ""}" id="${ex.id}-pane-${idx}">
+            <pre data-raw="${encodeURIComponent(f.code)}">${highlightC(f.code)}</pre>
+          </div>
+        `).join("");
+
+        return `
+          <article class="card searchable ex-card" id="${ex.id}" data-proj="${ex.proj}" data-keywords="${escapeHtml(ex.title + ' ' + ex.subtitle + ' ' + ex.readme + ' ' + ex.bom.map(b=>b.files).join(' ') + ' ' + ex.files.map(f=>f.name).join(' '))}">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">
+                  <span class="badge b-blue">项目 ${ex.proj} · 示例 ${ex.num}</span>
+                  <span>${escapeHtml(ex.title)}</span>
+                </h2>
+                <div class="card-subtitle">${escapeHtml(ex.subtitle)}</div>
+                <div class="badge-row">
+                  <span class="badge b-purple">${escapeHtml(ex.readme)}</span>
+                  <span class="badge ${ex.usesInt ? "b-amber" : "b-green"}">${ex.usesInt ? "含中断服务程序 (ISR)" : "纯查询 / 硬件输出（无中断）"}</span>
+                </div>
+              </div>
+              <label class="mastered-toggle">
+                <input type="checkbox" data-id="${ex.id}" />
+                <span>标记已掌握</span>
+              </label>
+            </div>
+
+            <h3 class="sec-title">1. 所需软件构件装配清单</h3>
+            <div class="bom-grid">${bomHtml}</div>
+
+            <h3 class="sec-title">2. 程序执行与数据流图</h3>
+            <div class="diagram-box">${renderFlowSvg(ex.flow)}</div>
+
+            <h3 class="sec-title">3. 核心代码编写思路拆解</h3>
+            <ul class="idea-list">
+              ${ex.ideas.map((it, i) => `<li><span class="idea-idx">${i + 1}</span>${it}</li>`).join("")}
+            </ul>
+
+            <h3 class="sec-title">4. 构件化参考代码骨架（多文件切换）</h3>
+            <div class="code-panel" data-code-panel>
+              <div class="code-bar">
+                <div class="code-tabs">${tabsHtml}</div>
+                <button class="copy-btn" data-copy-panel>复制当前文件</button>
+              </div>
+              ${panesHtml}
+            </div>
+
+            <h3 class="sec-title">5. 学以致用 · 进阶拓展思路</h3>
+            <div class="callout c-tip" style="margin-top:6px;">
+              <ul style="margin:0;">
+                ${ex.extensions.map(e => `<li>${e}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. 视图切换、侧边栏联动、搜索过滤、代码复制与主题
+    // =========================================================================
+    let currentView = "overview";
+
+    function switchView(view, scrollTarget) {
+      currentView = view;
+      document.querySelectorAll(".view-section").forEach(s => {
+        s.classList.toggle("active", s.id === "view-" + view);
+      });
+      document.querySelectorAll("#topbarTabs .view-tab").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === view);
+      });
+      document.querySelectorAll("#mobileTabs .filter-chip").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === view);
+      });
+
+      // 关闭移动端抽屉
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("show");
+
+      applyFilters();
+
+      if (scrollTarget) {
+        const el = document.getElementById(scrollTarget);
+        if (el) {
+          // 若当前筛选隐藏了该卡片，自动重置该视图筛选
+          if (el.style.display === "none") {
+            resetViewFilter(view);
+            applyFilters();
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          el.classList.add("highlight-flash");
+          setTimeout(() => el.classList.remove("highlight-flash"), 1100);
+        }
+        document.querySelectorAll(".sb-item").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-target") === scrollTarget);
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    let periCatFilter = "all";
+    let exProjFilter = "all";
+    let searchQuery = "";
+
+    function resetViewFilter(view) {
+      if (view === "peripherals") {
+        periCatFilter = "all";
+        document.querySelectorAll("#periFilters .filter-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-cat") === "all"));
+      } else if (view === "examples") {
+        exProjFilter = "all";
+        document.querySelectorAll("#exFilters .filter-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-proj") === "all"));
+      }
+    }
+
+    function applyFilters() {
+      const q = searchQuery.trim().toLowerCase();
+      const banner = document.getElementById("searchBanner");
+      const bannerText = document.getElementById("searchBannerText");
+      const emptyBox = document.getElementById("searchEmpty");
+
+      // 搜索时跨视图统计命中数
+      let totalMatches = 0;
+      let currentViewMatches = 0;
+      const allSections = document.querySelectorAll(".view-section");
+
+      allSections.forEach(sec => {
+        const isCur = sec.id === "view-" + currentView;
+        sec.querySelectorAll(".searchable").forEach(card => {
+          let ok = true;
+          if (card.classList.contains("peri-card") && periCatFilter !== "all" && !q) {
+            if (card.getAttribute("data-cat") !== periCatFilter) ok = false;
+          }
+          if (card.classList.contains("ex-card") && exProjFilter !== "all" && !q) {
+            if (card.getAttribute("data-proj") !== exProjFilter) ok = false;
+          }
+          if (q) {
+            const hay = (card.getAttribute("data-keywords") + " " + card.textContent).toLowerCase();
+            if (!hay.includes(q)) ok = false;
+          }
+          card.style.display = ok ? "" : "none";
+          if (ok) {
+            totalMatches++;
+            if (isCur) currentViewMatches++;
+          }
+        });
+      });
+
+      if (q) {
+        banner.classList.add("show");
+        bannerText.textContent = `关键词 “${searchQuery.trim()}” 在全书共命中 ${totalMatches} 个模块（当前标签页显示 ${currentViewMatches} 个，可切换顶部标签查看其他命中项）`;
+      } else {
+        banner.classList.remove("show");
+      }
+
+      emptyBox.classList.toggle("show", currentViewMatches === 0 && (q.length > 0));
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // =========================================================================
+    // 5. 交互实验室 1：Timer / SysTick / PWM 计算与波形仿真器
+    // =========================================================================
+    function updateTimerLab() {
+      const mode = document.getElementById("simMode").value;
+      const pInput = document.getElementById("simPeriod");
+      const pLbl = document.getElementById("simPeriodLbl");
+      const dutyWrap = document.getElementById("simDutyWrap");
+      const polWrap = document.getElementById("simPolWrap");
+      const duty = Number(document.getElementById("simDuty").value);
+      document.getElementById("simDutyVal").textContent = duty;
+
+      let val = Number(pInput.value) || 0;
+      let metrics = [];
+      let code = "";
+      let svg = "";
+
+      if (mode === "timer") {
+        pLbl.textContent = "定时时间 time_us (合法范围 1~65536 us)";
+        dutyWrap.style.display = "none";
+        polWrap.style.display = "none";
+        const valid = val >= 1 && val <= 65536;
+        const clamped = Math.max(1, Math.min(65536, Math.round(val)));
+        const freq = (1000000 / clamped).toFixed(2);
+        const cntFor1s = Math.max(1, Math.round(1000000 / clamped));
+        metrics = [
+          ["合法性校验", valid ? "✓ 合法" : "⚠ 超范围(1~65536)"],
+          ["ARR 自动重装值", (clamped - 1) + " (PSC=63)"],
+          ["中断触发频率", freq + " Hz"],
+          ["凑出 1s 需软计数", cntFor1s + " 次"]
+        ];
+        code = `// 64MHz 经 64 分频得 1MHz(1us/拍)，定时 ${clamped}us (${(clamped/1000).toFixed(3)}ms)\n` +
+               `timer_init(TIMER2, ${clamped});\n` +
+               `timer_update_int_enable(TIMER2);\n` +
+               `// 若在 TIM2_IRQHandler 中凑 1 秒：静态计数器计满 ${cntFor1s} 次执行动作`;
+        svg = buildPulseSvg(50, false, false, `Timer 溢出中断周期 T = ${clamped} us (${freq} Hz)`);
+      } else if (mode === "systick") {
+        pLbl.textContent = "定时时间 int_ms (合法范围 1~262 ms)";
+        dutyWrap.style.display = "none";
+        polWrap.style.display = "none";
+        const valid = val >= 1 && val <= 262;
+        const clamped = Math.max(1, Math.min(262, Math.round(val)));
+        const ticks = clamped * 64000;
+        const cntFor1s = Math.max(1, Math.round(1000 / clamped));
+        metrics = [
+          ["合法性校验", valid ? "✓ 合法" : "⚠ 超上限 262ms!"],
+          ["24位 LOAD 重载值", (ticks - 1).toLocaleString()],
+          ["内核时钟基准", "64,000 kHz"],
+          ["凑出 1s 需软计数", cntFor1s + " 次"]
+        ];
+        code = `// Cortex-M3 内核时钟 64MHz，24位上限 16,777,216 ticks ≈ 262ms\n` +
+               `systick_init(${clamped});    // 自动开启 SysTick_Handler 中断，无需手动清标志\n` +
+               `// 在 SysTick_Handler 中每计满 ${cntFor1s} 次约等于 ${(cntFor1s * clamped)}ms`;
+        svg = buildPulseSvg(50, false, false, `SysTick 心跳节拍 T = ${clamped} ms (ticks = ${ticks.toLocaleString()})`);
+      } else {
+        pLbl.textContent = "PWM 周期 period (合法范围 100~65535 us)";
+        dutyWrap.style.display = "";
+        polWrap.style.display = "";
+        const valid = val >= 100 && val <= 65535;
+        const clamped = Math.max(100, Math.min(65535, Math.round(val)));
+        const [pol, align] = document.getElementById("simPol").value.split("|");
+        const freq = (1000000 / clamped).toFixed(2);
+        const effUs = Math.round(clamped * duty / 100);
+        const avgV = (pol === "PWM_P" ? (3.3 * duty / 100) : (3.3 * (100 - duty) / 100)).toFixed(2);
+        metrics = [
+          ["合法性校验", valid ? "✓ 合法" : "⚠ 范围 100~65535"],
+          ["PWM 频率", freq + " Hz"],
+          ["有效脉宽 / CCR", effUs + " us"],
+          ["引脚等效平均电压", avgV + " V"]
+        ];
+        code = `// PWM 初始化：周期 ${clamped}us (${freq}Hz)，占空比 ${duty}%\n` +
+               `timer_pwm_init(TIMER2_CH1, ${pol}, ${align}, ${clamped}, ${duty});\n` +
+               `// 运行中动态改占空比（例如调光呼吸灯）：\n` +
+               `timer_pwm_update(TIMER2_CH1, ${duty});`;
+        svg = buildPulseSvg(duty, pol === "PWM_N", align === "PWM_CENTER",
+          `PWM 波形：T=${clamped}us | duty=${duty}% | ${pol} | ${align} | 等效电压 ${avgV}V`);
+      }
+
+      document.getElementById("simMetrics").innerHTML = metrics.map(m => `
+        <div class="metric"><div class="m-lbl">${m[0]}</div><div class="m-val">${m[1]}</div></div>
+      `).join("");
+      document.getElementById("simWaveform").innerHTML = svg;
+      const pre = document.getElementById("simCodeOut");
+      pre.setAttribute("data-raw", encodeURIComponent(code));
+      pre.innerHTML = highlightC(code);
+    }
+
+    function buildPulseSvg(duty, invert, center, caption) {
+      const W = 740, H = 128, x0 = 40, yHi = 30, yLo = 88, cycles = 3, cw = 210;
+      let d = "";
+      for (let c = 0; c < cycles; c++) {
+        const sx = x0 + c * cw;
+        const onW = cw * (duty / 100);
+        const yAct = invert ? yLo : yHi;
+        const yIdle = invert ? yHi : yLo;
+        if (duty === 0) {
+          d += (c === 0 ? `M ${sx} ${yIdle} ` : `L ${sx} ${yIdle} `) + `L ${sx + cw} ${yIdle} `;
+        } else if (duty === 100) {
+          d += (c === 0 ? `M ${sx} ${yAct} ` : `L ${sx} ${yAct} `) + `L ${sx + cw} ${yAct} `;
+        } else if (center) {
+          const pad = (cw - onW) / 2;
+          d += (c === 0 ? `M ${sx} ${yIdle} ` : `L ${sx} ${yIdle} `)
+            + `L ${sx + pad} ${yIdle} L ${sx + pad} ${yAct} L ${sx + pad + onW} ${yAct} L ${sx + pad + onW} ${yIdle} L ${sx + cw} ${yIdle} `;
+        } else {
+          d += (c === 0 ? `M ${sx} ${yAct} ` : `L ${sx} ${yAct} `)
+            + `L ${sx + onW} ${yAct} L ${sx + onW} ${yIdle} L ${sx + cw} ${yIdle} `;
+          if (c < cycles - 1) d += `L ${sx + cw} ${yAct} `;
+        }
+      }
+      return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="${x0}" y1="${yHi}" x2="${x0 + cycles * cw}" y2="${yHi}" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+        <line x1="${x0}" y1="${yLo}" x2="${x0 + cycles * cw}" y2="${yLo}" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+        <text x="10" y="${yHi + 4}" font-size="11" fill="#64748b" font-family="Consolas">3.3V</text>
+        <text x="16" y="${yLo + 4}" font-size="11" fill="#64748b" font-family="Consolas">0V</text>
+        <path d="${d}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+        <text x="${W / 2}" y="116" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">${escapeHtml(caption)}</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 6. 交互实验室 2：ADC 电压换算 & TM1637 四位数码管模拟器
+    // =========================================================================
+    function buildSevenSegSvg(code) {
+      const on = "#ef4444", off = "#1e293b";
+      const bit = i => ((code >> i) & 1) ? on : off;
+      return `<svg viewBox="0 0 64 100" width="58" height="90" xmlns="http://www.w3.org/2000/svg">
+        <!-- a (bit0) -->
+        <polygon points="12,8 44,8 40,15 16,15" fill="${bit(0)}"/>
+        <!-- b (bit1) -->
+        <polygon points="46,10 51,14 49,44 43,40 44,16" fill="${bit(1)}"/>
+        <!-- c (bit2) -->
+        <polygon points="43,52 49,48 47,82 41,76 42,54" fill="${bit(2)}"/>
+        <!-- d (bit3) -->
+        <polygon points="10,84 42,84 38,77 14,77" fill="${bit(3)}"/>
+        <!-- e (bit4) -->
+        <polygon points="8,48 14,52 13,76 7,82" fill="${bit(4)}"/>
+        <!-- f (bit5) -->
+        <polygon points="11,10 16,16 15,40 9,44" fill="${bit(5)}"/>
+        <!-- g (bit6) -->
+        <polygon points="12,46 16,42 40,42 44,46 40,50 16,50" fill="${bit(6)}"/>
+        <!-- dp (bit7) -->
+        <circle cx="56" cy="82" r="4.5" fill="${bit(7)}"/>
+      </svg>`;
+    }
+
+    function updateAdcLab() {
+      const raw = Number(document.getElementById("adcRaw").value);
+      const vref = Number(document.getElementById("adcVref").value) || 3.3;
+      const mode = document.getElementById("segMode").value;
+      const tempWrap = document.getElementById("tempDemoWrap");
+      tempWrap.style.display = mode === "temp" ? "" : "none";
+      document.getElementById("adcRawText").textContent = raw;
+
+      const volt = raw * vref / 4095.0;
+      const mv = Math.round(volt * 1000);
+      let idxs = [0, 0, 0, 0];
+      let metrics = [];
+
+      if (mode === "volt") {
+        const clamped = Math.min(9999, mv);
+        idxs = [
+          Math.floor(clamped / 1000) % 10 + 10, // 带小数点
+          Math.floor(clamped / 100) % 10,
+          Math.floor(clamped / 10) % 10,
+          clamped % 10
+        ];
+        metrics = [
+          ["ADC 转换值", raw + " / 4095"],
+          ["换算电压 (V)", volt.toFixed(3) + " V"],
+          ["DoubleToStr(v,3)", '"' + volt.toFixed(3) + '"'],
+          ["数码管策略", "mv=" + clamped + " 且 disp[0]+=10"]
+        ];
+      } else if (mode === "raw") {
+        idxs = [
+          Math.floor(raw / 1000) % 10,
+          Math.floor(raw / 100) % 10,
+          Math.floor(raw / 10) % 10,
+          raw % 10
+        ];
+        metrics = [
+          ["ADC 原始值", raw],
+          ["十六进制", "0x" + raw.toString(16).toUpperCase().padStart(3, "0")],
+          ["对应电压", volt.toFixed(3) + " V"],
+          ["LSB 分辨率", (vref * 1000 / 4095).toFixed(3) + " mV"]
+        ];
+      } else {
+        const t10 = Number(document.getElementById("tempDemoVal").value);
+        document.getElementById("tempDemoText").textContent = (t10 / 10).toFixed(1) + " ℃";
+        const neg = t10 < 0 ? 1 : 0;
+        const absT = Math.abs(t10);
+        if (!neg) {
+          idxs = [
+            absT >= 1000 ? Math.floor(absT / 1000) % 10 : Math.floor(absT / 100) % 10,
+            absT >= 1000 ? Math.floor(absT / 100) % 10 : (Math.floor(absT / 10) % 10) + 10,
+            absT >= 1000 ? (Math.floor(absT / 10) % 10) + 10 : absT % 10,
+            absT >= 1000 ? absT % 10 : 22 // 'C'
+          ];
+        } else {
+          idxs = [27, Math.floor(absT / 100) % 10, (Math.floor(absT / 10) % 10) + 10, absT % 10];
+        }
+        metrics = [
+          ["DS18B20 返回值", absT + " (10倍绝对值)"],
+          ["正负标志 *flag", neg + (neg ? " (负温)" : " (正温)")],
+          ["原始寄存器值", neg ? ("0x" + (65536 - Math.round(absT / 0.625)).toString(16).toUpperCase()) : ("0x" + Math.round(absT / 0.625).toString(16).toUpperCase().padStart(4, "0"))],
+          ["换算系数", "temp * 0.625"]
+        ];
+      }
+
+      document.getElementById("adcMetrics").innerHTML = metrics.map(m => `
+        <div class="metric"><div class="m-lbl">${m[0]}</div><div class="m-val">${m[1]}</div></div>
+      `).join("");
+
+      document.getElementById("segBoard").innerHTML = idxs.map((idx, pos) => `
+        <div class="seg-digit">
+          ${buildSevenSegSvg(LED_TABLE[idx])}
+          <div class="seg-meta">位${pos} · 下标[${idx}]<br/>0x${LED_TABLE[idx].toString(16).toUpperCase().padStart(2, "0")} (${LED_LABELS[idx]})</div>
+        </div>
+      `).join("");
+
+      document.getElementById("segTableWrap").innerHTML = `
+        <table>
+          <thead><tr><th>数码管位置</th><th>disp[i] 下标</th><th>显示字符</th><th>LED_table[disp[i]] 笔形码</th><th>二进制 (dp g f e d c b a)</th></tr></thead>
+          <tbody>
+            ${idxs.map((idx, pos) => {
+              const code = LED_TABLE[idx];
+              return `<tr>
+                <td>第 ${pos + 1} 位（左起）</td>
+                <td><code class="inline">${idx}</code></td>
+                <td><strong>${LED_LABELS[idx]}</strong></td>
+                <td><code class="inline">0x${code.toString(16).toUpperCase().padStart(2, "0")}</code></td>
+                <td><code class="inline">${code.toString(2).padStart(8, "0")}</code></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 交互实验室 3：CAN 11位过滤器掩码逐位匹配实验台
+    // =========================================================================
+    function parseHex11(str) {
+      const n = parseInt(String(str).trim(), 16);
+      if (isNaN(n)) return 0;
+      return n & 0x7FF;
+    }
+
+    function updateCanLab() {
+      const recvId = parseHex11(document.getElementById("canRecvId").value);
+      const mask   = parseHex11(document.getElementById("canMask").value);
+      const txId   = parseHex11(document.getElementById("canTxId").value);
+
+      const pass = ((txId & mask) === (recvId & mask));
+      const high7AllOne = ((recvId >> 4) === 0x7F) || ((txId >> 4) === 0x7F);
+      const banner = document.getElementById("canResultBanner");
+      banner.className = "callout " + (pass ? "c-tip" : "c-danger");
+      banner.innerHTML = `
+        <strong>${pass ? "✅ 过滤通过！本节点硬件 FIFO0 接收该帧并触发 USB_LP_CAN1_RX0_IRQHandler" : "❌ 过滤拒收！至少存在 1 个“有关位 (Mask=1)”不相等，硬件直接丢弃该帧"}</strong>
+        <p style="margin:0;">
+          判定公式：<code class="inline">(TxID &amp; Mask) == (RecvID &amp; Mask)</code> →
+          <code class="inline">(0x${txId.toString(16).toUpperCase().padStart(3,"0")} &amp; 0x${mask.toString(16).toUpperCase().padStart(3,"0")}) = 0x${(txId & mask).toString(16).toUpperCase().padStart(3,"0")}</code>
+          ${pass ? "==" : "!="}
+          <code class="inline">0x${(recvId & mask).toString(16).toUpperCase().padStart(3,"0")}</code>
+          ${high7AllOne ? "<br/>⚠️ 提醒：CAN 标准帧 ID 的高 7 位（bit10~bit4）不能同时为 1！" : ""}
+        </p>
+      `;
+
+      let cells = "";
+      for (let b = 10; b >= 0; b--) {
+        const r = (recvId >> b) & 1;
+        const m = (mask >> b) & 1;
+        const t = (txId >> b) & 1;
+        let cls = "ignore", sym = "忽略";
+        if (m === 1) {
+          if (r === t) { cls = "match"; sym = "匹配✓"; }
+          else { cls = "fail"; sym = "不符✗"; }
+        }
+        cells += `
+          <div class="bit-cell ${cls}">
+            <div class="b-idx">bit${b}</div>
+            <div>R: <strong>${r}</strong></div>
+            <div>M: <strong>${m}</strong></div>
+            <div>T: <strong>${t}</strong></div>
+            <div style="font-size:10px;margin-top:2px;font-weight:700;">${sym}</div>
+          </div>
+        `;
+      }
+      document.getElementById("canBitGrid").innerHTML = cells;
+    }
+
+    // =========================================================================
+    // 8. 交互实验室 4：构件化工程“搭积木”装配向导
+    // =========================================================================
+    const WIZ_MODULES = [
+      { id: "light", label: "小灯 (LIGHT1~3)", driver: ["gpio"], app: ["light"], soft: [], pins: ["PA0","PA1","PA2"] },
+      { id: "sw",    label: "开关 (SW1~3)",    driver: ["gpio"], app: ["sw"], soft: [], pins: ["PC13","PC14","PC15"] },
+      { id: "timer", label: "Timer 定时中断",  driver: ["timer"], app: [], soft: [], pins: [] },
+      { id: "systick", label: "SysTick 心跳",  driver: ["systick"], app: [], soft: [], pins: [] },
+      { id: "tm1637", label: "TM1637 数码管/键盘", driver: ["gpio"], app: ["tm1637_led_kb"], soft: [], pins: ["PA4","PA5"] },
+      { id: "ds18b20", label: "DS18B20 测温",  driver: ["gpio"], app: ["ds18b20"], soft: [], pins: ["PA10"] },
+      { id: "uart",  label: "UART1 串口通信",  driver: ["uart"], app: [], soft: [], pins: ["PB6","PB7"] },
+      { id: "printf", label: "printf + 浮点打印", driver: ["uart"], app: [], soft: ["printf","ValueType"], pins: ["PB6","PB7"] },
+      { id: "pwm",   label: "PWM 调光/输出",   driver: ["timer_pwm_incap"], app: [], soft: [], pins: ["PA0","PA3"] },
+      { id: "incap", label: "输入捕获 INCAP",  driver: ["timer_pwm_incap"], app: [], soft: [], pins: ["PA8"] },
+      { id: "adc",   label: "ADC 电压采集",    driver: ["adc"], app: [], soft: [], pins: ["PB0"] },
+      { id: "spi",   label: "SPI 主从通信",    driver: ["spi"], app: [], soft: [], pins: ["PA15","PB3","PB4","PB5","PB12","PB13","PB14","PB15"] },
+      { id: "can",   label: "CAN 总线通信",    driver: ["can"], app: [], soft: [], pins: ["PB8","PB9"] }
+    ];
+    let wizSelected = new Set(["light", "systick", "tm1637", "ds18b20"]);
+
+    function renderWizard() {
+      const wrap = document.getElementById("wizardChecks");
+      wrap.innerHTML = WIZ_MODULES.map(m => `
+        <label class="wiz-chk ${wizSelected.has(m.id) ? "selected" : ""}">
+          <input type="checkbox" data-wiz="${m.id}" ${wizSelected.has(m.id) ? "checked" : ""} />
+          <span>${m.label}</span>
+        </label>
+      `).join("");
+      updateWizardOutput();
+    }
+
+    function updateWizardOutput() {
+      const drv = new Set();
+      const app = new Set();
+      const soft = new Set(["common"]);
+      const pinMap = {};
+
+      WIZ_MODULES.forEach(m => {
+        if (!wizSelected.has(m.id)) return;
+        m.driver.forEach(d => drv.add(d));
+        m.app.forEach(a => app.add(a));
+        m.soft.forEach(s => soft.add(s));
+        m.pins.forEach(pin => {
+          if (!pinMap[pin]) pinMap[pin] = [];
+          pinMap[pin].push(m.label);
+        });
+      });
+
+      const conflicts = Object.entries(pinMap).filter(([pin, users]) => {
+        // 排除 uart + printf 共享 PB6/PB7 的正常共用
+        const real = users.filter(u => u !== "printf + 浮点打印" || !users.includes("UART1 串口通信"));
+        return real.length > 1;
+      });
+
+      const conflictBox = document.getElementById("wizardConflict");
+      if (conflicts.length > 0) {
+        conflictBox.innerHTML = `<div class="callout c-warn"><strong>⚠️ 检测到引脚复用冲突：</strong><ul>${
+          conflicts.map(([pin, us]) => `<li><strong>${pin}</strong> 同时被 [${us.join("、")}] 使用，请合理规划通道或避免同时初始化。</li>`).join("")
+        }</ul></div>`;
+      } else {
+        conflictBox.innerHTML = `<div class="callout c-tip"><strong>✅ 无引脚硬件冲突，可直接按下方清单加入 Keil MDK 工程！</strong></div>`;
+      }
+
+      const bomHtml = [
+        { dir: "04_Driver (必加 .h + .lib/.c)", files: drv.size ? [...drv].map(d => `${d}.h, ${d}.lib`).join("; ") : "无" },
+        { dir: "05_App (外设构件)", files: app.size ? [...app].map(a => `${a}.h, ${a}.c`).join("; ") : "无" },
+        { dir: "06_Soft (通用软件)", files: [...soft].map(s => `${s}.h, ${s}.c`).join("; ") },
+        { dir: "07_Source (自己编写)", files: "includes.h, main.c, isr.c" }
+      ].map(b => `<div class="bom-item"><div class="bom-dir">${b.dir}</div><div class="bom-files">${b.files}</div></div>`).join("");
+      document.getElementById("wizardBom").innerHTML = bomHtml;
+
+      const incLines = [
+        "// 07_Source/includes.h —— 自动装配生成的工程总头文件",
+        "#ifndef _INCLUDES_H",
+        "#define _INCLUDES_H",
+        "",
+        "// 1. 通用软件构件 (06_Soft)",
+        ...[...soft].map(s => `#include "${s}.h"`),
+        "",
+        "// 2. MCU 底层驱动构件 (04_Driver)",
+        ...(drv.size ? [...drv].map(d => `#include "${d}.h"`) : ["// (暂未选择底层驱动)"]),
+        "",
+        "// 3. 应用外设软件构件 (05_App)",
+        ...(app.size ? [...app].map(a => `#include "${a}.h"`) : ["// (暂未选择应用外设)"]),
+        "",
+        "// 4. 跨文件共享全局标志位（务必使用 vuint8 / volatile）",
+        "// extern vuint8 g_flag;",
+        "",
+        "#endif"
+      ].join("\n");
+
+      const pre = document.getElementById("wizardIncludesOut");
+      pre.setAttribute("data-raw", encodeURIComponent(incLines));
+      pre.innerHTML = highlightC(incLines);
+    }
+
+    // =========================================================================
+    // 9. 事件绑定与初始化
+    // =========================================================================
+    function initEvents() {
+      // 顶部标签 & 移动端标签
+      document.querySelectorAll("[data-view]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-view");
+          const t = btn.getAttribute("data-target");
+          switchView(v, t);
+        });
+      });
+
+      // 外设分类筛选
+      document.querySelectorAll("#periFilters .filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          periCatFilter = chip.getAttribute("data-cat");
+          document.querySelectorAll("#periFilters .filter-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      // 例程项目筛选
+      document.querySelectorAll("#exFilters .filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          exProjFilter = chip.getAttribute("data-proj");
+          document.querySelectorAll("#exFilters .filter-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      // 搜索框
+      const sInput = document.getElementById("searchInput");
+      const sClear = document.getElementById("searchClear");
+      const doClearSearch = () => {
+        sInput.value = "";
+        searchQuery = "";
+        sClear.classList.remove("show");
+        applyFilters();
+      };
+      sInput.addEventListener("input", () => {
+        searchQuery = sInput.value;
+        sClear.classList.toggle("show", searchQuery.length > 0);
+        applyFilters();
+      });
+      sClear.addEventListener("click", doClearSearch);
+      document.getElementById("clearSearchBanner").addEventListener("click", doClearSearch);
+
+      // 进度勾选 & 重置
+      document.addEventListener("change", e => {
+        if (e.target.matches(".mastered-toggle input[data-id]")) {
+          const id = e.target.getAttribute("data-id");
+          mastered[id] = e.target.checked;
+          saveProgress();
+        }
+        if (e.target.matches("input[data-wiz]")) {
+          const id = e.target.getAttribute("data-wiz");
+          if (e.target.checked) wizSelected.add(id); else wizSelected.delete(id);
+          e.target.closest(".wiz-chk").classList.toggle("selected", e.target.checked);
+          updateWizardOutput();
+        }
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        if (confirm("确定要清空所有“已掌握”勾选记录吗？")) {
+          mastered = {};
+          saveProgress();
+        }
+      });
+
+      // 代码标签页切换 & 复制按钮（事件委托）
+      document.addEventListener("click", e => {
+        const tab = e.target.closest(".code-tab");
+        if (tab) {
+          const panel = tab.closest("[data-code-panel]");
+          panel.querySelectorAll(".code-tab").forEach(t => t.classList.remove("active"));
+          panel.querySelectorAll(".code-pane").forEach(p => p.classList.remove("active"));
+          tab.classList.add("active");
+          const pane = document.getElementById(tab.getAttribute("data-pane"));
+          if (pane) pane.classList.add("active");
+          return;
+        }
+        const copyPanelBtn = e.target.closest("[data-copy-panel]");
+        if (copyPanelBtn) {
+          const panel = copyPanelBtn.closest("[data-code-panel]");
+          const pre = panel.querySelector(".code-pane.active pre");
+          if (pre) copyText(decodeURIComponent(pre.getAttribute("data-raw") || ""), copyPanelBtn);
+          return;
+        }
+        const copyTargetBtn = e.target.closest("[data-copy-target]");
+        if (copyTargetBtn) {
+          const pre = document.getElementById(copyTargetBtn.getAttribute("data-copy-target"));
+          if (pre) copyText(decodeURIComponent(pre.getAttribute("data-raw") || pre.textContent), copyTargetBtn);
+        }
+      });
+
+      // 主题切换
+      const themeBtn = document.getElementById("themeToggle");
+      const applyTheme = dark => {
+        document.body.classList.toggle("dark", dark);
+        themeBtn.textContent = dark ? "☀️ 浅色" : "🌙 深色";
+      };
+      try { applyTheme(localStorage.getItem(THEME_KEY) === "dark"); } catch (e) {}
+      themeBtn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("dark");
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next ? "dark" : "light"); } catch (e) {}
+      });
+
+      // 移动端抽屉
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("backdrop");
+      document.getElementById("menuToggle").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        backdrop.classList.toggle("show");
+      });
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("show");
+      });
+
+      // 实验室 1 绑定
+      ["simMode","simPeriod","simDuty","simPol"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateTimerLab);
+        document.getElementById(id).addEventListener("change", () => {
+          if (id === "simMode") {
+            const m = document.getElementById("simMode").value;
+            document.getElementById("simPeriod").value = m === "systick" ? 50 : (m === "pwm" ? 1000 : 2000);
+          }
+          updateTimerLab();
+        });
+      });
+
+      // 实验室 2 绑定
+      ["adcRaw","adcVref","segMode","tempDemoVal"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateAdcLab);
+        document.getElementById(id).addEventListener("change", updateAdcLab);
+      });
+
+      // 实验室 3 绑定
+      ["canRecvId","canMask","canTxId"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          document.getElementById("canPreset").value = "custom";
+          updateCanLab();
+        });
+      });
+      document.getElementById("canPreset").addEventListener("change", e => {
+        const presets = {
+          exact:  ["0x123","0x7FF","0x123"],
+          group:  ["0x123","0x7F0","0x12A"],
+          all:    ["0x000","0x000","0x555"],
+          reject: ["0x123","0x7FF","0x124"]
+        };
+        const p = presets[e.target.value];
+        if (p) {
+          document.getElementById("canRecvId").value = p[0];
+          document.getElementById("canMask").value = p[1];
+          document.getElementById("canTxId").value = p[2];
+          updateCanLab();
+        }
+      });
+    }
+
+    // 启动渲染
+    renderSidebarLists();
+    renderPeripherals();
+    renderExamples();
+    renderWizard();
+    initEvents();
+    updateProgressUI();
+    updateTimerLab();
+    updateAdcLab();
+    updateCanLab();
+  })();
+  </script>
+</body>
+</html>

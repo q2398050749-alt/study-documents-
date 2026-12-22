@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="期末复习全书" />
+  <title>期末复习全书导航 · 自控 &amp; DSP</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --accent: #0ea5e9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --primary: #60a5fa;
+        --accent: #38bdf8;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+    main {
+      width: 100%;
+      max-width: 720px;
+    }
+    header {
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+    .book-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .book-card:hover, .book-card:active {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .book-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .book-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(14, 165, 233, 0.14);
+      color: var(--accent);
+    }
+    .book-desc {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .meta span {
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .section-label {
+      margin: 24px 0 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .mini-list {
+      display: grid;
+      gap: 10px;
+    }
+    .mini-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+    .mini-link:hover, .mini-link:active {
+      border-color: var(--primary);
+    }
+    .arrow { color: var(--primary); font-weight: 700; }
+    footer {
+      margin-top: 26px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">iPad / 手机离线友好 · 期末复习全书</span>
+      <h1>核心课程期末复习全书</h1>
+      <p class="subtitle">支持 KaTeX 数学公式、深色模式、自测折叠、全局搜索与 HiDPI 交互实验台。建议在 Safari 点「分享 → 添加到主屏幕」方便随时打开。</p>
+    </header>
+
+    <div class="grid">
+      <a class="book-card" href="./自动控制原理_前六单元期末复习全书.html">
+        <div class="book-top">
+          <h2 class="book-title">📘 自动控制原理（前六单元）</h2>
+          <span class="badge">胡寿松第五版</span>
+        </div>
+        <p class="book-desc">涵盖一般概念、数学模型、时域分析、根轨迹、频域分析与系统校正全 6 单元零基础分步讲义、题型 SOP 与完整课后题精解。</p>
+        <div class="meta">
+          <span>6 单元完整讲义</span>
+          <span>16 道经典母题</span>
+          <span>27 道课后习题</span>
+          <span>3 个交互实验台</span>
+        </div>
+      </a>
+
+      <a class="book-card" href="./数字信号处理_前六章期末复习全书.html">
+        <div class="book-top">
+          <h2 class="book-title">📗 数字信号处理（前六章）</h2>
+          <span class="badge">陈后金第三版</span>
+        </div>
+        <p class="book-desc">涵盖离散信号与系统、频域分析、FFT 快速算法、IIR/FIR 滤波器设计与滤波器结构全 6 章零基础分步讲义、题型 SOP 与例习题精解。</p>
+        <div class="meta">
+          <span>6 章完整讲义</span>
+          <span>13 道经典母题</span>
+          <span>33 道课后例习题</span>
+          <span>9 个交互实验台</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-label">其他工具与复习资料</div>
+    <div class="mini-list">
+      <a class="mini-link" href="./transforms_explorer.html">
+        <span>🎛️ 变换域可视化探索器（Transforms Explorer）</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="mini-link" href="./通信原理作业2_模拟调制系统解答.html">
+        <span>📡 通信原理作业 2：模拟调制系统解答</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="mini-link" href="./基于构件化的嵌入式系统设计_STM32外设与例程思路总结.html">
+        <span>🔌 STM32 嵌入式外设与例程思路总结</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <footer>
+      所有页面均为单文件 HTML（数学公式由 KaTeX CDN 渲染）。<br />
+      复习进度自动保存在当前设备的浏览器本地存储中。
+    </footer>
+  </main>
+</body>
+</html>

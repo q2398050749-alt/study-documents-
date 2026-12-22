@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《通信原理》作业 2：模拟调制系统 — 详细解答</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.22);
+      margin-bottom: 24px;
+    }
+
+    header.hero .school {
+      font-size: 14px;
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    header.hero .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 14px;
+      opacity: 0.92;
+      margin-top: 12px;
+    }
+
+    header.hero .meta span {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    nav.toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    nav.toc .toc-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    nav.toc a {
+      text-decoration: none;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.18s ease;
+    }
+
+    nav.toc a:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .q-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    .q-ref {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .problem-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+      font-size: 15.5px;
+    }
+
+    .correction-tag {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .answer-label {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      padding: 2px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 16px;
+      color: #0f172a;
+      margin: 18px 0 8px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 8px 0 12px;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .formula-block {
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    .result-box {
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+
+    .result-box strong {
+      color: #0f766e;
+    }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 11px 15px;
+      margin: 14px 0;
+      font-size: 14px;
+      color: var(--warn-text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14.5px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .spectrum-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin: 18px 0 8px;
+    }
+
+    .spectrum-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px 10px;
+      background: #fcfdff;
+      text-align: center;
+    }
+
+    .spectrum-card .cap {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .spectrum-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        padding: 16px 12px 48px;
+      }
+      header.hero {
+        padding: 24px 20px;
+      }
+      section.card {
+        padding: 20px 18px;
+      }
+      .spectrum-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      nav.toc {
+        display: none;
+      }
+      section.card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      header.hero {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="school">黄淮学院电子信息学院 · 2026–2027 学年度第一学期（2024 级电子信息工程专业）</div>
+      <h1>《通信原理》作业 2：模拟调制系统 — 详细解答</h1>
+      <div class="meta">
+        <span>参考教材：《通信原理》（第 7 版），樊昌信、曹丽娜 编著，国防工业出版社</span>
+        <span>对应章节：第 5 章 模拟调制系统</span>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="题目导航">
+      <span class="toc-title">快速跳转：</span>
+      <a href="#q1">第 1 题（10 分）频分复用</a>
+      <a href="#q2">第 2 题（10 分）抗噪声性能比较</a>
+      <a href="#q3">第 3 题（15 分）时域式与频谱图</a>
+      <a href="#q4">第 4 题（20 分）AM 信号分析</a>
+      <a href="#q5">第 5 题（15 分）角调波分析</a>
+      <a href="#q6">第 6 题（30 分）AM 抗噪声计算</a>
+    </nav>
+
+    <!-- 第 1 题 -->
+    <section class="card" id="q1">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 1 题 · 10 分</span>简述频分复用</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.6 节</span>
+      </div>
+
+      <div class="problem-box">
+        1.（10 分）简述频分复用。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <h3>1. 基本概念</h3>
+      <p>
+        <strong>频分复用（FDM，Frequency Division Multiplexing）</strong>是一种按<strong>频率</strong>划分信道的多路复用技术。它将信道的可用总频带划分为若干个互不重叠的子频带（分路频带），每路信号占用其中一个独立的子频带，从而实现多路信号在同一信道中同时传输且互不干扰。
+      </p>
+
+      <h3>2. 工作原理</h3>
+      <ul>
+        <li>
+          <strong>发送端：</strong>各路基带信号先分别经过低通滤波器（LPF）以限制其最高频率；再用不同频率的载波分别进行调制（通常采用<strong>单边带调制 SSB</strong> 以最大限度节省频带），将各路信号的频谱搬移到互不重叠的频段上；经带通滤波器（BPF）滤出所需边带后，由相加器合成为一路宽带复用信号送入信道传输。
+        </li>
+        <li>
+          <strong>接收端：</strong>利用一组中心频率各不相同的带通滤波器（BPF）将各路已调信号分离开来，然后分别送入对应的解调器（如相干解调器）和低通滤波器，即可恢复出各路原始基带信号。
+        </li>
+      </ul>
+
+      <h3>3. 保护频带（防护频带）</h3>
+      <p>
+        由于实际滤波器的截止特性不是理想的矩形，为了避免相邻两路信号之间产生频谱混叠与相互干扰（串扰），在相邻两路子频带之间必须留出一定的<strong>保护频带（防护频带）</strong>。
+      </p>
+
+      <h3>4. 主要特点与应用</h3>
+      <ul>
+        <li><strong>优点：</strong>信道利用率较高、技术成熟，适用于宽带信道和模拟信号传输。</li>
+        <li><strong>缺点：</strong>对信道非线性失真较敏感，容易产生互调（交调）干扰；系统需要较多性能优良的带通滤波器，设备较复杂。</li>
+        <li><strong>典型应用：</strong>传统模拟载波电话系统、无线电广播、有线电视（CATV）以及光通信中的波分复用（WDM，本质上是光域的频分复用）等。</li>
+      </ul>
+    </section>
+
+    <!-- 第 2 题 -->
+    <section class="card" id="q2">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 2 题 · 10 分</span>AM、DSB、SSB 相干解调抗噪声性能比较</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.3 节</span>
+      </div>
+
+      <div class="problem-box">
+        2.（10 分）比较 AM、DSB、SSB 调制系统相干解调的抗噪声性能，并给出原因。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <h3>1. 性能指标对比</h3>
+      <p>
+        设三种线性调制系统具有相同的解调器输入信号平均功率 \(S_i\)、相同的信道加性高斯白噪声单边功率谱密度 \(n_0\)，以及相同的调制信号最高频率（基带带宽）\(f_m\)，则各系统相干解调的主要性能指标如下表所示：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>调制方式</th>
+            <th>已调信号带宽 \(B\)</th>
+            <th>输入噪声功率 \(N_i = n_0 B\)</th>
+            <th>制度增益 \(G = \dfrac{S_o/N_o}{S_i/N_i}\)</th>
+            <th>输出信噪比 \(\dfrac{S_o}{N_o}\)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>DSB（双边带）</strong></td>
+            <td>\(2f_m\)</td>
+            <td>\(2n_0 f_m\)</td>
+            <td>\(G_{\text{DSB}} = 2\)</td>
+            <td>\(\dfrac{S_i}{n_0 f_m}\)</td>
+          </tr>
+          <tr>
+            <td><strong>SSB（单边带）</strong></td>
+            <td>\(f_m\)</td>
+            <td>\(n_0 f_m\)</td>
+            <td>\(G_{\text{SSB}} = 1\)</td>
+            <td>\(\dfrac{S_i}{n_0 f_m}\)</td>
+          </tr>
+          <tr>
+            <td><strong>AM（常规调幅）</strong></td>
+            <td>\(2f_m\)</td>
+            <td>\(2n_0 f_m\)</td>
+            <td>\(G_{\text{AM}} = \dfrac{2\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} &lt; 2\)<br><small>（单音 100% 调制时 \(G_{\text{AM}} = \dfrac{2}{3}\)）</small></td>
+            <td>\(\dfrac{\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} \cdot \dfrac{S_i}{n_0 f_m}\)<br><small>（单音 100% 调制时为 \(\dfrac{1}{3}\dfrac{S_i}{n_0 f_m}\)）</small></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="result-box">
+        <strong>抗噪声性能比较结论：</strong>在相同的输入信号功率 \(S_i\)、相同的噪声功率谱密度 \(n_0\) 和相同的基带带宽 \(f_m\) 条件下，<strong>DSB 与 SSB 相干解调的抗噪声性能完全相同</strong>，且<strong>均优于 AM 相干解调</strong>（在单音满调幅时，DSB 和 SSB 的输出信噪比是 AM 的 \(3\) 倍，即高约 \(4.77\text{ dB}\)）。
+      </div>
+
+      <h3>2. 原因分析</h3>
+      <ol>
+        <li>
+          <strong>为何 \(G_{\text{DSB}} = 2\) 是 \(G_{\text{SSB}} = 1\) 的两倍，但二者抗噪声性能相同？</strong><br>
+          DSB 信号的传输带宽（\(2f_m\)）是 SSB（\(f_m\)）的 \(2\) 倍，因此在相同的 \(S_i\) 和 \(n_0\) 下，DSB 解调器输入端的噪声功率 \(N_i\) 是 SSB 的 \(2\) 倍，输入信噪比仅为 SSB 的一半。然而，在相干解调过程中，DSB 两个对称边带中的有用信号相干叠加，而带通噪声的正交分量 \(n_s(t)\) 被相干解调器完全滤除，只有同相分量 \(n_c(t)\) 进入输出端，噪声功率减半，因此信噪比改善 \(2\) 倍（\(G_{\text{DSB}} = 2\)）；而 SSB 只有一个边带，相干解调时同相与正交噪声分量都会落入基带输出，没有正交噪声抑制作用（\(G_{\text{SSB}} = 1\)）。两者综合，DSB 制度增益高出的 \(2\) 倍恰好抵消了带宽加倍带来的输入噪声增加，最终输出信噪比均为 \(\dfrac{S_i}{n_0 f_m}\)，故抗噪声性能相同。
+        </li>
+        <li>
+          <strong>为何 AM 相干解调的抗噪声性能最差？</strong><br>
+          AM 信号中包含不携带消息的载波分量 \(A_0\cos\omega_c t\)，该载波分量消耗了大部分发射功率（例如在单音 \(100\%\) 调幅时，载波功率占总功率的 \(\dfrac{2}{3}\)，有用的边带功率仅占 \(\dfrac{1}{3}\)）。在总输入功率 \(S_i\) 相同的条件下，AM 用于传输有用消息的功率远小于 DSB 和 SSB，而其信号带宽仍为 \(2f_m\)、输入噪声功率并未减少，从而导致输出信噪比明显低于 DSB 和 SSB。
+        </li>
+      </ol>
+    </section>
+
+    <!-- 第 3 题 -->
+    <section class="card" id="q3">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 3 题 · 15 分</span>AM、DSB、USB、LSB 时域表达式与频谱图</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.1 节</span>
+      </div>
+
+      <div class="problem-box">
+        3.（15 分）已知调制信号 \(m(t) = \cos(2000\pi t)\)，载波为 \(2\cos 10^4\pi t\)，分别写出 AM、DSB、USB（上边带调制）、LSB（<strong>下边带调制</strong><span class="correction-tag">已按要求更正</span>）信号的时域表达式，并画出对应的频谱图。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <h3>1. 已知参数提取</h3>
+      <ul>
+        <li>调制信号：\(m(t) = \cos(2000\pi t)\)，调制角频率 \(\omega_m = 2000\pi\text{ rad/s}\)，调制频率 \(f_m = \dfrac{\omega_m}{2\pi} = 1\text{ kHz}\)，且 \(|m(t)|_{\max} = 1\)。</li>
+        <li>载波信号：\(c(t) = 2\cos(10^4\pi t)\)，载波角频率 \(\omega_c = 10^4\pi\text{ rad/s}\)，载频 \(f_c = \dfrac{\omega_c}{2\pi} = 5\text{ kHz}\)。</li>
+        <li>上边频：\(f_c + f_m = 6\text{ kHz}\)（\(\omega_c + \omega_m = 12000\pi\text{ rad/s}\)）；下边频：\(f_c - f_m = 4\text{ kHz}\)（\(\omega_c - \omega_m = 8000\pi\text{ rad/s}\)）。</li>
+      </ul>
+
+      <h3>2. 各已调信号的时域表达式与频谱表达式</h3>
+      <p>利用积化和差公式 \(\cos\alpha\cos\beta = \dfrac{1}{2}[\cos(\alpha+\beta)+\cos(\alpha-\beta)]\) 及傅里叶变换 \(\mathcal{F}\{\cos(2\pi f_0 t)\} = \dfrac{1}{2}[\delta(f-f_0)+\delta(f+f_0)]\)，分别求得：</p>
+
+      <ol>
+        <li>
+          <strong>AM（常规调幅）信号：</strong><br>
+          按乘法器调制模型，在调制信号上叠加直流偏置 \(A_0\)（要求 \(A_0 \ge |m(t)|_{\max} = 1\) 以防止过调幅），再与载波 \(c(t)=2\cos(10^4\pi t)\) 相乘：
+          <div class="formula-block">
+            $$s_{\text{AM}}(t) = [A_0 + m(t)]\cdot 2\cos(10^4\pi t) = 2[A_0 + \cos(2000\pi t)]\cos(10^4\pi t)$$
+            $$= 2A_0\cos(10^4\pi t) + \cos(12000\pi t) + \cos(8000\pi t) \quad (A_0 \ge 1)$$
+          </div>
+          当取满调幅（\(100\%\) 调制，即 \(A_0 = 1\)，此时未调制载波分量恰好为题目给定的 \(2\cos 10^4\pi t\)）时：
+          <div class="formula-block">
+            $$s_{\text{AM}}(t) = 2\cos(10^4\pi t) + \cos(12000\pi t) + \cos(8000\pi t)$$
+          </div>
+          其频谱表达式（以 \(f\) 为变量，单位 \(\text{kHz}\)）为：
+          <div class="formula-block">
+            $$S_{\text{AM}}(f) = A_0[\delta(f - 5\text{k}) + \delta(f + 5\text{k})] + \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k}) + \delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+          </div>
+        </li>
+
+        <li>
+          <strong>DSB（抑制载波双边带）信号：</strong>
+          <div class="formula-block">
+            $$s_{\text{DSB}}(t) = m(t)\cdot c(t) = 2\cos(2000\pi t)\cos(10^4\pi t) = \cos(12000\pi t) + \cos(8000\pi t)$$
+          </div>
+          其频谱表达式为：
+          <div class="formula-block">
+            $$S_{\text{DSB}}(f) = \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k}) + \delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+          </div>
+        </li>
+
+        <li>
+          <strong>USB（上边带调制）信号：</strong><br>
+          保留 DSB 信号的上边带（或由相移法 \(s_{\text{USB}}(t) = \frac{1}{2}m(t)c(t) - \frac{1}{2}\hat{m}(t)\hat{c}(t)\) 导出，其中 \(\hat{m}(t)=\sin(2000\pi t)\)，\(\hat{c}(t)=2\sin(10^4\pi t)\)）：
+          <div class="formula-block">
+            $$s_{\text{USB}}(t) = \cos(2000\pi t)\cos(10^4\pi t) - \sin(2000\pi t)\sin(10^4\pi t) = \cos(12000\pi t)$$
+          </div>
+          其频谱表达式为：
+          <div class="formula-block">
+            $$S_{\text{USB}}(f) = \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k})]$$
+          </div>
+        </li>
+
+        <li>
+          <strong>LSB（下边带调制）信号：</strong><br>
+          保留 DSB 信号的下边带（或由相移法 \(s_{\text{LSB}}(t) = \frac{1}{2}m(t)c(t) + \frac{1}{2}\hat{m}(t)\hat{c}(t)\) 导出）：
+          <div class="formula-block">
+            $$s_{\text{LSB}}(t) = \cos(2000\pi t)\cos(10^4\pi t) + \sin(2000\pi t)\sin(10^4\pi t) = \cos(8000\pi t)$$
+          </div>
+          其频谱表达式为：
+          <div class="formula-block">
+            $$S_{\text{LSB}}(f) = \frac{1}{2}[\delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+          </div>
+        </li>
+      </ol>
+
+      <div class="note-box">
+        <strong>说明：</strong>若按教材 \(s_{\text{AM}}(t) = [A_0 + m(t)]\cos\omega_c t\) 直接将 \(A_0\cos\omega_c t\) 取为 \(2\cos(10^4\pi t)\)（即 \(A_0=2\) 且载波项不额外乘 \(2\)），则 \(s_{\text{AM}}(t) = [2+\cos(2000\pi t)]\cos(10^4\pi t) = 2\cos(10^4\pi t) + \frac{1}{2}\cos(12000\pi t) + \frac{1}{2}\cos(8000\pi t)\)，对应边频冲激强度为 \(\frac{1}{4}\)。上文采用统一的载波 \(c(t)=2\cos(10^4\pi t)\) 乘法器模型，使 AM、DSB、USB、LSB 四者的边带幅度保持一致。
+      </div>
+
+      <h3>3. 对应的双边频谱图（频率 \(f\) 单位：kHz）</h3>
+      <div class="spectrum-grid">
+        <!-- AM 频谱图 -->
+        <div class="spectrum-card">
+          <div class="cap">(a) AM 信号频谱 \(S_{\text{AM}}(f)\)（\(A_0 \ge 1\)）</div>
+          <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+              </marker>
+            </defs>
+            <!-- Axes -->
+            <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <text x="386" y="169" font-size="12" fill="#475569" font-style="italic">f / kHz</text>
+            <text x="218" y="28" font-size="12" fill="#475569" font-style="italic">S<tspan baseline-shift="sub" font-size="9">AM</tspan>(f)</text>
+            <text x="202" y="166" font-size="11" fill="#475569">0</text>
+            <!-- Impulses: scale 25px per kHz from x=210 -->
+            <!-- -6k (x=60), -5k (x=85), -4k (x=110), 4k (x=310), 5k (x=335), 6k (x=360) -->
+            <!-- Carrier +-5k -->
+            <line x1="85" y1="150" x2="85" y2="48" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+            <line x1="335" y1="150" x2="335" y2="48" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+            <text x="77" y="40" font-size="11.5" fill="#dc2626" font-weight="600">A₀</text>
+            <text x="327" y="40" font-size="11.5" fill="#dc2626" font-weight="600">A₀</text>
+            <!-- Sidebands +-4k, +-6k -->
+            <line x1="60" y1="150" x2="60" y2="96" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <line x1="110" y1="150" x2="110" y2="96" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <line x1="310" y1="150" x2="310" y2="96" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <line x1="360" y1="150" x2="360" y2="96" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+            <text x="51" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="101" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="301" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="351" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <!-- Frequency labels -->
+            <text x="52" y="166" font-size="11" fill="#334155">-6</text>
+            <text x="77" y="166" font-size="11" fill="#dc2626">-5</text>
+            <text x="102" y="166" font-size="11" fill="#334155">-4</text>
+            <text x="306" y="166" font-size="11" fill="#334155">4</text>
+            <text x="331" y="166" font-size="11" fill="#dc2626">5</text>
+            <text x="356" y="166" font-size="11" fill="#334155">6</text>
+          </svg>
+        </div>
+
+        <!-- DSB 频谱图 -->
+        <div class="spectrum-card">
+          <div class="cap">(b) DSB 信号频谱 \(S_{\text{DSB}}(f)\)</div>
+          <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <text x="386" y="169" font-size="12" fill="#475569" font-style="italic">f / kHz</text>
+            <text x="218" y="28" font-size="12" fill="#475569" font-style="italic">S<tspan baseline-shift="sub" font-size="9">DSB</tspan>(f)</text>
+            <text x="202" y="166" font-size="11" fill="#475569">0</text>
+            <!-- Dashed carrier marker -->
+            <line x1="85" y1="150" x2="85" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="335" y1="150" x2="335" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <!-- Sidebands -->
+            <line x1="60" y1="150" x2="60" y2="96" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+            <line x1="110" y1="150" x2="110" y2="96" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+            <line x1="310" y1="150" x2="310" y2="96" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+            <line x1="360" y1="150" x2="360" y2="96" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+            <text x="51" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="101" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="301" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="351" y="88" font-size="11" fill="#1d4ed8">1/2</text>
+            <text x="52" y="166" font-size="11" fill="#334155">-6</text>
+            <text x="77" y="166" font-size="10.5" fill="#94a3b8">-5</text>
+            <text x="102" y="166" font-size="11" fill="#334155">-4</text>
+            <text x="306" y="166" font-size="11" fill="#334155">4</text>
+            <text x="331" y="166" font-size="10.5" fill="#94a3b8">5</text>
+            <text x="356" y="166" font-size="11" fill="#334155">6</text>
+          </svg>
+        </div>
+
+        <!-- USB 频谱图 -->
+        <div class="spectrum-card">
+          <div class="cap">(c) USB（上边带）信号频谱 \(S_{\text{USB}}(f)\)</div>
+          <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <text x="386" y="169" font-size="12" fill="#475569" font-style="italic">f / kHz</text>
+            <text x="218" y="28" font-size="12" fill="#475569" font-style="italic">S<tspan baseline-shift="sub" font-size="9">USB</tspan>(f)</text>
+            <text x="202" y="166" font-size="11" fill="#475569">0</text>
+            <line x1="85" y1="150" x2="85" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="335" y1="150" x2="335" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <!-- Only +-6k -->
+            <line x1="60" y1="150" x2="60" y2="96" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+            <line x1="360" y1="150" x2="360" y2="96" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+            <text x="51" y="88" font-size="11" fill="#0f766e">1/2</text>
+            <text x="351" y="88" font-size="11" fill="#0f766e">1/2</text>
+            <text x="52" y="166" font-size="11" fill="#0f766e" font-weight="600">-6</text>
+            <text x="77" y="166" font-size="10.5" fill="#94a3b8">-5</text>
+            <text x="331" y="166" font-size="10.5" fill="#94a3b8">5</text>
+            <text x="356" y="166" font-size="11" fill="#0f766e" font-weight="600">6</text>
+          </svg>
+        </div>
+
+        <!-- LSB 频谱图 -->
+        <div class="spectrum-card">
+          <div class="cap">(d) LSB（下边带）信号频谱 \(S_{\text{LSB}}(f)\)</div>
+          <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
+            <text x="386" y="169" font-size="12" fill="#475569" font-style="italic">f / kHz</text>
+            <text x="218" y="28" font-size="12" fill="#475569" font-style="italic">S<tspan baseline-shift="sub" font-size="9">LSB</tspan>(f)</text>
+            <text x="202" y="166" font-size="11" fill="#475569">0</text>
+            <line x1="85" y1="150" x2="85" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="335" y1="150" x2="335" y2="144" stroke="#94a3b8" stroke-width="1.2"/>
+            <!-- Only +-4k -->
+            <line x1="110" y1="150" x2="110" y2="96" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+            <line x1="310" y1="150" x2="310" y2="96" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+            <text x="101" y="88" font-size="11" fill="#0f766e">1/2</text>
+            <text x="301" y="88" font-size="11" fill="#0f766e">1/2</text>
+            <text x="77" y="166" font-size="10.5" fill="#94a3b8">-5</text>
+            <text x="102" y="166" font-size="11" fill="#0f766e" font-weight="600">-4</text>
+            <text x="306" y="166" font-size="11" fill="#0f766e" font-weight="600">4</text>
+            <text x="331" y="166" font-size="10.5" fill="#94a3b8">5</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 题 -->
+    <section class="card" id="q4">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 4 题 · 20 分</span>单音 AM 信号的振幅、功率与频谱</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.1.1 节</span>
+      </div>
+
+      <div class="problem-box">
+        4.（20 分）已知 AM 信号的表达式为 \(s_{\text{AM}}(t) = A[1 + m\cos\omega_m t]\cos\omega_c t\)，式中：\(m\) 是调幅系数，定义为调制信号的最大振幅 \(A_m\) 与载波最大振幅 \(A\) 的比值（\(m = \dfrac{A_m}{A}\)）。\(\omega_m\) 为调制角频率，\(\omega_c\) 为载波角频率。试求：<br>
+        （1）上下边频的振幅与载波振幅的关系；<br>
+        （2）边带功率与载波功率的关系；<br>
+        （3）如果载波功率为 \(1\text{ kW}\)，计算最大边带功率；<br>
+        （4）AM 信号频谱表达式。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <p>首先将 AM 信号的时域表达式利用积化和差公式展开：</p>
+      <div class="formula-block">
+        $$s_{\text{AM}}(t) = A\cos\omega_c t + mA\cos\omega_m t\cos\omega_c t = A\cos\omega_c t + \frac{mA}{2}\cos(\omega_c + \omega_m)t + \frac{mA}{2}\cos(\omega_c - \omega_m)t$$
+      </div>
+
+      <h3>（1）上下边频的振幅与载波振幅的关系</h3>
+      <ul>
+        <li>载波分量为 \(A\cos\omega_c t\)，载波振幅为 \(A_c = A\)；</li>
+        <li>上边频分量为 \(\dfrac{mA}{2}\cos(\omega_c + \omega_m)t\)，上边频振幅为 \(A_{\text{USB}} = \dfrac{mA}{2}\)；</li>
+        <li>下边频分量为 \(\dfrac{mA}{2}\cos(\omega_c - \omega_m)t\)，下边频振幅为 \(A_{\text{LSB}} = \dfrac{mA}{2}\)。</li>
+      </ul>
+      <div class="result-box">
+        <strong>结论：</strong>上、下边频的振幅相等，均为载波振幅的 \(\dfrac{m}{2}\) 倍，即
+        $$A_{\text{USB}} = A_{\text{LSB}} = \frac{m}{2}A = \frac{A_m}{2}$$
+      </div>
+
+      <h3>（2）边带功率与载波功率的关系</h3>
+      <p>在单位归一化电阻（\(R = 1\,\Omega\)）上计算各频率分量的平均功率：</p>
+      <ul>
+        <li>载波功率：\(P_c = \dfrac{A^2}{2}\)；</li>
+        <li>上边带功率：\(P_{\text{USB}} = \dfrac{1}{2}\left(\dfrac{mA}{2}\right)^2 = \dfrac{m^2 A^2}{8} = \dfrac{m^2}{4}P_c\)；</li>
+        <li>下边带功率：\(P_{\text{LSB}} = \dfrac{1}{2}\left(\dfrac{mA}{2}\right)^2 = \dfrac{m^2 A^2}{8} = \dfrac{m^2}{4}P_c\)；</li>
+        <li>总边带功率：\(P_s = P_{\text{USB}} + P_{\text{LSB}} = \dfrac{m^2 A^2}{4} = \dfrac{m^2}{2}P_c\)。</li>
+      </ul>
+      <div class="result-box">
+        <strong>结论：</strong>总边带功率与载波功率的关系为
+        $$P_s = \frac{m^2}{2}P_c \quad \left(\text{单边带功率 } P_{\text{USB}} = P_{\text{LSB}} = \frac{m^2}{4}P_c\right)$$
+      </div>
+
+      <h3>（3）载波功率为 \(1\text{ kW}\) 时的最大边带功率</h3>
+      <p>为避免发生过调幅失真，调幅系数需满足 \(0 &lt; m \le 1\)。当 \(m = 1\)（满调幅，即 \(100\%\) 调制）时，边带功率取得最大值：</p>
+      <div class="formula-block">
+        $$P_{s,\max} = \frac{m_{\max}^2}{2}P_c = \frac{1^2}{2} \times 1\text{ kW} = 0.5\text{ kW} = 500\text{ W}$$
+      </div>
+      <div class="result-box">
+        <strong>结论：</strong>最大边带功率为 \(P_{s,\max} = 0.5\text{ kW}\)（\(500\text{ W}\)），其中上、下边带功率各为 \(0.25\text{ kW}\)（\(250\text{ W}\)）。
+      </div>
+
+      <h3>（4）AM 信号频谱表达式</h3>
+      <p>由展开式做傅里叶变换（利用 \(\mathcal{F}\{\cos\omega_0 t\} = \pi[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)]\)），得角频率 \(\omega\) 域频谱表达式：</p>
+      <div class="formula-block">
+        $$S_{\text{AM}}(\omega) = \pi A[\delta(\omega - \omega_c) + \delta(\omega + \omega_c)] + \frac{\pi mA}{2}[\delta(\omega - \omega_c - \omega_m) + \delta(\omega + \omega_c + \omega_m)] + \frac{\pi mA}{2}[\delta(\omega - \omega_c + \omega_m) + \delta(\omega + \omega_c - \omega_m)]$$
+      </div>
+      <p>若改用频率 \(f\)（\(f_c = \dfrac{\omega_c}{2\pi}\)，\(f_m = \dfrac{\omega_m}{2\pi}\)）表示，则为：</p>
+      <div class="formula-block">
+        $$S_{\text{AM}}(f) = \frac{A}{2}[\delta(f - f_c) + \delta(f + f_c)] + \frac{mA}{4}[\delta(f - f_c - f_m) + \delta(f + f_c + f_m)] + \frac{mA}{4}[\delta(f - f_c + f_m) + \delta(f + f_c - f_m)]$$
+      </div>
+    </section>
+
+    <!-- 第 5 题 -->
+    <section class="card" id="q5">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 5 题 · 15 分</span>角调波参数计算与 FM/PM 判定</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.4 节</span>
+      </div>
+
+      <div class="problem-box">
+        5.（15 分）已知某角调波 \(S_m(t) = 10\cos(2\times 10^6\pi t + 10\cos 2000\pi t)\)，试求：<br>
+        （1）最大频偏、最大相移和信号带宽；<br>
+        （2）该信号是 FM 信号还是 PM 信号。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <p>将已知角调波与一般角调波表达式 \(s_m(t) = A\cos[\omega_c t + \varphi(t)]\) 对照，可得：</p>
+      <ul>
+        <li>载波角频率：\(\omega_c = 2\times 10^6\pi\text{ rad/s}\)，载频 \(f_c = \dfrac{\omega_c}{2\pi} = 1\text{ MHz}\)；</li>
+        <li>瞬时相位偏移：\(\varphi(t) = 10\cos(2000\pi t)\text{ (rad)}\)；</li>
+        <li>调制角频率：\(\omega_m = 2000\pi\text{ rad/s}\)，调制频率 \(f_m = \dfrac{\omega_m}{2\pi} = 1000\text{ Hz} = 1\text{ kHz}\)。</li>
+      </ul>
+
+      <h3>（1）最大频偏、最大相移和信号带宽</h3>
+      <ol>
+        <li>
+          <strong>最大相移（最大相位偏移）\(\Delta\varphi_{\max}\)：</strong>
+          <div class="formula-block">
+            $$\Delta\varphi_{\max} = |\varphi(t)|_{\max} = |10\cos(2000\pi t)|_{\max} = 10\text{ rad}$$
+          </div>
+        </li>
+        <li>
+          <strong>最大频偏（最大频率偏移）\(\Delta f\)：</strong><br>
+          瞬时角频偏为相位偏移对时间的导数：
+          <div class="formula-block">
+            $$\frac{\mathrm{d}\varphi(t)}{\mathrm{d}t} = \frac{\mathrm{d}}{\mathrm{d}t}\left[10\cos(2000\pi t)\right] = -2\times 10^4\pi\sin(2000\pi t)\text{ rad/s}$$
+          </div>
+          故最大角频偏 \(\Delta\omega = \left|\dfrac{\mathrm{d}\varphi(t)}{\mathrm{d}t}\right|_{\max} = 2\times 10^4\pi\text{ rad/s}\)，最大频偏为：
+          <div class="formula-block">
+            $$\Delta f = \frac{\Delta\omega}{2\pi} = \frac{2\times 10^4\pi}{2\pi} = 10^4\text{ Hz} = 10\text{ kHz}$$
+          </div>
+        </li>
+        <li>
+          <strong>信号带宽 \(B\)：</strong><br>
+          调制指数 \(m_f = \dfrac{\Delta f}{f_m} = \dfrac{10\text{ kHz}}{1\text{ kHz}} = 10 \gg 1\)，属于宽带角调波。由<strong>卡森公式（Carson's Rule）</strong>可得：
+          <div class="formula-block">
+            $$B = 2(\Delta f + f_m) = 2(m_f + 1)f_m = 2 \times (10\text{ kHz} + 1\text{ kHz}) = 22\text{ kHz}$$
+          </div>
+        </li>
+      </ol>
+
+      <div class="result-box">
+        <strong>第（1）问结果：</strong>最大频偏 \(\Delta f = 10\text{ kHz}\)，最大相移 \(\Delta\varphi_{\max} = 10\text{ rad}\)，信号带宽 \(B = 22\text{ kHz}\)。
+      </div>
+
+      <h3>（2）该信号是 FM 信号还是 PM 信号？</h3>
+      <div class="result-box">
+        <strong>结论：</strong>仅凭题目给出的已调波表达式，<strong>无法唯一确定</strong>它是 FM 信号还是 PM 信号（两者皆有可能），必须已知调制信号 \(m(t)\) 的具体波形才能判断。
+      </div>
+      <p><strong>原因：</strong>根据角度调制定义，调相（PM）时 \(\varphi(t) = K_p m(t)\)，调频（FM）时 \(\varphi(t) = K_f \int m(t)\mathrm{d}t\)。</p>
+      <ul>
+        <li>若调制信号为余弦信号 \(m(t) \propto \cos(2000\pi t)\)，则瞬时相位偏移 \(\varphi(t) = 10\cos(2000\pi t)\) 与 \(m(t)\) 成正比，该信号为 <strong>PM 信号</strong>；</li>
+        <li>若调制信号为正弦信号 \(m(t) \propto -\sin(2000\pi t)\)，则 \(\int m(t)\mathrm{d}t \propto \cos(2000\pi t)\)，瞬时相位偏移 \(\varphi(t)\) 与 \(m(t)\) 的积分成正比，该信号为 <strong>FM 信号</strong>。</li>
+      </ul>
+    </section>
+
+    <!-- 第 6 题 -->
+    <section class="card" id="q6">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-badge">第 6 题 · 30 分</span>AM 通信系统信噪比与制度增益计算</h2>
+        <span class="q-ref">参考：第 7 版 第 5 章 5.3.3 / 5.3.4 节</span>
+      </div>
+
+      <div class="problem-box">
+        6.（30 分）发射信号 \(s_m(t) = [A_0 + m(t)]\cos\omega_c t\)，调制信号 \(m(t)\) 的最高频率为 \(5\text{ kHz}\)，\(\overline{m^2(t)} = 500\text{ W}\)，载频为 \(100\text{ kHz}\)，载波功率为 \(1000\text{ W}\)，噪声单边功率谱密度为 \(n_0 = 10^{-10}\text{ W/Hz}\)，信道衰减 \(70\text{ dB}\)。带通滤波器高为 \(1\)，带宽为 \(B\)。试求：<br>
+        （1）带通滤波器的中心频率 \(f_0\) 和带宽 \(B\)；<br>
+        （2）解调器输入信噪比；<br>
+        （3）解调器输出信噪比和制度增益。
+      </div>
+
+      <div class="answer-label">解答</div>
+
+      <p>由发射信号 \(s_m(t) = [A_0 + m(t)]\cos\omega_c t\) 可知，该系统为 <strong>AM（常规调幅）</strong>系统。</p>
+
+      <h3>（1）带通滤波器的中心频率 \(f_0\) 和带宽 \(B\)</h3>
+      <p>接收端理想带通滤波器（BPF）的通带应与 AM 信号的频谱一致：</p>
+      <ul>
+        <li>中心频率：\(f_0 = f_c = 100\text{ kHz}\)；</li>
+        <li>带宽：\(B = B_{\text{AM}} = 2f_m = 2 \times 5\text{ kHz} = 10\text{ kHz}\)。</li>
+      </ul>
+      <div class="result-box">
+        <strong>第（1）问结果：</strong>中心频率 \(f_0 = 100\text{ kHz}\)，带宽 \(B = 10\text{ kHz}\)。
+      </div>
+
+      <h3>（2）解调器输入信噪比 \(\dfrac{S_i}{N_i}\)</h3>
+      <ol>
+        <li>
+          <strong>计算发射端总功率 \(P_T\)：</strong><br>
+          已知发射端载波功率 \(P_{cT} = \dfrac{A_0^2}{2} = 1000\text{ W}\)，故 \(A_0^2 = 2000\text{ W}\)。<br>
+          发射端边带功率：
+          <div class="formula-block">
+            $$P_{sT} = \frac{1}{2}\overline{m^2(t)} = \frac{1}{2} \times 500\text{ W} = 250\text{ W}$$
+          </div>
+          因此发射总功率为：
+          <div class="formula-block">
+            $$P_T = P_{cT} + P_{sT} = 1000\text{ W} + 250\text{ W} = 1250\text{ W}$$
+          </div>
+        </li>
+        <li>
+          <strong>计算解调器输入信号功率 \(S_i\)：</strong><br>
+          信道衰减为 \(70\text{ dB}\)，即功率衰减倍数为 \(10^{70/10} = 10^7\)；带通滤波器增益为 \(1\)，故：
+          <div class="formula-block">
+            $$S_i = \frac{P_T}{10^7} = 1250 \times 10^{-7}\text{ W} = 1.25 \times 10^{-4}\text{ W}$$
+          </div>
+        </li>
+        <li>
+          <strong>计算解调器输入噪声功率 \(N_i\)：</strong>
+          <div class="formula-block">
+            $$N_i = n_0 B = 10^{-10}\text{ W/Hz} \times 10 \times 10^3\text{ Hz} = 10^{-6}\text{ W}$$
+          </div>
+        </li>
+        <li>
+          <strong>计算解调器输入信噪比：</strong>
+          <div class="formula-block">
+            $$\frac{S_i}{N_i} = \frac{1.25 \times 10^{-4}}{10^{-6}} = 125 \quad \left(\text{约 } 10\lg 125 \approx 20.97\text{ dB}\right)$$
+          </div>
+        </li>
+      </ol>
+      <div class="result-box">
+        <strong>第（2）问结果：</strong>解调器输入信噪比 \(\dfrac{S_i}{N_i} = 125\)（或 \(20.97\text{ dB}\)）。
+      </div>
+
+      <h3>（3）解调器输出信噪比 \(\dfrac{S_o}{N_o}\) 和制度增益 \(G_{\text{AM}}\)</h3>
+      <p>
+        由于输入信噪比 \(\dfrac{S_i}{N_i} = 125 \gg 1\)，满足<strong>大信噪比</strong>条件，无论采用相干解调还是包络检波，其制度增益与输出信噪比计算公式相同：
+      </p>
+      <ol>
+        <li>
+          <strong>制度增益 \(G_{\text{AM}}\)：</strong>
+          <div class="formula-block">
+            $$G_{\text{AM}} = \frac{2\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} = \frac{2 \times 500}{2000 + 500} = \frac{1000}{2500} = \frac{2}{5} = 0.4 \quad \left(\text{约 } -3.98\text{ dB}\right)$$
+          </div>
+        </li>
+        <li>
+          <strong>解调器输出信噪比 \(\dfrac{S_o}{N_o}\)：</strong>
+          <div class="formula-block">
+            $$\frac{S_o}{N_o} = G_{\text{AM}} \cdot \frac{S_i}{N_i} = 0.4 \times 125 = 50 \quad \left(\text{约 } 10\lg 50 \approx 16.99\text{ dB}\right)$$
+          </div>
+          <p style="font-size: 13.5px; color: var(--muted);">
+            （校核：也可直接由 \(\dfrac{S_o}{N_o} = \dfrac{S_{\text{边带},i}}{n_0 f_m} = \dfrac{250\times 10^{-7}}{10^{-10}\times 5000} = 50\) 验算，结果完全一致。）
+          </p>
+        </li>
+      </ol>
+      <div class="result-box">
+        <strong>第（3）问结果：</strong>制度增益 \(G_{\text{AM}} = 0.4\)（\(-3.98\text{ dB}\)），解调器输出信噪比 \(\dfrac{S_o}{N_o} = 50\)（\(16.99\text{ dB}\)）。
+      </div>
+    </section>
+
+    <footer>
+      依据《通信原理》（第 7 版），樊昌信、曹丽娜 编著，国防工业出版社 整理制作 · 支持浏览器直接打印或另存为 PDF
+    </footer>
+  </div>
+</body>
+</html>

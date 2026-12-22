@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>傅里叶 · 拉普拉斯 · Z 变换 交互式对比实验台</title>
+  <style>
+    :root {
+      --background: #0f1117;
+      --card: #161922;
+      --border: #262b38;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+      --chart-4: #ef4444;
+      --chart-5: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #dc2626;
+      --chart-5: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 20px 28px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    p { margin: 0; }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--primary);
+    }
+
+    button.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 2px 7px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .btn-sm:hover {
+      color: var(--foreground);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .insight-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .insight-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 420px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted { color: var(--muted-foreground); }
+    .text-xs { font-size: 12px; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .control-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      opacity: 0.78;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .h-time { height: 224px; }
+    .h-damped { height: 96px; }
+    .h-3d { height: 336px; cursor: grab; }
+    .h-3d:active { cursor: grabbing; }
+    .h-plane { height: 260px; cursor: crosshair; }
+    .h-spec { height: 260px; }
+
+    .sub-strip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .card-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 1024px) {
+      .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header & Presets -->
+    <header>
+      <div>
+        <h1>傅里叶变换 · 拉普拉斯变换 · Z 变换 交互式实验台</h1>
+        <p class="subtitle">
+          拖动 <strong>S 平面</strong> 或 <strong>Z 平面</strong> 中的极点 (×)、旋转 <strong>3D 曲面</strong>、或滑动下方参数，实时感受三者的几何与物理区别
+        </p>
+      </div>
+      <div class="preset-bar" id="preset-bar">
+        <button data-preset="damped" class="preset-btn active">① 稳定衰减（三者收敛）</button>
+        <button data-preset="marginal" class="preset-btn">② 等幅振荡（临界边界）</button>
+        <button data-preset="growing" class="preset-btn">③ 发散增长（傅里叶失效!）</button>
+        <button data-preset="aliasing" class="preset-btn">④ 高频采样（Z平面混叠!）</button>
+        <button data-preset="real" class="preset-btn">⑤ 纯指数衰减（无振荡）</button>
+        <button id="btn-theme" title="切换深色/浅色主题">☀/🌙</button>
+      </div>
+    </header>
+
+    <!-- Live Insight Banner -->
+    <div class="card insight-banner">
+      <div class="insight-left">
+        <span id="insight-badge" class="badge"></span>
+        <span id="insight-text"></span>
+      </div>
+      <div class="mono muted" id="formula-summary"></div>
+    </div>
+
+    <!-- Controls Bar -->
+    <section class="card controls-grid">
+      <div class="control-item">
+        <div class="control-header">
+          <label for="slider-sigma" class="muted">衰减 / 增长率 σ₀</label>
+          <span id="val-sigma" class="mono" style="font-weight:600"></span>
+        </div>
+        <input id="slider-sigma" type="range" min="-2.0" max="1.2" step="0.05" value="-0.55" />
+        <div class="control-ticks"><span>-2.0 (快衰减)</span><span>0 (临界)</span><span>+1.2 (发散)</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-header">
+          <label for="slider-omega" class="muted">角频率 ω₀ (rad/s)</label>
+          <span id="val-omega" class="mono" style="font-weight:600"></span>
+        </div>
+        <input id="slider-omega" type="range" min="0" max="12" step="0.1" value="4.0" />
+        <div class="control-ticks"><span>0 (直流)</span><span>6</span><span>12 (高频)</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-header">
+          <label for="slider-ts" class="muted">采样周期 Tₛ (仅影响 Z)</label>
+          <span id="val-ts" class="mono" style="font-weight:600"></span>
+        </div>
+        <input id="slider-ts" type="range" min="0.1" max="0.8" step="0.02" value="0.24" />
+        <div class="control-ticks"><span>0.1s (密)</span><span>奈奎斯特临界</span><span>0.8s (疏)</span></div>
+      </div>
+
+      <div class="control-item">
+        <div class="control-header">
+          <label for="slider-probe" class="muted">拉普拉斯切片 σ</label>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span id="val-probe" class="mono" style="font-weight:600"></span>
+            <button id="btn-reset-probe" class="btn-sm" title="回到 σ=0（即傅里叶切面）">σ=0</button>
+          </div>
+        </div>
+        <input id="slider-probe" type="range" min="-2.0" max="2.0" step="0.05" value="0.0" />
+        <div class="control-ticks"><span>-2.0</span><span>0 = 傅里叶轴</span><span>+2.0</span></div>
+      </div>
+    </section>
+
+    <!-- Row 1: Time Domain + 3D Surface -->
+    <div class="row-2">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>1. 时域信号：连续 x(t) vs 离散采样 x[n]</h2>
+            <p class="subtitle">下方小图展示乘以阻尼因子 e<sup>−σt</sup> 后能否收敛（理解为什么拉普拉斯能“驯服”发散信号）</p>
+          </div>
+          <label class="text-xs muted" style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;user-select:none">
+            <input id="chk-alias" type="checkbox" checked style="accent-color:var(--primary)" />
+            显示混叠波
+          </label>
+        </div>
+        <div class="canvas-wrap h-time">
+          <canvas id="canvas-time"></canvas>
+        </div>
+        <div class="sub-strip">
+          <div class="control-header" style="margin-bottom:4px">
+            <span class="muted">拉普拉斯被积包络：x(t)·e<sup>−σt</sup>（当前切片 σ = <span id="probe-mini-val" class="mono">0.00</span>）</span>
+            <span id="integral-status" style="font-weight:600"></span>
+          </div>
+          <div class="canvas-wrap h-damped">
+            <canvas id="canvas-damped"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>2. 3D 拉普拉斯曲面 |X(s)| 与傅里叶切面 (σ = 0)</h2>
+            <p class="subtitle">拖动可旋转视角 · <strong>傅里叶只是 σ=0 的一刀切面，拉普拉斯是整片复平面山峰</strong></p>
+          </div>
+          <button id="btn-reset-3d" class="btn-sm" style="white-space:nowrap">重置视角</button>
+        </div>
+        <div class="canvas-wrap h-3d">
+          <canvas id="canvas-3d"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: S-Plane + Z-Plane + Spectrum -->
+    <div class="row-3">
+      <div class="card">
+        <div class="panel-head">
+          <h2>3. S 平面（拉普拉斯）</h2>
+          <span class="text-xs mono muted">s = σ + jω</span>
+        </div>
+        <p class="subtitle" style="margin-bottom:8px">直接拖动 <strong>× 极点</strong> 或 <strong>垂直切片线</strong> · 阴影为收敛域 ROC (σ &gt; σ₀)</p>
+        <div class="canvas-wrap h-plane">
+          <canvas id="canvas-splane"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h2>4. Z 平面（Z 变换）</h2>
+          <span class="text-xs mono muted">z = e<sup>sTₛ</sup> = r·e<sup>jΩ</sup></span>
+        </div>
+        <p class="subtitle" style="margin-bottom:8px">拖动 <strong>× 极点</strong>（与 S 平面联动）· 虚轴卷成<strong>单位圆</strong>，ROC 为圆外 |z| &gt; r₀</p>
+        <div class="canvas-wrap h-plane">
+          <canvas id="canvas-zplane"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h2>5. 频谱切片对比</h2>
+          <span class="text-xs mono muted">|X(jω)| vs |X(e<sup>jΩ</sup>)|</span>
+        </div>
+        <p class="subtitle" style="margin-bottom:8px">对比连续傅里叶、当前拉普拉斯切片 σ、与离散单位圆频谱（观察周期延拓与混叠）</p>
+        <div class="canvas-wrap h-spec">
+          <canvas id="canvas-spec"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Comparison Cards -->
+    <section class="row-3">
+      <div class="card card-desc">
+        <div class="control-header">
+          <h3><span class="dot" id="dot-ft"></span>傅里叶变换 (FT)</h3>
+          <span id="badge-ft" class="badge"></span>
+        </div>
+        <p class="text-xs mono muted">X(jω) = ∫ x(t) e<sup>−jωt</sup> dt</p>
+        <p class="text-xs muted" id="desc-ft"></p>
+      </div>
+
+      <div class="card card-desc">
+        <div class="control-header">
+          <h3><span class="dot" id="dot-lt"></span>拉普拉斯变换 (LT)</h3>
+          <span id="badge-lt" class="badge"></span>
+        </div>
+        <p class="text-xs mono muted">X(s) = ∫ x(t) e<sup>−(σ+jω)t</sup> dt</p>
+        <p class="text-xs muted" id="desc-lt"></p>
+      </div>
+
+      <div class="card card-desc">
+        <div class="control-header">
+          <h3><span class="dot" id="dot-zt"></span>Z 变换 (ZT)</h3>
+          <span id="badge-zt" class="badge"></span>
+        </div>
+        <p class="text-xs mono muted">X(z) = Σ x[n] z<sup>−n</sup> , z = e<sup>sTₛ</sup></p>
+        <p class="text-xs muted" id="desc-zt"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const state = {
+      sigma0: -0.55,
+      omega0: 4.0,
+      Ts: 0.24,
+      probeSigma: 0.0,
+      showAlias: true,
+      yaw: -0.62,
+      pitch: 0.52,
+    };
+
+    const PRESETS = {
+      damped:   { sigma0: -0.55, omega0: 4.0,  Ts: 0.24, probeSigma: 0.0 },
+      marginal: { sigma0:  0.0,  omega0: 4.0,  Ts: 0.24, probeSigma: 0.0 },
+      growing:  { sigma0:  0.45, omega0: 4.0,  Ts: 0.24, probeSigma: 0.8 },
+      aliasing: { sigma0: -0.25, omega0: 10.5, Ts: 0.44, probeSigma: 0.0 },
+      real:     { sigma0: -1.1,  omega0: 0.0,  Ts: 0.24, probeSigma: 0.0 },
+    };
+
+    // Match system theme initially
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light');
+    }
+
+    function getTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const v = (name, fallback) => s.getPropertyValue(name).trim() || fallback;
+      return {
+        isLight,
+        fg: v('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+        muted: v('--muted-foreground', isLight ? '#64748b' : '#94a3b8'),
+        border: v('--border', isLight ? '#e2e8f0' : '#262b38'),
+        card: v('--card', isLight ? '#ffffff' : '#161922'),
+        primary: v('--primary', '#3b82f6'),
+        c1: v('--chart-1', '#3b82f6'),
+        c2: v('--chart-2', '#10b981'),
+        c3: v('--chart-3', '#f59e0b'),
+        c4: v('--chart-4', '#ef4444'),
+        c5: v('--chart-5', '#a855f7'),
+        success: v('--success', '#10b981'),
+        warning: v('--warning', '#f59e0b'),
+        error: v('--error', '#ef4444'),
+      };
+    }
+
+    function hexToRgba(color, alpha) {
+      if (!hexToRgba._ctx) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 1;
+        hexToRgba._ctx = c.getContext('2d');
+      }
+      const ctx = hexToRgba._ctx;
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      return `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${alpha})`;
+    }
+
+    function laplaceMag(sigma, omega, s0, w0) {
+      const dr = sigma - s0;
+      const di = omega;
+      const numMag = Math.hypot(dr, di);
+      const denRe = dr * dr - di * di + w0 * w0;
+      const denIm = 2 * dr * di;
+      const denMag = Math.hypot(denRe, denIm);
+      if (denMag < 1e-6) return 1e6;
+      return numMag / denMag;
+    }
+
+    function zMagOnUnitCircle(W, r0, W0) {
+      const cW0 = Math.cos(W0);
+      const c1 = Math.cos(-W), s1 = Math.sin(-W);
+      const c2 = Math.cos(-2 * W), s2 = Math.sin(-2 * W);
+      const numRe = 1 - r0 * cW0 * c1;
+      const numIm = -r0 * cW0 * s1;
+      const denRe = 1 - 2 * r0 * cW0 * c1 + r0 * r0 * c2;
+      const denIm = -2 * r0 * cW0 * s1 + r0 * r0 * s2;
+      const denMag = Math.hypot(denRe, denIm);
+      if (denMag < 1e-6) return 1e6;
+      return Math.hypot(numRe, numIm) / denMag;
+    }
+
+    const canvases = {
+      time: document.getElementById('canvas-time'),
+      damped: document.getElementById('canvas-damped'),
+      surf3d: document.getElementById('canvas-3d'),
+      splane: document.getElementById('canvas-splane'),
+      zplane: document.getElementById('canvas-zplane'),
+      spec: document.getElementById('canvas-spec'),
+    };
+
+    function prepCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawTime(T) {
+      const { ctx, w, h } = prepCanvas(canvases.time);
+      const padL = 36, padR = 14, padT = 18, padB = 24;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const tMax = 5.0;
+      const { sigma0, omega0, Ts, showAlias } = state;
+
+      const envEnd = Math.exp(sigma0 * tMax);
+      const yMax = Math.min(Math.max(1.35, Math.min(envEnd * 1.1, 6.0)), 6.0);
+
+      const toX = t => padL + (t / tMax) * pw;
+      const toY = y => padT + ph / 2 - (y / yMax) * (ph / 2);
+
+      ctx.strokeStyle = hexToRgba(T.border, 0.9);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0)); ctx.lineTo(w - padR, toY(0));
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = T.muted;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let t = 0; t <= tMax; t += 1) {
+        ctx.fillText(t + 's', toX(t), h - 7);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillText('+' + yMax.toFixed(1), padL - 5, padT + 8);
+      ctx.fillText('0', padL - 5, toY(0) + 4);
+      ctx.fillText('-' + yMax.toFixed(1), padL - 5, h - padB);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      ctx.strokeStyle = hexToRgba(T.c1, 0.25);
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      for (const sign of [1, -1]) {
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const t = (i / 200) * tMax;
+          const y = sign * Math.exp(sigma0 * t);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      const W0 = omega0 * Ts;
+      const isAliased = W0 > Math.PI + 1e-4;
+      if (showAlias && isAliased) {
+        const Walias = Math.acos(Math.cos(W0));
+        const wAlias = Walias / Ts;
+        ctx.strokeStyle = hexToRgba(T.c5, 0.85);
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const t = (i / 300) * tMax;
+          const y = Math.exp(sigma0 * t) * Math.cos(wAlias * t);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.strokeStyle = T.c1;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 400; i++) {
+        const t = (i / 400) * tMax;
+        const y = Math.exp(sigma0 * t) * Math.cos(omega0 * t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+
+      const nMax = Math.floor(tMax / Ts);
+      ctx.strokeStyle = T.c3;
+      ctx.fillStyle = T.c3;
+      ctx.lineWidth = 1.6;
+      for (let n = 0; n <= nMax; n++) {
+        const t = n * Ts;
+        const y = Math.exp(sigma0 * t) * Math.cos(omega0 * t);
+        const x = toX(t);
+        const py = toY(y);
+        ctx.beginPath();
+        ctx.moveTo(x, toY(0));
+        ctx.lineTo(x, py);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+      let lx = padL + 8;
+      const ly = padT + 10;
+      ctx.fillStyle = T.c1; ctx.fillRect(lx, ly - 6, 10, 3);
+      ctx.fillStyle = T.fg; ctx.fillText('连续 x(t)', lx + 14, ly);
+      lx += 74;
+      ctx.fillStyle = T.c3; ctx.beginPath(); ctx.arc(lx + 4, ly - 4, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = T.fg; ctx.fillText('采样 x[n]', lx + 12, ly);
+      if (showAlias && isAliased) {
+        lx += 74;
+        ctx.strokeStyle = T.c5; ctx.setLineDash([4, 2]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 12, ly - 4); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = T.c5; ctx.fillText('混叠假象波', lx + 16, ly);
+      }
+    }
+
+    function drawDamped(T) {
+      const { ctx, w, h } = prepCanvas(canvases.damped);
+      const padL = 36, padR = 14, padT = 8, padB = 14;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const tMax = 5.0;
+      const effSigma = state.sigma0 - state.probeSigma;
+      const converges = effSigma < -1e-4;
+      const marginal = Math.abs(effSigma) <= 1e-4;
+
+      const yMax = Math.min(Math.max(1.3, Math.exp(Math.max(0, effSigma) * tMax)), 5.0);
+      const toX = t => padL + (t / tMax) * pw;
+      const toY = y => padT + ph / 2 - (y / yMax) * (ph / 2);
+
+      ctx.strokeStyle = hexToRgba(T.border, 0.9);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0)); ctx.lineTo(w - padR, toY(0));
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      const col = converges ? T.success : (marginal ? T.warning : T.error);
+
+      ctx.fillStyle = hexToRgba(col, 0.16);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      for (let i = 0; i <= 260; i++) {
+        const t = (i / 260) * tMax;
+        const y = Math.exp(effSigma * t) * Math.cos(state.omega0 * t);
+        ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.lineTo(toX(tMax), toY(0));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 260; i++) {
+        const t = (i / 260) * tMax;
+        const y = Math.exp(effSigma * t) * Math.cos(state.omega0 * t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const statusEl = document.getElementById('integral-status');
+      document.getElementById('probe-mini-val').textContent = state.probeSigma.toFixed(2);
+      if (converges) {
+        statusEl.textContent = `✓ 收敛 (σ=${state.probeSigma.toFixed(2)} > σ₀=${state.sigma0.toFixed(2)})`;
+        statusEl.style.color = T.success;
+      } else if (marginal) {
+        statusEl.textContent = `△ 临界边界 (σ = σ₀)`;
+        statusEl.style.color = T.warning;
+      } else {
+        statusEl.textContent = `✕ 积分发散至 ∞ (需拉高 σ > ${state.sigma0.toFixed(2)})`;
+        statusEl.style.color = T.error;
+      }
+    }
+
+    function draw3D(T) {
+      const { ctx, w, h } = prepCanvas(canvases.surf3d);
+      const { sigma0, omega0, probeSigma, yaw, pitch } = state;
+
+      const sMin = -2.2, sMax = 2.2;
+      const wMin = -11.0, wMax = 11.0;
+      const zCap = 2.4;
+
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      const scale = Math.min(w, h) * 0.34;
+      const cx = w * 0.50;
+      const cy = h * 0.62;
+
+      function proj(s, om, z) {
+        const nx = (s / 2.2) * 1.05;
+        const ny = (om / 11.0) * 1.25;
+        const nz = (z / zCap) * 1.05;
+        const rx = nx * cosY - ny * sinY;
+        const ry = nx * sinY + ny * cosY;
+        const rz = nz;
+        const py = ry * cosP - rz * sinP;
+        const pz = ry * sinP + rz * cosP;
+        const persp = 3.6 / (3.6 - py * 0.55);
+        return { x: cx + rx * scale * persp, y: cy - pz * scale * persp, depth: py };
+      }
+
+      const corners = [
+        proj(sMin, wMin, 0), proj(sMax, wMin, 0),
+        proj(sMax, wMax, 0), proj(sMin, wMax, 0)
+      ];
+      ctx.fillStyle = hexToRgba(T.muted, 0.06);
+      ctx.strokeStyle = hexToRgba(T.border, 0.9);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(corners[0].x, corners[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const sRocStart = Math.max(sMin, Math.min(sMax, sigma0));
+      if (sRocStart < sMax) {
+        const rc = [
+          proj(sRocStart, wMin, 0), proj(sMax, wMin, 0),
+          proj(sMax, wMax, 0), proj(sRocStart, wMax, 0)
+        ];
+        ctx.fillStyle = hexToRgba(T.c1, 0.12);
+        ctx.beginPath();
+        ctx.moveTo(rc[0].x, rc[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(rc[i].x, rc[i].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const nS = 28, nW = 46;
+      const grid = [];
+      for (let i = 0; i <= nS; i++) {
+        const s = sMin + (i / nS) * (sMax - sMin);
+        const row = [];
+        for (let j = 0; j <= nW; j++) {
+          const om = wMin + (j / nW) * (wMax - wMin);
+          const mag = Math.min(laplaceMag(s, om, sigma0, omega0), zCap);
+          row.push({ s, om, mag, p: proj(s, om, mag) });
+        }
+        grid.push(row);
+      }
+
+      const quads = [];
+      for (let i = 0; i < nS; i++) {
+        for (let j = 0; j < nW; j++) {
+          const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
+          const avgDepth = (a.p.depth + b.p.depth + c.p.depth + d.p.depth) * 0.25;
+          const avgMag = (a.mag + b.mag + c.mag + d.mag) * 0.25;
+          const avgS = (a.s + b.s) * 0.5;
+          quads.push({ a, b, c, d, avgDepth, avgMag, inRoc: avgS >= sigma0 });
+        }
+      }
+      quads.sort((q1, q2) => q1.avgDepth - q2.avgDepth);
+
+      for (const q of quads) {
+        const t = Math.min(1, q.avgMag / zCap);
+        const baseCol = q.inRoc ? T.c1 : T.muted;
+        const alpha = q.inRoc ? (0.14 + t * 0.45) : (0.06 + t * 0.14);
+        ctx.fillStyle = hexToRgba(baseCol, alpha);
+        ctx.strokeStyle = hexToRgba(baseCol, q.inRoc ? (0.28 + t * 0.35) : 0.14);
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(q.a.p.x, q.a.p.y);
+        ctx.lineTo(q.b.p.x, q.b.p.y);
+        ctx.lineTo(q.c.p.x, q.c.p.y);
+        ctx.lineTo(q.d.p.x, q.d.p.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawSlice(sVal, color, dashed, label) {
+        const steps = 90;
+        const ptsTop = [], ptsBot = [];
+        for (let j = 0; j <= steps; j++) {
+          const om = wMin + (j / steps) * (wMax - wMin);
+          const mag = Math.min(laplaceMag(sVal, om, sigma0, omega0), zCap);
+          ptsTop.push(proj(sVal, om, mag));
+          ptsBot.push(proj(sVal, om, 0));
+        }
+        ctx.fillStyle = hexToRgba(color, dashed ? 0.10 : 0.22);
+        ctx.beginPath();
+        ctx.moveTo(ptsBot[0].x, ptsBot[0].y);
+        for (let j = 0; j <= steps; j++) ctx.lineTo(ptsTop[j].x, ptsTop[j].y);
+        for (let j = steps; j >= 0; j--) ctx.lineTo(ptsBot[j].x, ptsBot[j].y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let j = 0; j <= steps; j++) {
+          if (j === 0) ctx.moveTo(ptsTop[j].x, ptsTop[j].y);
+          else ctx.lineTo(ptsTop[j].x, ptsTop[j].y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const lp = proj(sVal, wMax, 0);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, lp.x, lp.y + 14);
+      }
+
+      const ftValid = sigma0 < -1e-4;
+      const ftCol = ftValid ? T.c2 : T.c4;
+      drawSlice(0, ftCol, !ftValid, ftValid ? 'σ=0 傅里叶切面 ✓' : 'σ=0 傅里叶发散 ✕');
+
+      if (Math.abs(probeSigma) > 0.04) {
+        const probeValid = probeSigma > sigma0 + 1e-4;
+        drawSlice(probeSigma, T.c3, !probeValid, `切片 σ=${probeSigma.toFixed(1)}`);
+      }
+
+      const poles = omega0 > 0.05 ? [[sigma0, omega0], [sigma0, -omega0]] : [[sigma0, 0]];
+      for (const [ps, pw] of poles) {
+        if (ps >= sMin && ps <= sMax && pw >= wMin && pw <= wMax) {
+          const p0 = proj(ps, pw, 0);
+          const pTop = proj(ps, pw, zCap);
+          ctx.strokeStyle = hexToRgba(T.c4, 0.6);
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = T.c4;
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('×', p0.x, p0.y + 5);
+        }
+      }
+
+      const pSig = proj(sMax + 0.25, 0, 0);
+      const pOm = proj(0, wMin - 1.1, 0);
+      ctx.fillStyle = T.muted;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('+σ', pSig.x, pSig.y);
+      ctx.fillText('-jω', pOm.x, pOm.y);
+    }
+
+    const sBounds = { sMin: -2.5, sMax: 2.0, wMin: -12.5, wMax: 12.5 };
+    function sPlaneCoords(w, h) {
+      const pad = 28;
+      const pw = w - pad * 2, ph = h - pad * 2;
+      const toX = s => pad + ((s - sBounds.sMin) / (sBounds.sMax - sBounds.sMin)) * pw;
+      const toY = om => pad + ((sBounds.wMax - om) / (sBounds.wMax - sBounds.wMin)) * ph;
+      const fromX = x => sBounds.sMin + ((x - pad) / pw) * (sBounds.sMax - sBounds.sMin);
+      const fromY = y => sBounds.wMax - ((y - pad) / ph) * (sBounds.wMax - sBounds.wMin);
+      return { pad, pw, ph, toX, toY, fromX, fromY };
+    }
+
+    function drawSPlane(T) {
+      const { ctx, w, h } = prepCanvas(canvases.splane);
+      const { pad, pw, ph, toX, toY } = sPlaneCoords(w, h);
+      const { sigma0, omega0, Ts, probeSigma } = state;
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad, pad, pw, ph); ctx.clip();
+
+      const xRoc = toX(sigma0);
+      ctx.fillStyle = hexToRgba(T.c1, 0.14);
+      ctx.fillRect(xRoc, pad, pad + pw - xRoc, ph);
+
+      const wNyq = Math.PI / Ts;
+      const yNyqTop = toY(wNyq);
+      const yNyqBot = toY(-wNyq);
+      ctx.strokeStyle = hexToRgba(T.c5, 0.45);
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad, yNyqTop); ctx.lineTo(pad + pw, yNyqTop);
+      ctx.moveTo(pad, yNyqBot); ctx.lineTo(pad + pw, yNyqBot);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = hexToRgba(T.c1, 0.65);
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xRoc, pad); ctx.lineTo(xRoc, pad + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = hexToRgba(T.border, 1);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad, toY(0)); ctx.lineTo(pad + pw, toY(0));
+      ctx.stroke();
+
+      const xZero = toX(0);
+      const ftValid = sigma0 < -1e-4;
+      ctx.strokeStyle = ftValid ? T.c2 : T.c4;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(xZero, pad); ctx.lineTo(xZero, pad + ph);
+      ctx.stroke();
+
+      const xProbe = toX(probeSigma);
+      ctx.strokeStyle = T.c3;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xProbe, pad); ctx.lineTo(xProbe, pad + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const poles = omega0 > 0.05 ? [[sigma0, omega0], [sigma0, -omega0]] : [[sigma0, 0]];
+      for (const [ps, pwVal] of poles) {
+        const px = toX(ps), py = toY(pwVal);
+        ctx.strokeStyle = T.c4;
+        ctx.lineWidth = 2.6;
+        const r = 6;
+        ctx.beginPath();
+        ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r);
+        ctx.moveTo(px + r, py - r); ctx.lineTo(px - r, py + r);
+        ctx.stroke();
+        ctx.strokeStyle = hexToRgba(T.c4, 0.35);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = T.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, pad, pw, ph);
+
+      ctx.fillStyle = T.muted;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('σ', pad + pw - 4, toY(0) - 5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = ftValid ? T.c2 : T.c4;
+      ctx.fillText('jω (傅里叶轴)', xZero + 4, pad + 13);
+
+      if (yNyqTop > pad + 14 && yNyqTop < pad + ph - 10) {
+        ctx.fillStyle = T.c5;
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`+π/Tₛ=${wNyq.toFixed(1)}`, pad + pw - 4, yNyqTop - 3);
+      }
+
+      ctx.fillStyle = T.c1;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('ROC', pad + pw - 6, pad + ph - 8);
+    }
+
+    function zPlaneCoords(w, h) {
+      const pad = 24;
+      const size = Math.min(w, h) - pad * 2;
+      const cx = w / 2, cy = h / 2;
+      const rScale = size / 3.4;
+      const toX = re => cx + re * rScale;
+      const toY = im => cy - im * rScale;
+      const fromX = x => (x - cx) / rScale;
+      const fromY = y => (cy - y) / rScale;
+      return { cx, cy, rScale, toX, toY, fromX, fromY };
+    }
+
+    function drawZPlane(T) {
+      const { ctx, w, h } = prepCanvas(canvases.zplane);
+      const { cx, cy, rScale, toX, toY } = zPlaneCoords(w, h);
+      const { sigma0, omega0, Ts, probeSigma } = state;
+
+      const r0 = Math.exp(sigma0 * Ts);
+      const W0 = omega0 * Ts;
+      const rProbe = Math.exp(probeSigma * Ts);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(8, 8, w - 16, h - 16); ctx.clip();
+
+      ctx.fillStyle = hexToRgba(T.c3, 0.13);
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(1, r0 * rScale), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+
+      ctx.strokeStyle = hexToRgba(T.border, 0.6);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(8, cy); ctx.lineTo(w - 8, cy);
+      ctx.moveTo(cx, 8); ctx.lineTo(cx, h - 8);
+      ctx.stroke();
+
+      ctx.strokeStyle = hexToRgba(T.c3, 0.7);
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r0 * rScale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (Math.abs(probeSigma) > 0.04) {
+        ctx.strokeStyle = hexToRgba(T.c3, 0.9);
+        ctx.setLineDash([5, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rProbe * rScale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const dtftValid = r0 < 1 - 1e-4;
+      ctx.strokeStyle = dtftValid ? T.c2 : T.c4;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rScale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (omega0 > 0.05) {
+        const wrappedW = W0 % (2 * Math.PI);
+        ctx.strokeStyle = W0 > Math.PI ? T.c5 : hexToRgba(T.fg, 0.45);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(r0 * rScale, rScale * 0.42), 0, -wrappedW, true);
+        ctx.stroke();
+      }
+
+      const zPoles = omega0 > 0.05
+        ? [[r0 * Math.cos(W0), r0 * Math.sin(W0)], [r0 * Math.cos(W0), -r0 * Math.sin(W0)]]
+        : [[r0, 0]];
+      for (const [zr, zi] of zPoles) {
+        const px = toX(zr), py = toY(zi);
+        ctx.strokeStyle = hexToRgba(T.c4, 0.35);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.strokeStyle = T.c4;
+        ctx.lineWidth = 2.6;
+        const r = 6;
+        ctx.beginPath();
+        ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r);
+        ctx.moveTo(px + r, py - r); ctx.lineTo(px - r, py + r);
+        ctx.stroke();
+        ctx.strokeStyle = hexToRgba(T.c4, 0.35);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = T.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillStyle = dtftValid ? T.c2 : T.c4;
+      ctx.textAlign = 'left';
+      ctx.fillText('|z|=1 单位圆', cx + rScale * 0.68, cy - rScale * 0.78);
+
+      ctx.fillStyle = T.muted;
+      ctx.textAlign = 'right';
+      ctx.fillText('Re(z)', w - 14, cy - 5);
+      ctx.textAlign = 'left';
+      ctx.fillText(`r₀=${r0.toFixed(2)}`, 14, 22);
+      ctx.fillText(`Ω₀=${(W0 / Math.PI).toFixed(2)}π`, 14, 36);
+
+      if (W0 > Math.PI + 1e-4) {
+        ctx.fillStyle = T.c5;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('已绕过 π (混叠!)', w - 14, 22);
+      }
+    }
+
+    function drawSpec(T) {
+      const { ctx, w, h } = prepCanvas(canvases.spec);
+      const padL = 32, padR = 12, padT = 24, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const wMax = 12.5;
+      const { sigma0, omega0, Ts, probeSigma } = state;
+      const r0 = Math.exp(sigma0 * Ts);
+      const W0 = omega0 * Ts;
+
+      const yCap = 3.2;
+      const toX = om => padL + ((om + wMax) / (2 * wMax)) * pw;
+      const toY = m => padT + ph - (Math.min(m, yCap) / yCap) * ph;
+
+      ctx.strokeStyle = hexToRgba(T.border, 0.9);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + ph); ctx.lineTo(w - padR, padT + ph);
+      ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ph);
+      ctx.stroke();
+
+      const wNyq = Math.PI / Ts;
+      if (wNyq < wMax) {
+        ctx.strokeStyle = hexToRgba(T.c5, 0.45);
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(toX(wNyq), padT); ctx.lineTo(toX(wNyq), padT + ph);
+        ctx.moveTo(toX(-wNyq), padT); ctx.lineTo(toX(-wNyq), padT + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+      const ftValid = sigma0 < -1e-4;
+      if (ftValid) {
+        ctx.strokeStyle = T.c2;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const om = -wMax + (i / 300) * (2 * wMax);
+          const m = laplaceMag(0, om, sigma0, omega0);
+          if (i === 0) ctx.moveTo(toX(om), toY(m));
+          else ctx.lineTo(toX(om), toY(m));
+        }
+        ctx.stroke();
+      }
+
+      if (r0 < 1 - 1e-4) {
+        ctx.strokeStyle = T.c3;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const om = -wMax + (i / 300) * (2 * wMax);
+          const m = zMagOnUnitCircle(om * Ts, r0, W0) * Ts;
+          if (i === 0) ctx.moveTo(toX(om), toY(m));
+          else ctx.lineTo(toX(om), toY(m));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const probeValid = probeSigma > sigma0 + 1e-4;
+      if (probeValid && (Math.abs(probeSigma) > 0.04 || !ftValid)) {
+        ctx.strokeStyle = T.c1;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const om = -wMax + (i / 300) * (2 * wMax);
+          const m = laplaceMag(probeSigma, om, sigma0, omega0);
+          if (i === 0) ctx.moveTo(toX(om), toY(m));
+          else ctx.lineTo(toX(om), toY(m));
+        }
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      if (!ftValid) {
+        ctx.fillStyle = hexToRgba(T.c4, 0.9);
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('σ₀ ≥ 0：傅里叶与单位圆频谱发散！', padL + pw / 2, padT + 22);
+        if (probeValid) {
+          ctx.fillStyle = T.c1;
+          ctx.font = '11px sans-serif';
+          ctx.fillText(`蓝线为拉普拉斯切片 σ=${probeSigma.toFixed(2)}（已收敛）`, padL + pw / 2, padT + 38);
+        }
+      }
+
+      ctx.fillStyle = T.muted;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (const om of [-10, -5, 0, 5, 10]) {
+        ctx.fillText(om, toX(om), h - 8);
+      }
+      ctx.fillText('ω', w - 8, h - 8);
+
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+      let lx = padL;
+      ctx.fillStyle = T.c2; ctx.fillRect(lx, 7, 10, 3);
+      ctx.fillStyle = T.fg; ctx.fillText('FT', lx + 13, 12);
+      lx += 36;
+      ctx.fillStyle = T.c3; ctx.fillRect(lx, 7, 10, 3);
+      ctx.fillStyle = T.fg; ctx.fillText('DTFT(周期)', lx + 13, 12);
+      lx += 78;
+      ctx.fillStyle = T.c1; ctx.fillRect(lx, 7, 10, 3);
+      ctx.fillStyle = T.fg; ctx.fillText('LT切片', lx + 13, 12);
+    }
+
+    function updateText(T) {
+      const { sigma0, omega0, Ts, probeSigma } = state;
+      const r0 = Math.exp(sigma0 * Ts);
+      const W0 = omega0 * Ts;
+      const isAliased = W0 > Math.PI + 1e-4;
+      const Walias = Math.acos(Math.cos(W0));
+      const wAlias = Walias / Ts;
+
+      document.getElementById('val-sigma').textContent = (sigma0 >= 0 ? '+' : '') + sigma0.toFixed(2);
+      document.getElementById('val-omega').textContent = omega0.toFixed(1);
+      document.getElementById('val-ts').textContent = `${Ts.toFixed(2)}s (fₛ=${(1 / Ts).toFixed(1)}Hz)`;
+      document.getElementById('val-probe').textContent = (probeSigma >= 0 ? '+' : '') + probeSigma.toFixed(2);
+
+      document.getElementById('formula-summary').textContent =
+        `s₀ = ${sigma0.toFixed(2)} ± j${omega0.toFixed(1)}  |  z₀ = ${r0.toFixed(2)}·e^(±j${(W0 / Math.PI).toFixed(2)}π)`;
+
+      const badge = document.getElementById('insight-badge');
+      const text = document.getElementById('insight-text');
+
+      if (sigma0 > 0.01) {
+        badge.textContent = '傅里叶失效 · 拉普拉斯/Z 胜出';
+        badge.style.backgroundColor = hexToRgba(T.error, 0.16);
+        badge.style.color = T.error;
+        text.textContent = `信号指数爆炸增长 (σ₀=${sigma0.toFixed(2)} > 0)，极点跑到了右半平面和单位圆外。傅里叶只用等幅正弦波去测，积分必然发散；而拉普拉斯引入衰减因子 e^(−σt)（把切片 σ 拉到 > ${sigma0.toFixed(2)}），Z 变换在 |z| > ${r0.toFixed(2)} 外依然精确刻画它！`;
+      } else if (Math.abs(sigma0) <= 0.01) {
+        badge.textContent = '临界边界 · 虚轴与单位圆上';
+        badge.style.backgroundColor = hexToRgba(T.warning, 0.16);
+        badge.style.color = T.warning;
+        text.textContent = `极点正好压在 S 平面虚轴 (σ=0) 和 Z 平面单位圆 (|z|=1) 上。信号永不衰减也不增长，3D 曲面在傅里叶切面上刺出无限高的尖峰（狄拉克冲激 δ）。`;
+      } else if (isAliased) {
+        badge.textContent = '高频混叠 · Z 变换独有现象';
+        badge.style.backgroundColor = hexToRgba(T.c5, 0.16);
+        badge.style.color = T.c5;
+        text.textContent = `连续信号频率 ω₀=${omega0.toFixed(1)} 超过奈奎斯特极限 π/Tₛ=${(Math.PI / Ts).toFixed(1)}！S 平面上极点还在高处，但映射到 Z 平面时角度 Ω₀=${(W0 / Math.PI).toFixed(2)}π 绕过了 π，导致采样点 x[n] 看起来像低频波 ω=${wAlias.toFixed(1)}（紫色虚线）！`;
+      } else if (omega0 < 0.05) {
+        badge.textContent = '纯指数衰减 · 实轴单极点';
+        badge.style.backgroundColor = hexToRgba(T.c1, 0.16);
+        badge.style.color = T.c1;
+        text.textContent = `ω₀=0 时无振荡，S 平面极点落在负实轴，Z 平面极点落在 (0,1) 正实轴上。频谱变成以 ω=0 为中心的单峰低通形态。`;
+      } else {
+        badge.textContent = '稳定衰减 · 三者完美统一';
+        badge.style.backgroundColor = hexToRgba(T.success, 0.16);
+        badge.style.color = T.success;
+        text.textContent = `极点在左半平面 (σ₀<0) 且在单位圆内 (r₀<1)，收敛域包含虚轴和单位圆。此时傅里叶就是拉普拉斯在 σ=0 的切面，DTFT 就是 Z 变换沿单位圆 |z|=1 走一圈！`;
+      }
+
+      document.getElementById('dot-ft').style.backgroundColor = T.c2;
+      document.getElementById('dot-lt').style.backgroundColor = T.c1;
+      document.getElementById('dot-zt').style.backgroundColor = T.c3;
+
+      const bFt = document.getElementById('badge-ft');
+      const dFt = document.getElementById('desc-ft');
+      if (sigma0 < -0.01) {
+        bFt.textContent = '收敛 ✓';
+        bFt.style.backgroundColor = hexToRgba(T.success, 0.15);
+        bFt.style.color = T.success;
+        dFt.textContent = `只看稳态频率成分，等价于把 3D 拉普拉斯曲面沿 σ=0（虚轴）切开。当前虚轴在 ROC 内，频谱良好存在。`;
+      } else if (Math.abs(sigma0) <= 0.01) {
+        bFt.textContent = '广义冲激 △';
+        bFt.style.backgroundColor = hexToRgba(T.warning, 0.15);
+        bFt.style.color = T.warning;
+        dFt.textContent = `极点刚好落在虚轴上，普通积分不收敛，需要引入冲激函数 δ(ω ± ω₀) 才能表示。`;
+      } else {
+        bFt.textContent = '发散 ✕';
+        bFt.style.backgroundColor = hexToRgba(T.error, 0.15);
+        bFt.style.color = T.error;
+        dFt.textContent = `因为只用等幅正弦 e^(−jωt) 分析，面对指数增长信号无法压制其发散，傅里叶变换不存在！`;
+      }
+
+      const bLt = document.getElementById('badge-lt');
+      const dLt = document.getElementById('desc-lt');
+      bLt.textContent = `ROC: σ > ${sigma0.toFixed(2)}`;
+      bLt.style.backgroundColor = hexToRgba(T.c1, 0.15);
+      bLt.style.color = T.c1;
+      dLt.textContent = `给傅里叶加上衰减因子 e^(−σt)，把一维虚轴扩展成二维 S 平面。只要切片 σ > ${sigma0.toFixed(2)}，连发散系统也能分析瞬态与稳定性。`;
+
+      const bZt = document.getElementById('badge-zt');
+      const dZt = document.getElementById('desc-zt');
+      bZt.textContent = `ROC: |z| > ${r0.toFixed(2)}`;
+      bZt.style.backgroundColor = hexToRgba(isAliased ? T.c5 : T.c3, 0.15);
+      bZt.style.color = isAliased ? T.c5 : T.c3;
+      dZt.textContent = isAliased
+        ? `离散世界的拉普拉斯！通过 z=e^(sTₛ) 把虚轴卷成单位圆，每增加 2π/Tₛ 就重绕一圈——当前已发生频谱混叠！`
+        : `离散世界的拉普拉斯！通过 z=e^(sTₛ) 把左半平面塞进单位圆内、虚轴卷成单位圆。减小采样周期 Tₛ 可看极点如何靠近 (1,0)。`;
+    }
+
+    function drawAll() {
+      const T = getTheme();
+      updateText(T);
+      drawTime(T);
+      drawDamped(T);
+      draw3D(T);
+      drawSPlane(T);
+      drawZPlane(T);
+      drawSpec(T);
+    }
+
+    const sSigma = document.getElementById('slider-sigma');
+    const sOmega = document.getElementById('slider-omega');
+    const sTs = document.getElementById('slider-ts');
+    const sProbe = document.getElementById('slider-probe');
+
+    function syncSliders() {
+      sSigma.value = state.sigma0;
+      sOmega.value = state.omega0;
+      sTs.value = state.Ts;
+      sProbe.value = state.probeSigma;
+    }
+
+    function clearPresetActive() {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    sSigma.addEventListener('input', () => { state.sigma0 = parseFloat(sSigma.value); clearPresetActive(); drawAll(); });
+    sOmega.addEventListener('input', () => { state.omega0 = parseFloat(sOmega.value); clearPresetActive(); drawAll(); });
+    sTs.addEventListener('input', () => { state.Ts = parseFloat(sTs.value); clearPresetActive(); drawAll(); });
+    sProbe.addEventListener('input', () => { state.probeSigma = parseFloat(sProbe.value); drawAll(); });
+
+    document.getElementById('btn-reset-probe').addEventListener('click', () => {
+      state.probeSigma = 0; syncSliders(); drawAll();
+    });
+    document.getElementById('btn-reset-3d').addEventListener('click', () => {
+      state.yaw = -0.62; state.pitch = 0.52; drawAll();
+    });
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light');
+      drawAll();
+    });
+    document.getElementById('chk-alias').addEventListener('change', (e) => {
+      state.showAlias = e.target.checked; drawAll();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        Object.assign(state, p);
+        clearPresetActive();
+        btn.classList.add('active');
+        syncSliders();
+        drawAll();
+      });
+    });
+
+    {
+      let dragging = false, lx = 0, ly = 0;
+      const c = canvases.surf3d;
+      c.addEventListener('pointerdown', e => {
+        dragging = true; lx = e.clientX; ly = e.clientY;
+        c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        state.yaw += (e.clientX - lx) * 0.008;
+        state.pitch = Math.max(0.12, Math.min(1.35, state.pitch + (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY;
+        drawAll();
+      });
+      c.addEventListener('pointerup', () => dragging = false);
+      c.addEventListener('pointercancel', () => dragging = false);
+    }
+
+    {
+      let mode = null;
+      const c = canvases.splane;
+      c.addEventListener('pointerdown', e => {
+        const rect = c.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const { toX, toY } = sPlaneCoords(rect.width, rect.height);
+        const px = toX(state.sigma0);
+        const py1 = toY(state.omega0), py2 = toY(-state.omega0);
+        const dPole = Math.min(Math.hypot(x - px, y - py1), Math.hypot(x - px, y - py2));
+        const dProbe = Math.abs(x - toX(state.probeSigma));
+        if (dPole < 22) mode = 'pole';
+        else if (dProbe < 14) mode = 'probe';
+        else mode = 'pole';
+        c.setPointerCapture(e.pointerId);
+        handleSPlaneMove(e);
+      });
+      function handleSPlaneMove(e) {
+        if (!mode) return;
+        const rect = c.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const { fromX, fromY } = sPlaneCoords(rect.width, rect.height);
+        if (mode === 'pole') {
+          state.sigma0 = Math.max(-2.0, Math.min(1.2, fromX(x)));
+          state.omega0 = Math.max(0, Math.min(12.0, Math.abs(fromY(y))));
+          if (state.omega0 < 0.25) state.omega0 = 0;
+          clearPresetActive();
+        } else {
+          state.probeSigma = Math.max(-2.0, Math.min(2.0, fromX(x)));
+          if (Math.abs(state.probeSigma) < 0.06) state.probeSigma = 0;
+        }
+        syncSliders();
+        drawAll();
+      }
+      c.addEventListener('pointermove', handleSPlaneMove);
+      c.addEventListener('pointerup', () => mode = null);
+      c.addEventListener('pointercancel', () => mode = null);
+    }
+
+    {
+      let dragging = false;
+      const c = canvases.zplane;
+      c.addEventListener('pointerdown', e => {
+        dragging = true;
+        c.setPointerCapture(e.pointerId);
+        handleZMove(e);
+      });
+      function handleZMove(e) {
+        if (!dragging) return;
+        const rect = c.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const { fromX, fromY } = zPlaneCoords(rect.width, rect.height);
+        const re = fromX(x), im = fromY(y);
+        const r = Math.max(0.08, Math.min(1.65, Math.hypot(re, im)));
+        const angle = Math.abs(Math.atan2(im, re));
+        const newSigma = Math.log(r) / state.Ts;
+        const newOmega = angle / state.Ts;
+        state.sigma0 = Math.max(-2.0, Math.min(1.2, newSigma));
+        state.omega0 = Math.max(0, Math.min(12.0, newOmega));
+        if (state.omega0 < 0.25) state.omega0 = 0;
+        clearPresetActive();
+        syncSliders();
+        drawAll();
+      }
+      c.addEventListener('pointermove', handleZMove);
+      c.addEventListener('pointerup', () => dragging = false);
+      c.addEventListener('pointercancel', () => dragging = false);
+    }
+
+    window.addEventListener('resize', drawAll);
+    syncSliders();
+    drawAll();
+  </script>
+</body>
+</html>
