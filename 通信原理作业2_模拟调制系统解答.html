@@ -4,20 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《通信原理》作业 2：模拟调制系统 — 详细解答</title>
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['$$', '$$']],
-        processEscapes: true
-      },
-      options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
-      }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <style>
+<style>
     :root {
       --bg: #f4f6fa;
       --card: #ffffff;
@@ -368,6 +355,137 @@
         print-color-adjust: exact;
       }
     }
+  
+/* ================= 纯本地 HTML/CSS 数学公式排版（零 CDN，离线 100% 可用） ================= */
+.m {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.05em;
+  display: inline;
+}
+.m i, .formula-block i { font-style: italic; }
+.m sub, .m sup, .formula-block sub, .formula-block sup {
+  font-size: 0.74em;
+  line-height: 0;
+}
+.formula-block {
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 10px 0;
+  overflow-x: auto;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.08rem;
+  text-align: center;
+  line-height: 2.15;
+  color: var(--text-strong, #0f172a);
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.22;
+  font-size: 0.92em;
+}
+.frac .num {
+  padding: 0 5px 2px;
+  border-bottom: 1.25px solid currentColor;
+  width: 100%;
+  text-align: center;
+}
+.frac .den {
+  padding: 2px 5px 0;
+  width: 100%;
+  text-align: center;
+}
+.sqrt {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sqrt .rad {
+  font-size: 1.12em;
+  line-height: 1;
+  margin-right: 1px;
+}
+.sqrt .radicand {
+  border-top: 1.25px solid currentColor;
+  padding: 1px 4px 0 3px;
+  line-height: 1.25;
+}
+.sum-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  line-height: 1.05;
+}
+.sum-op .top, .sum-op .bot { font-size: 0.66em; line-height: 1.1; }
+.sum-op .sym { font-size: 1.38em; line-height: 0.95; }
+.int-op {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+}
+.int-op .sym { font-size: 1.55em; line-height: 0.9; font-weight: 400; }
+.int-op .lims {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.64em;
+  line-height: 1.15;
+  margin-left: 1px;
+  height: 2.25em;
+  text-align: left;
+}
+.lim-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  line-height: 1.05;
+}
+.lim-op .lim-main { font-style: normal; font-size: 0.96em; }
+.lim-op .lim-sub { font-size: 0.66em; }
+.ovl { border-top: 1.2px solid currentColor; padding-top: 1px; display: inline-block; line-height: 1.15; }
+.hat { position: relative; display: inline-block; }
+.hat::before { content: "^"; position: absolute; top: -0.52em; left: 50%; transform: translateX(-50%); font-size: 0.8em; font-style: normal; }
+.ubrace {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: top;
+  margin: 0 3px;
+}
+.ubrace .ub-top { border-bottom: 1.5px solid var(--primary); padding: 0 4px 2px; }
+.ubrace .ub-lbl { font-size: 0.72em; color: var(--muted); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.3; margin-top: 2px; }
+.cases-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  text-align: left;
+}
+.cases-brace {
+  font-size: 2.6em;
+  font-weight: 300;
+  line-height: 1;
+  margin-right: 6px;
+  font-family: "Times New Roman", serif;
+}
+.cases-rows {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  align-items: center;
+  line-height: 1.55;
+}
+.big-p { font-size: 1.32em; vertical-align: middle; font-weight: 300; }
   </style>
 </head>
 <body>
@@ -447,57 +565,57 @@
 
       <h3>1. 性能指标对比</h3>
       <p>
-        设三种线性调制系统具有相同的解调器输入信号平均功率 \(S_i\)、相同的信道加性高斯白噪声单边功率谱密度 \(n_0\)，以及相同的调制信号最高频率（基带带宽）\(f_m\)，则各系统相干解调的主要性能指标如下表所示：
+        设三种线性调制系统具有相同的解调器输入信号平均功率 <span class="m">S<sub>i</sub></span>、相同的信道加性高斯白噪声单边功率谱密度 <span class="m">n<sub>0</sub></span>，以及相同的调制信号最高频率（基带带宽）<span class="m">f<sub>m</sub></span>，则各系统相干解调的主要性能指标如下表所示：
       </p>
 
       <table>
         <thead>
           <tr>
             <th>调制方式</th>
-            <th>已调信号带宽 \(B\)</th>
-            <th>输入噪声功率 \(N_i = n_0 B\)</th>
-            <th>制度增益 \(G = \dfrac{S_o/N_o}{S_i/N_i}\)</th>
-            <th>输出信噪比 \(\dfrac{S_o}{N_o}\)</th>
+            <th>已调信号带宽 <span class="m">B</span></th>
+            <th>输入噪声功率 <span class="m">N<sub>i</sub> = n<sub>0</sub> B</span></th>
+            <th>制度增益 <span class="m">G = <span class="frac"><span class="num">S<sub>o</sub>/N<sub>o</sub></span><span class="den">S<sub>i</sub>/N<sub>i</sub></span></span></span></th>
+            <th>输出信噪比 <span class="m"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span></span></th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>DSB（双边带）</strong></td>
-            <td>\(2f_m\)</td>
-            <td>\(2n_0 f_m\)</td>
-            <td>\(G_{\text{DSB}} = 2\)</td>
-            <td>\(\dfrac{S_i}{n_0 f_m}\)</td>
+            <td><span class="m">2f<sub>m</sub></span></td>
+            <td><span class="m">2n<sub>0</sub> f<sub>m</sub></span></td>
+            <td><span class="m">G<sub><span style="font-style:normal;">DSB</span></sub> = 2</span></td>
+            <td><span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span></td>
           </tr>
           <tr>
             <td><strong>SSB（单边带）</strong></td>
-            <td>\(f_m\)</td>
-            <td>\(n_0 f_m\)</td>
-            <td>\(G_{\text{SSB}} = 1\)</td>
-            <td>\(\dfrac{S_i}{n_0 f_m}\)</td>
+            <td><span class="m">f<sub>m</sub></span></td>
+            <td><span class="m">n<sub>0</sub> f<sub>m</sub></span></td>
+            <td><span class="m">G<sub><span style="font-style:normal;">SSB</span></sub> = 1</span></td>
+            <td><span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span></td>
           </tr>
           <tr>
             <td><strong>AM（常规调幅）</strong></td>
-            <td>\(2f_m\)</td>
-            <td>\(2n_0 f_m\)</td>
-            <td>\(G_{\text{AM}} = \dfrac{2\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} &lt; 2\)<br><small>（单音 100% 调制时 \(G_{\text{AM}} = \dfrac{2}{3}\)）</small></td>
-            <td>\(\dfrac{\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} \cdot \dfrac{S_i}{n_0 f_m}\)<br><small>（单音 100% 调制时为 \(\dfrac{1}{3}\dfrac{S_i}{n_0 f_m}\)）</small></td>
+            <td><span class="m">2f<sub>m</sub></span></td>
+            <td><span class="m">2n<sub>0</sub> f<sub>m</sub></span></td>
+            <td><span class="m">G<sub><span style="font-style:normal;">AM</span></sub> = <span class="frac"><span class="num">2<span class="ovl">m<sup>2</sup>(t)</span></span><span class="den">A<sub>0</sub><sup>2</sup> + <span class="ovl">m<sup>2</sup>(t)</span></span></span> &lt; 2</span><br><small>（单音 100% 调制时 <span class="m">G<sub><span style="font-style:normal;">AM</span></sub> = <span class="frac"><span class="num">2</span><span class="den">3</span></span></span>）</small></td>
+            <td><span class="m"><span class="frac"><span class="num"><span class="ovl">m<sup>2</sup>(t)</span></span><span class="den">A<sub>0</sub><sup>2</sup> + <span class="ovl">m<sup>2</sup>(t)</span></span></span> &middot; <span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span><br><small>（单音 100% 调制时为 <span class="m"><span class="frac"><span class="num">1</span><span class="den">3</span></span><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span>）</small></td>
           </tr>
         </tbody>
       </table>
 
       <div class="result-box">
-        <strong>抗噪声性能比较结论：</strong>在相同的输入信号功率 \(S_i\)、相同的噪声功率谱密度 \(n_0\) 和相同的基带带宽 \(f_m\) 条件下，<strong>DSB 与 SSB 相干解调的抗噪声性能完全相同</strong>，且<strong>均优于 AM 相干解调</strong>（在单音满调幅时，DSB 和 SSB 的输出信噪比是 AM 的 \(3\) 倍，即高约 \(4.77\text{ dB}\)）。
+        <strong>抗噪声性能比较结论：</strong>在相同的输入信号功率 <span class="m">S<sub>i</sub></span>、相同的噪声功率谱密度 <span class="m">n<sub>0</sub></span> 和相同的基带带宽 <span class="m">f<sub>m</sub></span> 条件下，<strong>DSB 与 SSB 相干解调的抗噪声性能完全相同</strong>，且<strong>均优于 AM 相干解调</strong>（在单音满调幅时，DSB 和 SSB 的输出信噪比是 AM 的 <span class="m">3</span> 倍，即高约 <span class="m">4.77<span style="font-style:normal;"> dB</span></span>）。
       </div>
 
       <h3>2. 原因分析</h3>
       <ol>
         <li>
-          <strong>为何 \(G_{\text{DSB}} = 2\) 是 \(G_{\text{SSB}} = 1\) 的两倍，但二者抗噪声性能相同？</strong><br>
-          DSB 信号的传输带宽（\(2f_m\)）是 SSB（\(f_m\)）的 \(2\) 倍，因此在相同的 \(S_i\) 和 \(n_0\) 下，DSB 解调器输入端的噪声功率 \(N_i\) 是 SSB 的 \(2\) 倍，输入信噪比仅为 SSB 的一半。然而，在相干解调过程中，DSB 两个对称边带中的有用信号相干叠加，而带通噪声的正交分量 \(n_s(t)\) 被相干解调器完全滤除，只有同相分量 \(n_c(t)\) 进入输出端，噪声功率减半，因此信噪比改善 \(2\) 倍（\(G_{\text{DSB}} = 2\)）；而 SSB 只有一个边带，相干解调时同相与正交噪声分量都会落入基带输出，没有正交噪声抑制作用（\(G_{\text{SSB}} = 1\)）。两者综合，DSB 制度增益高出的 \(2\) 倍恰好抵消了带宽加倍带来的输入噪声增加，最终输出信噪比均为 \(\dfrac{S_i}{n_0 f_m}\)，故抗噪声性能相同。
+          <strong>为何 <span class="m">G<sub><span style="font-style:normal;">DSB</span></sub> = 2</span> 是 <span class="m">G<sub><span style="font-style:normal;">SSB</span></sub> = 1</span> 的两倍，但二者抗噪声性能相同？</strong><br>
+          DSB 信号的传输带宽（<span class="m">2f<sub>m</sub></span>）是 SSB（<span class="m">f<sub>m</sub></span>）的 <span class="m">2</span> 倍，因此在相同的 <span class="m">S<sub>i</sub></span> 和 <span class="m">n<sub>0</sub></span> 下，DSB 解调器输入端的噪声功率 <span class="m">N<sub>i</sub></span> 是 SSB 的 <span class="m">2</span> 倍，输入信噪比仅为 SSB 的一半。然而，在相干解调过程中，DSB 两个对称边带中的有用信号相干叠加，而带通噪声的正交分量 <span class="m">n<sub>s</sub>(t)</span> 被相干解调器完全滤除，只有同相分量 <span class="m">n<sub>c</sub>(t)</span> 进入输出端，噪声功率减半，因此信噪比改善 <span class="m">2</span> 倍（<span class="m">G<sub><span style="font-style:normal;">DSB</span></sub> = 2</span>）；而 SSB 只有一个边带，相干解调时同相与正交噪声分量都会落入基带输出，没有正交噪声抑制作用（<span class="m">G<sub><span style="font-style:normal;">SSB</span></sub> = 1</span>）。两者综合，DSB 制度增益高出的 <span class="m">2</span> 倍恰好抵消了带宽加倍带来的输入噪声增加，最终输出信噪比均为 <span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span>，故抗噪声性能相同。
         </li>
         <li>
           <strong>为何 AM 相干解调的抗噪声性能最差？</strong><br>
-          AM 信号中包含不携带消息的载波分量 \(A_0\cos\omega_c t\)，该载波分量消耗了大部分发射功率（例如在单音 \(100\%\) 调幅时，载波功率占总功率的 \(\dfrac{2}{3}\)，有用的边带功率仅占 \(\dfrac{1}{3}\)）。在总输入功率 \(S_i\) 相同的条件下，AM 用于传输有用消息的功率远小于 DSB 和 SSB，而其信号带宽仍为 \(2f_m\)、输入噪声功率并未减少，从而导致输出信噪比明显低于 DSB 和 SSB。
+          AM 信号中包含不携带消息的载波分量 <span class="m">A<sub>0</sub>cos&omega;<sub>c</sub> t</span>，该载波分量消耗了大部分发射功率（例如在单音 <span class="m">100%</span> 调幅时，载波功率占总功率的 <span class="m"><span class="frac"><span class="num">2</span><span class="den">3</span></span></span>，有用的边带功率仅占 <span class="m"><span class="frac"><span class="num">1</span><span class="den">3</span></span></span>）。在总输入功率 <span class="m">S<sub>i</sub></span> 相同的条件下，AM 用于传输有用消息的功率远小于 DSB 和 SSB，而其信号带宽仍为 <span class="m">2f<sub>m</sub></span>、输入噪声功率并未减少，从而导致输出信噪比明显低于 DSB 和 SSB。
         </li>
       </ol>
     </section>
@@ -510,84 +628,84 @@
       </div>
 
       <div class="problem-box">
-        3.（15 分）已知调制信号 \(m(t) = \cos(2000\pi t)\)，载波为 \(2\cos 10^4\pi t\)，分别写出 AM、DSB、USB（上边带调制）、LSB（<strong>下边带调制</strong><span class="correction-tag">已按要求更正</span>）信号的时域表达式，并画出对应的频谱图。
+        3.（15 分）已知调制信号 <span class="m">m(t) = cos(2000&pi; t)</span>，载波为 <span class="m">2cos 10<sup>4</sup>&pi; t</span>，分别写出 AM、DSB、USB（上边带调制）、LSB（<strong>下边带调制</strong><span class="correction-tag">已按要求更正</span>）信号的时域表达式，并画出对应的频谱图。
       </div>
 
       <div class="answer-label">解答</div>
 
       <h3>1. 已知参数提取</h3>
       <ul>
-        <li>调制信号：\(m(t) = \cos(2000\pi t)\)，调制角频率 \(\omega_m = 2000\pi\text{ rad/s}\)，调制频率 \(f_m = \dfrac{\omega_m}{2\pi} = 1\text{ kHz}\)，且 \(|m(t)|_{\max} = 1\)。</li>
-        <li>载波信号：\(c(t) = 2\cos(10^4\pi t)\)，载波角频率 \(\omega_c = 10^4\pi\text{ rad/s}\)，载频 \(f_c = \dfrac{\omega_c}{2\pi} = 5\text{ kHz}\)。</li>
-        <li>上边频：\(f_c + f_m = 6\text{ kHz}\)（\(\omega_c + \omega_m = 12000\pi\text{ rad/s}\)）；下边频：\(f_c - f_m = 4\text{ kHz}\)（\(\omega_c - \omega_m = 8000\pi\text{ rad/s}\)）。</li>
+        <li>调制信号：<span class="m">m(t) = cos(2000&pi; t)</span>，调制角频率 <span class="m">&omega;<sub>m</sub> = 2000&pi;<span style="font-style:normal;"> rad/s</span></span>，调制频率 <span class="m">f<sub>m</sub> = <span class="frac"><span class="num">&omega;<sub>m</sub></span><span class="den">2&pi;</span></span> = 1<span style="font-style:normal;"> kHz</span></span>，且 <span class="m">|m(t)|<sub>max</sub> = 1</span>。</li>
+        <li>载波信号：<span class="m">c(t) = 2cos(10<sup>4</sup>&pi; t)</span>，载波角频率 <span class="m">&omega;<sub>c</sub> = 10<sup>4</sup>&pi;<span style="font-style:normal;"> rad/s</span></span>，载频 <span class="m">f<sub>c</sub> = <span class="frac"><span class="num">&omega;<sub>c</sub></span><span class="den">2&pi;</span></span> = 5<span style="font-style:normal;"> kHz</span></span>。</li>
+        <li>上边频：<span class="m">f<sub>c</sub> + f<sub>m</sub> = 6<span style="font-style:normal;"> kHz</span></span>（<span class="m">&omega;<sub>c</sub> + &omega;<sub>m</sub> = 12000&pi;<span style="font-style:normal;"> rad/s</span></span>）；下边频：<span class="m">f<sub>c</sub> &minus; f<sub>m</sub> = 4<span style="font-style:normal;"> kHz</span></span>（<span class="m">&omega;<sub>c</sub> &minus; &omega;<sub>m</sub> = 8000&pi;<span style="font-style:normal;"> rad/s</span></span>）。</li>
       </ul>
 
       <h3>2. 各已调信号的时域表达式与频谱表达式</h3>
-      <p>利用积化和差公式 \(\cos\alpha\cos\beta = \dfrac{1}{2}[\cos(\alpha+\beta)+\cos(\alpha-\beta)]\) 及傅里叶变换 \(\mathcal{F}\{\cos(2\pi f_0 t)\} = \dfrac{1}{2}[\delta(f-f_0)+\delta(f+f_0)]\)，分别求得：</p>
+      <p>利用积化和差公式 <span class="m">cos&alpha;cos&beta; = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[cos(&alpha;+&beta;)+cos(&alpha;-&beta;)]</span> 及傅里叶变换 <span class="m"><span style="font-style:normal;">F</span>{cos(2&pi; f<sub>0</sub> t)} = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[&delta;(f-f<sub>0</sub>)+&delta;(f+f<sub>0</sub>)]</span>，分别求得：</p>
 
       <ol>
         <li>
           <strong>AM（常规调幅）信号：</strong><br>
-          按乘法器调制模型，在调制信号上叠加直流偏置 \(A_0\)（要求 \(A_0 \ge |m(t)|_{\max} = 1\) 以防止过调幅），再与载波 \(c(t)=2\cos(10^4\pi t)\) 相乘：
+          按乘法器调制模型，在调制信号上叠加直流偏置 <span class="m">A<sub>0</sub></span>（要求 <span class="m">A<sub>0</sub> &ge; |m(t)|<sub>max</sub> = 1</span> 以防止过调幅），再与载波 <span class="m">c(t)=2cos(10<sup>4</sup>&pi; t)</span> 相乘：
           <div class="formula-block">
-            $$s_{\text{AM}}(t) = [A_0 + m(t)]\cdot 2\cos(10^4\pi t) = 2[A_0 + \cos(2000\pi t)]\cos(10^4\pi t)$$
-            $$= 2A_0\cos(10^4\pi t) + \cos(12000\pi t) + \cos(8000\pi t) \quad (A_0 \ge 1)$$
+            <div class="formula-block">s<sub><span style="font-style:normal;">AM</span></sub>(t) = [A<sub>0</sub> + m(t)]&middot; 2cos(10<sup>4</sup>&pi; t) = 2[A<sub>0</sub> + cos(2000&pi; t)]cos(10<sup>4</sup>&pi; t)</div>
+            <div class="formula-block">= 2A<sub>0</sub>cos(10<sup>4</sup>&pi; t) + cos(12000&pi; t) + cos(8000&pi; t) &nbsp;&nbsp;&nbsp; (A<sub>0</sub> &ge; 1)</div>
           </div>
-          当取满调幅（\(100\%\) 调制，即 \(A_0 = 1\)，此时未调制载波分量恰好为题目给定的 \(2\cos 10^4\pi t\)）时：
+          当取满调幅（<span class="m">100%</span> 调制，即 <span class="m">A<sub>0</sub> = 1</span>，此时未调制载波分量恰好为题目给定的 <span class="m">2cos 10<sup>4</sup>&pi; t</span>）时：
           <div class="formula-block">
-            $$s_{\text{AM}}(t) = 2\cos(10^4\pi t) + \cos(12000\pi t) + \cos(8000\pi t)$$
+            <div class="formula-block">s<sub><span style="font-style:normal;">AM</span></sub>(t) = 2cos(10<sup>4</sup>&pi; t) + cos(12000&pi; t) + cos(8000&pi; t)</div>
           </div>
-          其频谱表达式（以 \(f\) 为变量，单位 \(\text{kHz}\)）为：
+          其频谱表达式（以 <span class="m">f</span> 为变量，单位 <span class="m"><span style="font-style:normal;">kHz</span></span>）为：
           <div class="formula-block">
-            $$S_{\text{AM}}(f) = A_0[\delta(f - 5\text{k}) + \delta(f + 5\text{k})] + \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k}) + \delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+            <div class="formula-block">S<sub><span style="font-style:normal;">AM</span></sub>(f) = A<sub>0</sub>[&delta;(f &minus; 5<span style="font-style:normal;">k</span>) + &delta;(f + 5<span style="font-style:normal;">k</span>)] + <span class="frac"><span class="num">1</span><span class="den">2</span></span>[&delta;(f &minus; 6<span style="font-style:normal;">k</span>) + &delta;(f + 6<span style="font-style:normal;">k</span>) + &delta;(f &minus; 4<span style="font-style:normal;">k</span>) + &delta;(f + 4<span style="font-style:normal;">k</span>)]</div>
           </div>
         </li>
 
         <li>
           <strong>DSB（抑制载波双边带）信号：</strong>
           <div class="formula-block">
-            $$s_{\text{DSB}}(t) = m(t)\cdot c(t) = 2\cos(2000\pi t)\cos(10^4\pi t) = \cos(12000\pi t) + \cos(8000\pi t)$$
+            <div class="formula-block">s<sub><span style="font-style:normal;">DSB</span></sub>(t) = m(t)&middot; c(t) = 2cos(2000&pi; t)cos(10<sup>4</sup>&pi; t) = cos(12000&pi; t) + cos(8000&pi; t)</div>
           </div>
           其频谱表达式为：
           <div class="formula-block">
-            $$S_{\text{DSB}}(f) = \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k}) + \delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+            <div class="formula-block">S<sub><span style="font-style:normal;">DSB</span></sub>(f) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[&delta;(f &minus; 6<span style="font-style:normal;">k</span>) + &delta;(f + 6<span style="font-style:normal;">k</span>) + &delta;(f &minus; 4<span style="font-style:normal;">k</span>) + &delta;(f + 4<span style="font-style:normal;">k</span>)]</div>
           </div>
         </li>
 
         <li>
           <strong>USB（上边带调制）信号：</strong><br>
-          保留 DSB 信号的上边带（或由相移法 \(s_{\text{USB}}(t) = \frac{1}{2}m(t)c(t) - \frac{1}{2}\hat{m}(t)\hat{c}(t)\) 导出，其中 \(\hat{m}(t)=\sin(2000\pi t)\)，\(\hat{c}(t)=2\sin(10^4\pi t)\)）：
+          保留 DSB 信号的上边带（或由相移法 <span class="m">s<sub><span style="font-style:normal;">USB</span></sub>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>m(t)c(t) &minus; <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="hat">m</span>(t)<span class="hat">c</span>(t)</span> 导出，其中 <span class="m"><span class="hat">m</span>(t)=sin(2000&pi; t)</span>，<span class="m"><span class="hat">c</span>(t)=2sin(10<sup>4</sup>&pi; t)</span>）：
           <div class="formula-block">
-            $$s_{\text{USB}}(t) = \cos(2000\pi t)\cos(10^4\pi t) - \sin(2000\pi t)\sin(10^4\pi t) = \cos(12000\pi t)$$
+            <div class="formula-block">s<sub><span style="font-style:normal;">USB</span></sub>(t) = cos(2000&pi; t)cos(10<sup>4</sup>&pi; t) &minus; sin(2000&pi; t)sin(10<sup>4</sup>&pi; t) = cos(12000&pi; t)</div>
           </div>
           其频谱表达式为：
           <div class="formula-block">
-            $$S_{\text{USB}}(f) = \frac{1}{2}[\delta(f - 6\text{k}) + \delta(f + 6\text{k})]$$
+            <div class="formula-block">S<sub><span style="font-style:normal;">USB</span></sub>(f) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[&delta;(f &minus; 6<span style="font-style:normal;">k</span>) + &delta;(f + 6<span style="font-style:normal;">k</span>)]</div>
           </div>
         </li>
 
         <li>
           <strong>LSB（下边带调制）信号：</strong><br>
-          保留 DSB 信号的下边带（或由相移法 \(s_{\text{LSB}}(t) = \frac{1}{2}m(t)c(t) + \frac{1}{2}\hat{m}(t)\hat{c}(t)\) 导出）：
+          保留 DSB 信号的下边带（或由相移法 <span class="m">s<sub><span style="font-style:normal;">LSB</span></sub>(t) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>m(t)c(t) + <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="hat">m</span>(t)<span class="hat">c</span>(t)</span> 导出）：
           <div class="formula-block">
-            $$s_{\text{LSB}}(t) = \cos(2000\pi t)\cos(10^4\pi t) + \sin(2000\pi t)\sin(10^4\pi t) = \cos(8000\pi t)$$
+            <div class="formula-block">s<sub><span style="font-style:normal;">LSB</span></sub>(t) = cos(2000&pi; t)cos(10<sup>4</sup>&pi; t) + sin(2000&pi; t)sin(10<sup>4</sup>&pi; t) = cos(8000&pi; t)</div>
           </div>
           其频谱表达式为：
           <div class="formula-block">
-            $$S_{\text{LSB}}(f) = \frac{1}{2}[\delta(f - 4\text{k}) + \delta(f + 4\text{k})]$$
+            <div class="formula-block">S<sub><span style="font-style:normal;">LSB</span></sub>(f) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>[&delta;(f &minus; 4<span style="font-style:normal;">k</span>) + &delta;(f + 4<span style="font-style:normal;">k</span>)]</div>
           </div>
         </li>
       </ol>
 
       <div class="note-box">
-        <strong>说明：</strong>若按教材 \(s_{\text{AM}}(t) = [A_0 + m(t)]\cos\omega_c t\) 直接将 \(A_0\cos\omega_c t\) 取为 \(2\cos(10^4\pi t)\)（即 \(A_0=2\) 且载波项不额外乘 \(2\)），则 \(s_{\text{AM}}(t) = [2+\cos(2000\pi t)]\cos(10^4\pi t) = 2\cos(10^4\pi t) + \frac{1}{2}\cos(12000\pi t) + \frac{1}{2}\cos(8000\pi t)\)，对应边频冲激强度为 \(\frac{1}{4}\)。上文采用统一的载波 \(c(t)=2\cos(10^4\pi t)\) 乘法器模型，使 AM、DSB、USB、LSB 四者的边带幅度保持一致。
+        <strong>说明：</strong>若按教材 <span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t) = [A<sub>0</sub> + m(t)]cos&omega;<sub>c</sub> t</span> 直接将 <span class="m">A<sub>0</sub>cos&omega;<sub>c</sub> t</span> 取为 <span class="m">2cos(10<sup>4</sup>&pi; t)</span>（即 <span class="m">A<sub>0</sub>=2</span> 且载波项不额外乘 <span class="m">2</span>），则 <span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t) = [2+cos(2000&pi; t)]cos(10<sup>4</sup>&pi; t) = 2cos(10<sup>4</sup>&pi; t) + <span class="frac"><span class="num">1</span><span class="den">2</span></span>cos(12000&pi; t) + <span class="frac"><span class="num">1</span><span class="den">2</span></span>cos(8000&pi; t)</span>，对应边频冲激强度为 <span class="m"><span class="frac"><span class="num">1</span><span class="den">4</span></span></span>。上文采用统一的载波 <span class="m">c(t)=2cos(10<sup>4</sup>&pi; t)</span> 乘法器模型，使 AM、DSB、USB、LSB 四者的边带幅度保持一致。
       </div>
 
-      <h3>3. 对应的双边频谱图（频率 \(f\) 单位：kHz）</h3>
+      <h3>3. 对应的双边频谱图（频率 <span class="m">f</span> 单位：kHz）</h3>
       <div class="spectrum-grid">
         <!-- AM 频谱图 -->
         <div class="spectrum-card">
-          <div class="cap">(a) AM 信号频谱 \(S_{\text{AM}}(f)\)（\(A_0 \ge 1\)）</div>
+          <div class="cap">(a) AM 信号频谱 <span class="m">S<sub><span style="font-style:normal;">AM</span></sub>(f)</span>（<span class="m">A<sub>0</sub> &ge; 1</span>）</div>
           <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -637,7 +755,7 @@
 
         <!-- DSB 频谱图 -->
         <div class="spectrum-card">
-          <div class="cap">(b) DSB 信号频谱 \(S_{\text{DSB}}(f)\)</div>
+          <div class="cap">(b) DSB 信号频谱 <span class="m">S<sub><span style="font-style:normal;">DSB</span></sub>(f)</span></div>
           <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
             <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
             <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
@@ -667,7 +785,7 @@
 
         <!-- USB 频谱图 -->
         <div class="spectrum-card">
-          <div class="cap">(c) USB（上边带）信号频谱 \(S_{\text{USB}}(f)\)</div>
+          <div class="cap">(c) USB（上边带）信号频谱 <span class="m">S<sub><span style="font-style:normal;">USB</span></sub>(f)</span></div>
           <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
             <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
             <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
@@ -690,7 +808,7 @@
 
         <!-- LSB 频谱图 -->
         <div class="spectrum-card">
-          <div class="cap">(d) LSB（下边带）信号频谱 \(S_{\text{LSB}}(f)\)</div>
+          <div class="cap">(d) LSB（下边带）信号频谱 <span class="m">S<sub><span style="font-style:normal;">LSB</span></sub>(f)</span></div>
           <svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg">
             <line x1="20" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
             <line x1="210" y1="168" x2="210" y2="20" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-axis)"/>
@@ -721,10 +839,10 @@
       </div>
 
       <div class="problem-box">
-        4.（20 分）已知 AM 信号的表达式为 \(s_{\text{AM}}(t) = A[1 + m\cos\omega_m t]\cos\omega_c t\)，式中：\(m\) 是调幅系数，定义为调制信号的最大振幅 \(A_m\) 与载波最大振幅 \(A\) 的比值（\(m = \dfrac{A_m}{A}\)）。\(\omega_m\) 为调制角频率，\(\omega_c\) 为载波角频率。试求：<br>
+        4.（20 分）已知 AM 信号的表达式为 <span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t) = A[1 + mcos&omega;<sub>m</sub> t]cos&omega;<sub>c</sub> t</span>，式中：<span class="m">m</span> 是调幅系数，定义为调制信号的最大振幅 <span class="m">A<sub>m</sub></span> 与载波最大振幅 <span class="m">A</span> 的比值（<span class="m">m = <span class="frac"><span class="num">A<sub>m</sub></span><span class="den">A</span></span></span>）。<span class="m">&omega;<sub>m</sub></span> 为调制角频率，<span class="m">&omega;<sub>c</sub></span> 为载波角频率。试求：<br>
         （1）上下边频的振幅与载波振幅的关系；<br>
         （2）边带功率与载波功率的关系；<br>
-        （3）如果载波功率为 \(1\text{ kW}\)，计算最大边带功率；<br>
+        （3）如果载波功率为 <span class="m">1<span style="font-style:normal;"> kW</span></span>，计算最大边带功率；<br>
         （4）AM 信号频谱表达式。
       </div>
 
@@ -732,50 +850,50 @@
 
       <p>首先将 AM 信号的时域表达式利用积化和差公式展开：</p>
       <div class="formula-block">
-        $$s_{\text{AM}}(t) = A\cos\omega_c t + mA\cos\omega_m t\cos\omega_c t = A\cos\omega_c t + \frac{mA}{2}\cos(\omega_c + \omega_m)t + \frac{mA}{2}\cos(\omega_c - \omega_m)t$$
+        <div class="formula-block">s<sub><span style="font-style:normal;">AM</span></sub>(t) = Acos&omega;<sub>c</sub> t + mAcos&omega;<sub>m</sub> tcos&omega;<sub>c</sub> t = Acos&omega;<sub>c</sub> t + <span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub> + &omega;<sub>m</sub>)t + <span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub> &minus; &omega;<sub>m</sub>)t</div>
       </div>
 
       <h3>（1）上下边频的振幅与载波振幅的关系</h3>
       <ul>
-        <li>载波分量为 \(A\cos\omega_c t\)，载波振幅为 \(A_c = A\)；</li>
-        <li>上边频分量为 \(\dfrac{mA}{2}\cos(\omega_c + \omega_m)t\)，上边频振幅为 \(A_{\text{USB}} = \dfrac{mA}{2}\)；</li>
-        <li>下边频分量为 \(\dfrac{mA}{2}\cos(\omega_c - \omega_m)t\)，下边频振幅为 \(A_{\text{LSB}} = \dfrac{mA}{2}\)。</li>
+        <li>载波分量为 <span class="m">Acos&omega;<sub>c</sub> t</span>，载波振幅为 <span class="m">A<sub>c</sub> = A</span>；</li>
+        <li>上边频分量为 <span class="m"><span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub> + &omega;<sub>m</sub>)t</span>，上边频振幅为 <span class="m">A<sub><span style="font-style:normal;">USB</span></sub> = <span class="frac"><span class="num">mA</span><span class="den">2</span></span></span>；</li>
+        <li>下边频分量为 <span class="m"><span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub> &minus; &omega;<sub>m</sub>)t</span>，下边频振幅为 <span class="m">A<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">mA</span><span class="den">2</span></span></span>。</li>
       </ul>
       <div class="result-box">
-        <strong>结论：</strong>上、下边频的振幅相等，均为载波振幅的 \(\dfrac{m}{2}\) 倍，即
-        $$A_{\text{USB}} = A_{\text{LSB}} = \frac{m}{2}A = \frac{A_m}{2}$$
+        <strong>结论：</strong>上、下边频的振幅相等，均为载波振幅的 <span class="m"><span class="frac"><span class="num">m</span><span class="den">2</span></span></span> 倍，即
+        <div class="formula-block">A<sub><span style="font-style:normal;">USB</span></sub> = A<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">m</span><span class="den">2</span></span>A = <span class="frac"><span class="num">A<sub>m</sub></span><span class="den">2</span></span></div>
       </div>
 
       <h3>（2）边带功率与载波功率的关系</h3>
-      <p>在单位归一化电阻（\(R = 1\,\Omega\)）上计算各频率分量的平均功率：</p>
+      <p>在单位归一化电阻（<span class="m">R = 1&thinsp;&Omega;</span>）上计算各频率分量的平均功率：</p>
       <ul>
-        <li>载波功率：\(P_c = \dfrac{A^2}{2}\)；</li>
-        <li>上边带功率：\(P_{\text{USB}} = \dfrac{1}{2}\left(\dfrac{mA}{2}\right)^2 = \dfrac{m^2 A^2}{8} = \dfrac{m^2}{4}P_c\)；</li>
-        <li>下边带功率：\(P_{\text{LSB}} = \dfrac{1}{2}\left(\dfrac{mA}{2}\right)^2 = \dfrac{m^2 A^2}{8} = \dfrac{m^2}{4}P_c\)；</li>
-        <li>总边带功率：\(P_s = P_{\text{USB}} + P_{\text{LSB}} = \dfrac{m^2 A^2}{4} = \dfrac{m^2}{2}P_c\)。</li>
+        <li>载波功率：<span class="m">P<sub>c</sub> = <span class="frac"><span class="num">A<sup>2</sup></span><span class="den">2</span></span></span>；</li>
+        <li>上边带功率：<span class="m">P<sub><span style="font-style:normal;">USB</span></sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">mA</span><span class="den">2</span></span>)<sup>2</sup> = <span class="frac"><span class="num">m<sup>2</sup> A<sup>2</sup></span><span class="den">8</span></span> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">4</span></span>P<sub>c</sub></span>；</li>
+        <li>下边带功率：<span class="m">P<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">mA</span><span class="den">2</span></span>)<sup>2</sup> = <span class="frac"><span class="num">m<sup>2</sup> A<sup>2</sup></span><span class="den">8</span></span> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">4</span></span>P<sub>c</sub></span>；</li>
+        <li>总边带功率：<span class="m">P<sub>s</sub> = P<sub><span style="font-style:normal;">USB</span></sub> + P<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">m<sup>2</sup> A<sup>2</sup></span><span class="den">4</span></span> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">2</span></span>P<sub>c</sub></span>。</li>
       </ul>
       <div class="result-box">
         <strong>结论：</strong>总边带功率与载波功率的关系为
-        $$P_s = \frac{m^2}{2}P_c \quad \left(\text{单边带功率 } P_{\text{USB}} = P_{\text{LSB}} = \frac{m^2}{4}P_c\right)$$
+        <div class="formula-block">P<sub>s</sub> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">2</span></span>P<sub>c</sub> &nbsp;&nbsp;&nbsp; (<span style="font-style:normal;">单边带功率 </span> P<sub><span style="font-style:normal;">USB</span></sub> = P<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">4</span></span>P<sub>c</sub>)</div>
       </div>
 
-      <h3>（3）载波功率为 \(1\text{ kW}\) 时的最大边带功率</h3>
-      <p>为避免发生过调幅失真，调幅系数需满足 \(0 &lt; m \le 1\)。当 \(m = 1\)（满调幅，即 \(100\%\) 调制）时，边带功率取得最大值：</p>
+      <h3>（3）载波功率为 <span class="m">1<span style="font-style:normal;"> kW</span></span> 时的最大边带功率</h3>
+      <p>为避免发生过调幅失真，调幅系数需满足 <span class="m">0 &lt; m &le; 1</span>。当 <span class="m">m = 1</span>（满调幅，即 <span class="m">100%</span> 调制）时，边带功率取得最大值：</p>
       <div class="formula-block">
-        $$P_{s,\max} = \frac{m_{\max}^2}{2}P_c = \frac{1^2}{2} \times 1\text{ kW} = 0.5\text{ kW} = 500\text{ W}$$
+        <div class="formula-block">P<sub>s,max</sub> = <span class="frac"><span class="num">m<sub>max</sub><sup>2</sup></span><span class="den">2</span></span>P<sub>c</sub> = <span class="frac"><span class="num">1<sup>2</sup></span><span class="den">2</span></span> &times; 1<span style="font-style:normal;"> kW</span> = 0.5<span style="font-style:normal;"> kW</span> = 500<span style="font-style:normal;"> W</span></div>
       </div>
       <div class="result-box">
-        <strong>结论：</strong>最大边带功率为 \(P_{s,\max} = 0.5\text{ kW}\)（\(500\text{ W}\)），其中上、下边带功率各为 \(0.25\text{ kW}\)（\(250\text{ W}\)）。
+        <strong>结论：</strong>最大边带功率为 <span class="m">P<sub>s,max</sub> = 0.5<span style="font-style:normal;"> kW</span></span>（<span class="m">500<span style="font-style:normal;"> W</span></span>），其中上、下边带功率各为 <span class="m">0.25<span style="font-style:normal;"> kW</span></span>（<span class="m">250<span style="font-style:normal;"> W</span></span>）。
       </div>
 
       <h3>（4）AM 信号频谱表达式</h3>
-      <p>由展开式做傅里叶变换（利用 \(\mathcal{F}\{\cos\omega_0 t\} = \pi[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)]\)），得角频率 \(\omega\) 域频谱表达式：</p>
+      <p>由展开式做傅里叶变换（利用 <span class="m"><span style="font-style:normal;">F</span>{cos&omega;<sub>0</sub> t} = &pi;[&delta;(&omega; &minus; &omega;<sub>0</sub>) + &delta;(&omega; + &omega;<sub>0</sub>)]</span>），得角频率 <span class="m">&omega;</span> 域频谱表达式：</p>
       <div class="formula-block">
-        $$S_{\text{AM}}(\omega) = \pi A[\delta(\omega - \omega_c) + \delta(\omega + \omega_c)] + \frac{\pi mA}{2}[\delta(\omega - \omega_c - \omega_m) + \delta(\omega + \omega_c + \omega_m)] + \frac{\pi mA}{2}[\delta(\omega - \omega_c + \omega_m) + \delta(\omega + \omega_c - \omega_m)]$$
+        <div class="formula-block">S<sub><span style="font-style:normal;">AM</span></sub>(&omega;) = &pi; A[&delta;(&omega; &minus; &omega;<sub>c</sub>) + &delta;(&omega; + &omega;<sub>c</sub>)] + <span class="frac"><span class="num">&pi; mA</span><span class="den">2</span></span>[&delta;(&omega; &minus; &omega;<sub>c</sub> &minus; &omega;<sub>m</sub>) + &delta;(&omega; + &omega;<sub>c</sub> + &omega;<sub>m</sub>)] + <span class="frac"><span class="num">&pi; mA</span><span class="den">2</span></span>[&delta;(&omega; &minus; &omega;<sub>c</sub> + &omega;<sub>m</sub>) + &delta;(&omega; + &omega;<sub>c</sub> &minus; &omega;<sub>m</sub>)]</div>
       </div>
-      <p>若改用频率 \(f\)（\(f_c = \dfrac{\omega_c}{2\pi}\)，\(f_m = \dfrac{\omega_m}{2\pi}\)）表示，则为：</p>
+      <p>若改用频率 <span class="m">f</span>（<span class="m">f<sub>c</sub> = <span class="frac"><span class="num">&omega;<sub>c</sub></span><span class="den">2&pi;</span></span></span>，<span class="m">f<sub>m</sub> = <span class="frac"><span class="num">&omega;<sub>m</sub></span><span class="den">2&pi;</span></span></span>）表示，则为：</p>
       <div class="formula-block">
-        $$S_{\text{AM}}(f) = \frac{A}{2}[\delta(f - f_c) + \delta(f + f_c)] + \frac{mA}{4}[\delta(f - f_c - f_m) + \delta(f + f_c + f_m)] + \frac{mA}{4}[\delta(f - f_c + f_m) + \delta(f + f_c - f_m)]$$
+        <div class="formula-block">S<sub><span style="font-style:normal;">AM</span></sub>(f) = <span class="frac"><span class="num">A</span><span class="den">2</span></span>[&delta;(f &minus; f<sub>c</sub>) + &delta;(f + f<sub>c</sub>)] + <span class="frac"><span class="num">mA</span><span class="den">4</span></span>[&delta;(f &minus; f<sub>c</sub> &minus; f<sub>m</sub>) + &delta;(f + f<sub>c</sub> + f<sub>m</sub>)] + <span class="frac"><span class="num">mA</span><span class="den">4</span></span>[&delta;(f &minus; f<sub>c</sub> + f<sub>m</sub>) + &delta;(f + f<sub>c</sub> &minus; f<sub>m</sub>)]</div>
       </div>
     </section>
 
@@ -787,60 +905,60 @@
       </div>
 
       <div class="problem-box">
-        5.（15 分）已知某角调波 \(S_m(t) = 10\cos(2\times 10^6\pi t + 10\cos 2000\pi t)\)，试求：<br>
+        5.（15 分）已知某角调波 <span class="m">S<sub>m</sub>(t) = 10cos(2&times; 10<sup>6</sup>&pi; t + 10cos 2000&pi; t)</span>，试求：<br>
         （1）最大频偏、最大相移和信号带宽；<br>
         （2）该信号是 FM 信号还是 PM 信号。
       </div>
 
       <div class="answer-label">解答</div>
 
-      <p>将已知角调波与一般角调波表达式 \(s_m(t) = A\cos[\omega_c t + \varphi(t)]\) 对照，可得：</p>
+      <p>将已知角调波与一般角调波表达式 <span class="m">s<sub>m</sub>(t) = Acos[&omega;<sub>c</sub> t + &phi;(t)]</span> 对照，可得：</p>
       <ul>
-        <li>载波角频率：\(\omega_c = 2\times 10^6\pi\text{ rad/s}\)，载频 \(f_c = \dfrac{\omega_c}{2\pi} = 1\text{ MHz}\)；</li>
-        <li>瞬时相位偏移：\(\varphi(t) = 10\cos(2000\pi t)\text{ (rad)}\)；</li>
-        <li>调制角频率：\(\omega_m = 2000\pi\text{ rad/s}\)，调制频率 \(f_m = \dfrac{\omega_m}{2\pi} = 1000\text{ Hz} = 1\text{ kHz}\)。</li>
+        <li>载波角频率：<span class="m">&omega;<sub>c</sub> = 2&times; 10<sup>6</sup>&pi;<span style="font-style:normal;"> rad/s</span></span>，载频 <span class="m">f<sub>c</sub> = <span class="frac"><span class="num">&omega;<sub>c</sub></span><span class="den">2&pi;</span></span> = 1<span style="font-style:normal;"> MHz</span></span>；</li>
+        <li>瞬时相位偏移：<span class="m">&phi;(t) = 10cos(2000&pi; t)<span style="font-style:normal;"> (rad)</span></span>；</li>
+        <li>调制角频率：<span class="m">&omega;<sub>m</sub> = 2000&pi;<span style="font-style:normal;"> rad/s</span></span>，调制频率 <span class="m">f<sub>m</sub> = <span class="frac"><span class="num">&omega;<sub>m</sub></span><span class="den">2&pi;</span></span> = 1000<span style="font-style:normal;"> Hz</span> = 1<span style="font-style:normal;"> kHz</span></span>。</li>
       </ul>
 
       <h3>（1）最大频偏、最大相移和信号带宽</h3>
       <ol>
         <li>
-          <strong>最大相移（最大相位偏移）\(\Delta\varphi_{\max}\)：</strong>
+          <strong>最大相移（最大相位偏移）<span class="m">&Delta;&phi;<sub>max</sub></span>：</strong>
           <div class="formula-block">
-            $$\Delta\varphi_{\max} = |\varphi(t)|_{\max} = |10\cos(2000\pi t)|_{\max} = 10\text{ rad}$$
+            <div class="formula-block">&Delta;&phi;<sub>max</sub> = |&phi;(t)|<sub>max</sub> = |10cos(2000&pi; t)|<sub>max</sub> = 10<span style="font-style:normal;"> rad</span></div>
           </div>
         </li>
         <li>
-          <strong>最大频偏（最大频率偏移）\(\Delta f\)：</strong><br>
+          <strong>最大频偏（最大频率偏移）<span class="m">&Delta; f</span>：</strong><br>
           瞬时角频偏为相位偏移对时间的导数：
           <div class="formula-block">
-            $$\frac{\mathrm{d}\varphi(t)}{\mathrm{d}t} = \frac{\mathrm{d}}{\mathrm{d}t}\left[10\cos(2000\pi t)\right] = -2\times 10^4\pi\sin(2000\pi t)\text{ rad/s}$$
+            <div class="formula-block"><span class="frac"><span class="num"><span style="font-style:normal;">d</span>&phi;(t)</span><span class="den"><span style="font-style:normal;">d</span>t</span></span> = <span class="frac"><span class="num"><span style="font-style:normal;">d</span></span><span class="den"><span style="font-style:normal;">d</span>t</span></span>[10cos(2000&pi; t)] = -2&times; 10<sup>4</sup>&pi;sin(2000&pi; t)<span style="font-style:normal;"> rad/s</span></div>
           </div>
-          故最大角频偏 \(\Delta\omega = \left|\dfrac{\mathrm{d}\varphi(t)}{\mathrm{d}t}\right|_{\max} = 2\times 10^4\pi\text{ rad/s}\)，最大频偏为：
+          故最大角频偏 <span class="m">&Delta;&omega; = |<span class="frac"><span class="num"><span style="font-style:normal;">d</span>&phi;(t)</span><span class="den"><span style="font-style:normal;">d</span>t</span></span>|<sub>max</sub> = 2&times; 10<sup>4</sup>&pi;<span style="font-style:normal;"> rad/s</span></span>，最大频偏为：
           <div class="formula-block">
-            $$\Delta f = \frac{\Delta\omega}{2\pi} = \frac{2\times 10^4\pi}{2\pi} = 10^4\text{ Hz} = 10\text{ kHz}$$
+            <div class="formula-block">&Delta; f = <span class="frac"><span class="num">&Delta;&omega;</span><span class="den">2&pi;</span></span> = <span class="frac"><span class="num">2&times; 10<sup>4</sup>&pi;</span><span class="den">2&pi;</span></span> = 10<sup>4</sup><span style="font-style:normal;"> Hz</span> = 10<span style="font-style:normal;"> kHz</span></div>
           </div>
         </li>
         <li>
-          <strong>信号带宽 \(B\)：</strong><br>
-          调制指数 \(m_f = \dfrac{\Delta f}{f_m} = \dfrac{10\text{ kHz}}{1\text{ kHz}} = 10 \gg 1\)，属于宽带角调波。由<strong>卡森公式（Carson's Rule）</strong>可得：
+          <strong>信号带宽 <span class="m">B</span>：</strong><br>
+          调制指数 <span class="m">m<sub>f</sub> = <span class="frac"><span class="num">&Delta; f</span><span class="den">f<sub>m</sub></span></span> = <span class="frac"><span class="num">10<span style="font-style:normal;"> kHz</span></span><span class="den">1<span style="font-style:normal;"> kHz</span></span></span> = 10 &#8811; 1</span>，属于宽带角调波。由<strong>卡森公式（Carson's Rule）</strong>可得：
           <div class="formula-block">
-            $$B = 2(\Delta f + f_m) = 2(m_f + 1)f_m = 2 \times (10\text{ kHz} + 1\text{ kHz}) = 22\text{ kHz}$$
+            <div class="formula-block">B = 2(&Delta; f + f<sub>m</sub>) = 2(m<sub>f</sub> + 1)f<sub>m</sub> = 2 &times; (10<span style="font-style:normal;"> kHz</span> + 1<span style="font-style:normal;"> kHz</span>) = 22<span style="font-style:normal;"> kHz</span></div>
           </div>
         </li>
       </ol>
 
       <div class="result-box">
-        <strong>第（1）问结果：</strong>最大频偏 \(\Delta f = 10\text{ kHz}\)，最大相移 \(\Delta\varphi_{\max} = 10\text{ rad}\)，信号带宽 \(B = 22\text{ kHz}\)。
+        <strong>第（1）问结果：</strong>最大频偏 <span class="m">&Delta; f = 10<span style="font-style:normal;"> kHz</span></span>，最大相移 <span class="m">&Delta;&phi;<sub>max</sub> = 10<span style="font-style:normal;"> rad</span></span>，信号带宽 <span class="m">B = 22<span style="font-style:normal;"> kHz</span></span>。
       </div>
 
       <h3>（2）该信号是 FM 信号还是 PM 信号？</h3>
       <div class="result-box">
-        <strong>结论：</strong>仅凭题目给出的已调波表达式，<strong>无法唯一确定</strong>它是 FM 信号还是 PM 信号（两者皆有可能），必须已知调制信号 \(m(t)\) 的具体波形才能判断。
+        <strong>结论：</strong>仅凭题目给出的已调波表达式，<strong>无法唯一确定</strong>它是 FM 信号还是 PM 信号（两者皆有可能），必须已知调制信号 <span class="m">m(t)</span> 的具体波形才能判断。
       </div>
-      <p><strong>原因：</strong>根据角度调制定义，调相（PM）时 \(\varphi(t) = K_p m(t)\)，调频（FM）时 \(\varphi(t) = K_f \int m(t)\mathrm{d}t\)。</p>
+      <p><strong>原因：</strong>根据角度调制定义，调相（PM）时 <span class="m">&phi;(t) = K<sub>p</sub> m(t)</span>，调频（FM）时 <span class="m">&phi;(t) = K<sub>f</sub> &isin;t m(t)<span style="font-style:normal;">d</span>t</span>。</p>
       <ul>
-        <li>若调制信号为余弦信号 \(m(t) \propto \cos(2000\pi t)\)，则瞬时相位偏移 \(\varphi(t) = 10\cos(2000\pi t)\) 与 \(m(t)\) 成正比，该信号为 <strong>PM 信号</strong>；</li>
-        <li>若调制信号为正弦信号 \(m(t) \propto -\sin(2000\pi t)\)，则 \(\int m(t)\mathrm{d}t \propto \cos(2000\pi t)\)，瞬时相位偏移 \(\varphi(t)\) 与 \(m(t)\) 的积分成正比，该信号为 <strong>FM 信号</strong>。</li>
+        <li>若调制信号为余弦信号 <span class="m">m(t) &prop; cos(2000&pi; t)</span>，则瞬时相位偏移 <span class="m">&phi;(t) = 10cos(2000&pi; t)</span> 与 <span class="m">m(t)</span> 成正比，该信号为 <strong>PM 信号</strong>；</li>
+        <li>若调制信号为正弦信号 <span class="m">m(t) &prop; -sin(2000&pi; t)</span>，则 <span class="m">&isin;t m(t)<span style="font-style:normal;">d</span>t &prop; cos(2000&pi; t)</span>，瞬时相位偏移 <span class="m">&phi;(t)</span> 与 <span class="m">m(t)</span> 的积分成正比，该信号为 <strong>FM 信号</strong>。</li>
       </ul>
     </section>
 
@@ -852,87 +970,87 @@
       </div>
 
       <div class="problem-box">
-        6.（30 分）发射信号 \(s_m(t) = [A_0 + m(t)]\cos\omega_c t\)，调制信号 \(m(t)\) 的最高频率为 \(5\text{ kHz}\)，\(\overline{m^2(t)} = 500\text{ W}\)，载频为 \(100\text{ kHz}\)，载波功率为 \(1000\text{ W}\)，噪声单边功率谱密度为 \(n_0 = 10^{-10}\text{ W/Hz}\)，信道衰减 \(70\text{ dB}\)。带通滤波器高为 \(1\)，带宽为 \(B\)。试求：<br>
-        （1）带通滤波器的中心频率 \(f_0\) 和带宽 \(B\)；<br>
+        6.（30 分）发射信号 <span class="m">s<sub>m</sub>(t) = [A<sub>0</sub> + m(t)]cos&omega;<sub>c</sub> t</span>，调制信号 <span class="m">m(t)</span> 的最高频率为 <span class="m">5<span style="font-style:normal;"> kHz</span></span>，<span class="m"><span class="ovl">m<sup>2</sup>(t)</span> = 500<span style="font-style:normal;"> W</span></span>，载频为 <span class="m">100<span style="font-style:normal;"> kHz</span></span>，载波功率为 <span class="m">1000<span style="font-style:normal;"> W</span></span>，噪声单边功率谱密度为 <span class="m">n<sub>0</sub> = 10<sup>-10</sup><span style="font-style:normal;"> W/Hz</span></span>，信道衰减 <span class="m">70<span style="font-style:normal;"> dB</span></span>。带通滤波器高为 <span class="m">1</span>，带宽为 <span class="m">B</span>。试求：<br>
+        （1）带通滤波器的中心频率 <span class="m">f<sub>0</sub></span> 和带宽 <span class="m">B</span>；<br>
         （2）解调器输入信噪比；<br>
         （3）解调器输出信噪比和制度增益。
       </div>
 
       <div class="answer-label">解答</div>
 
-      <p>由发射信号 \(s_m(t) = [A_0 + m(t)]\cos\omega_c t\) 可知，该系统为 <strong>AM（常规调幅）</strong>系统。</p>
+      <p>由发射信号 <span class="m">s<sub>m</sub>(t) = [A<sub>0</sub> + m(t)]cos&omega;<sub>c</sub> t</span> 可知，该系统为 <strong>AM（常规调幅）</strong>系统。</p>
 
-      <h3>（1）带通滤波器的中心频率 \(f_0\) 和带宽 \(B\)</h3>
+      <h3>（1）带通滤波器的中心频率 <span class="m">f<sub>0</sub></span> 和带宽 <span class="m">B</span></h3>
       <p>接收端理想带通滤波器（BPF）的通带应与 AM 信号的频谱一致：</p>
       <ul>
-        <li>中心频率：\(f_0 = f_c = 100\text{ kHz}\)；</li>
-        <li>带宽：\(B = B_{\text{AM}} = 2f_m = 2 \times 5\text{ kHz} = 10\text{ kHz}\)。</li>
+        <li>中心频率：<span class="m">f<sub>0</sub> = f<sub>c</sub> = 100<span style="font-style:normal;"> kHz</span></span>；</li>
+        <li>带宽：<span class="m">B = B<sub><span style="font-style:normal;">AM</span></sub> = 2f<sub>m</sub> = 2 &times; 5<span style="font-style:normal;"> kHz</span> = 10<span style="font-style:normal;"> kHz</span></span>。</li>
       </ul>
       <div class="result-box">
-        <strong>第（1）问结果：</strong>中心频率 \(f_0 = 100\text{ kHz}\)，带宽 \(B = 10\text{ kHz}\)。
+        <strong>第（1）问结果：</strong>中心频率 <span class="m">f<sub>0</sub> = 100<span style="font-style:normal;"> kHz</span></span>，带宽 <span class="m">B = 10<span style="font-style:normal;"> kHz</span></span>。
       </div>
 
-      <h3>（2）解调器输入信噪比 \(\dfrac{S_i}{N_i}\)</h3>
+      <h3>（2）解调器输入信噪比 <span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span></span></h3>
       <ol>
         <li>
-          <strong>计算发射端总功率 \(P_T\)：</strong><br>
-          已知发射端载波功率 \(P_{cT} = \dfrac{A_0^2}{2} = 1000\text{ W}\)，故 \(A_0^2 = 2000\text{ W}\)。<br>
+          <strong>计算发射端总功率 <span class="m">P<sub>T</sub></span>：</strong><br>
+          已知发射端载波功率 <span class="m">P<sub>cT</sub> = <span class="frac"><span class="num">A<sub>0</sub><sup>2</sup></span><span class="den">2</span></span> = 1000<span style="font-style:normal;"> W</span></span>，故 <span class="m">A<sub>0</sub><sup>2</sup> = 2000<span style="font-style:normal;"> W</span></span>。<br>
           发射端边带功率：
           <div class="formula-block">
-            $$P_{sT} = \frac{1}{2}\overline{m^2(t)} = \frac{1}{2} \times 500\text{ W} = 250\text{ W}$$
+            <div class="formula-block">P<sub>sT</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="ovl">m<sup>2</sup>(t)</span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> &times; 500<span style="font-style:normal;"> W</span> = 250<span style="font-style:normal;"> W</span></div>
           </div>
           因此发射总功率为：
           <div class="formula-block">
-            $$P_T = P_{cT} + P_{sT} = 1000\text{ W} + 250\text{ W} = 1250\text{ W}$$
+            <div class="formula-block">P<sub>T</sub> = P<sub>cT</sub> + P<sub>sT</sub> = 1000<span style="font-style:normal;"> W</span> + 250<span style="font-style:normal;"> W</span> = 1250<span style="font-style:normal;"> W</span></div>
           </div>
         </li>
         <li>
-          <strong>计算解调器输入信号功率 \(S_i\)：</strong><br>
-          信道衰减为 \(70\text{ dB}\)，即功率衰减倍数为 \(10^{70/10} = 10^7\)；带通滤波器增益为 \(1\)，故：
+          <strong>计算解调器输入信号功率 <span class="m">S<sub>i</sub></span>：</strong><br>
+          信道衰减为 <span class="m">70<span style="font-style:normal;"> dB</span></span>，即功率衰减倍数为 <span class="m">10<sup>70/10</sup> = 10<sup>7</sup></span>；带通滤波器增益为 <span class="m">1</span>，故：
           <div class="formula-block">
-            $$S_i = \frac{P_T}{10^7} = 1250 \times 10^{-7}\text{ W} = 1.25 \times 10^{-4}\text{ W}$$
+            <div class="formula-block">S<sub>i</sub> = <span class="frac"><span class="num">P<sub>T</sub></span><span class="den">10<sup>7</sup></span></span> = 1250 &times; 10<sup>-7</sup><span style="font-style:normal;"> W</span> = 1.25 &times; 10<sup>-4</sup><span style="font-style:normal;"> W</span></div>
           </div>
         </li>
         <li>
-          <strong>计算解调器输入噪声功率 \(N_i\)：</strong>
+          <strong>计算解调器输入噪声功率 <span class="m">N<sub>i</sub></span>：</strong>
           <div class="formula-block">
-            $$N_i = n_0 B = 10^{-10}\text{ W/Hz} \times 10 \times 10^3\text{ Hz} = 10^{-6}\text{ W}$$
+            <div class="formula-block">N<sub>i</sub> = n<sub>0</sub> B = 10<sup>-10</sup><span style="font-style:normal;"> W/Hz</span> &times; 10 &times; 10<sup>3</sup><span style="font-style:normal;"> Hz</span> = 10<sup>-6</sup><span style="font-style:normal;"> W</span></div>
           </div>
         </li>
         <li>
           <strong>计算解调器输入信噪比：</strong>
           <div class="formula-block">
-            $$\frac{S_i}{N_i} = \frac{1.25 \times 10^{-4}}{10^{-6}} = 125 \quad \left(\text{约 } 10\lg 125 \approx 20.97\text{ dB}\right)$$
+            <div class="formula-block"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = <span class="frac"><span class="num">1.25 &times; 10<sup>-4</sup></span><span class="den">10<sup>-6</sup></span></span> = 125 &nbsp;&nbsp;&nbsp; (<span style="font-style:normal;">约 </span> 10lg 125 &approx; 20.97<span style="font-style:normal;"> dB</span>)</div>
           </div>
         </li>
       </ol>
       <div class="result-box">
-        <strong>第（2）问结果：</strong>解调器输入信噪比 \(\dfrac{S_i}{N_i} = 125\)（或 \(20.97\text{ dB}\)）。
+        <strong>第（2）问结果：</strong>解调器输入信噪比 <span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = 125</span>（或 <span class="m">20.97<span style="font-style:normal;"> dB</span></span>）。
       </div>
 
-      <h3>（3）解调器输出信噪比 \(\dfrac{S_o}{N_o}\) 和制度增益 \(G_{\text{AM}}\)</h3>
+      <h3>（3）解调器输出信噪比 <span class="m"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span></span> 和制度增益 <span class="m">G<sub><span style="font-style:normal;">AM</span></sub></span></h3>
       <p>
-        由于输入信噪比 \(\dfrac{S_i}{N_i} = 125 \gg 1\)，满足<strong>大信噪比</strong>条件，无论采用相干解调还是包络检波，其制度增益与输出信噪比计算公式相同：
+        由于输入信噪比 <span class="m"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = 125 &#8811; 1</span>，满足<strong>大信噪比</strong>条件，无论采用相干解调还是包络检波，其制度增益与输出信噪比计算公式相同：
       </p>
       <ol>
         <li>
-          <strong>制度增益 \(G_{\text{AM}}\)：</strong>
+          <strong>制度增益 <span class="m">G<sub><span style="font-style:normal;">AM</span></sub></span>：</strong>
           <div class="formula-block">
-            $$G_{\text{AM}} = \frac{2\overline{m^2(t)}}{A_0^2 + \overline{m^2(t)}} = \frac{2 \times 500}{2000 + 500} = \frac{1000}{2500} = \frac{2}{5} = 0.4 \quad \left(\text{约 } -3.98\text{ dB}\right)$$
+            <div class="formula-block">G<sub><span style="font-style:normal;">AM</span></sub> = <span class="frac"><span class="num">2<span class="ovl">m<sup>2</sup>(t)</span></span><span class="den">A<sub>0</sub><sup>2</sup> + <span class="ovl">m<sup>2</sup>(t)</span></span></span> = <span class="frac"><span class="num">2 &times; 500</span><span class="den">2000 + 500</span></span> = <span class="frac"><span class="num">1000</span><span class="den">2500</span></span> = <span class="frac"><span class="num">2</span><span class="den">5</span></span> = 0.4 &nbsp;&nbsp;&nbsp; (<span style="font-style:normal;">约 </span> -3.98<span style="font-style:normal;"> dB</span>)</div>
           </div>
         </li>
         <li>
-          <strong>解调器输出信噪比 \(\dfrac{S_o}{N_o}\)：</strong>
+          <strong>解调器输出信噪比 <span class="m"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span></span>：</strong>
           <div class="formula-block">
-            $$\frac{S_o}{N_o} = G_{\text{AM}} \cdot \frac{S_i}{N_i} = 0.4 \times 125 = 50 \quad \left(\text{约 } 10\lg 50 \approx 16.99\text{ dB}\right)$$
+            <div class="formula-block"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span> = G<sub><span style="font-style:normal;">AM</span></sub> &middot; <span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = 0.4 &times; 125 = 50 &nbsp;&nbsp;&nbsp; (<span style="font-style:normal;">约 </span> 10lg 50 &approx; 16.99<span style="font-style:normal;"> dB</span>)</div>
           </div>
           <p style="font-size: 13.5px; color: var(--muted);">
-            （校核：也可直接由 \(\dfrac{S_o}{N_o} = \dfrac{S_{\text{边带},i}}{n_0 f_m} = \dfrac{250\times 10^{-7}}{10^{-10}\times 5000} = 50\) 验算，结果完全一致。）
+            （校核：也可直接由 <span class="m"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span> = <span class="frac"><span class="num">S<sub><span style="font-style:normal;">边带</span>,i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span> = <span class="frac"><span class="num">250&times; 10<sup>-7</sup></span><span class="den">10<sup>-10</sup>&times; 5000</span></span> = 50</span> 验算，结果完全一致。）
           </p>
         </li>
       </ol>
       <div class="result-box">
-        <strong>第（3）问结果：</strong>制度增益 \(G_{\text{AM}} = 0.4\)（\(-3.98\text{ dB}\)），解调器输出信噪比 \(\dfrac{S_o}{N_o} = 50\)（\(16.99\text{ dB}\)）。
+        <strong>第（3）问结果：</strong>制度增益 <span class="m">G<sub><span style="font-style:normal;">AM</span></sub> = 0.4</span>（<span class="m">-3.98<span style="font-style:normal;"> dB</span></span>），解调器输出信噪比 <span class="m"><span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span> = 50</span>（<span class="m">16.99<span style="font-style:normal;"> dB</span></span>）。
       </div>
     </section>
 
