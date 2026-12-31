@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>通信原理 · 各章习题卷面标准答案</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --paper: #ffffff;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --text: #1e293b;
+      --text-strong: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+      --purple: #6d28d9;
+      --success: #15803d;
+      --success-light: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-light: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --paper: #111827;
+      --card: #111827;
+      --surface: #0f172a;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --border-light: #1e293b;
+      --primary: #60a5fa;
+      --primary-light: rgba(37, 99, 235, 0.16);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #2dd4bf;
+      --accent-light: rgba(20, 184, 166, 0.14);
+      --accent-border: rgba(45, 212, 191, 0.32);
+      --purple: #8b5cf6;
+      --success: #4ade80;
+      --success-light: rgba(22, 163, 74, 0.15);
+      --success-border: rgba(74, 222, 128, 0.35);
+      --warn: #fbbf24;
+      --warn-light: rgba(217, 119, 6, 0.16);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.72;
+    }
+
+    /* Sticky toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+    .nav-pill {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .nav-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+    .btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main A4 paper container */
+    .page {
+      max-width: 940px;
+      margin: 22px auto 50px;
+      padding: 28px 34px 40px;
+      background: var(--paper);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .doc-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--text-strong);
+      margin-bottom: 22px;
+    }
+    .doc-header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--text-strong);
+      letter-spacing: 0.5px;
+    }
+    .doc-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chap-title {
+      margin: 28px 0 14px;
+      padding: 7px 14px;
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      page-break-after: avoid;
+      scroll-margin-top: 66px;
+    }
+
+    /* Exercise cards */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--primary-light);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+    .q-title {
+      margin: 0;
+      font-size: 1.03rem;
+      font-weight: 800;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .tag.warn-tag {
+      color: var(--warn);
+      background: var(--warn-light);
+      border-color: var(--warn-border);
+    }
+    .problem-box {
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 15px;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .problem-box p { margin: 4px 0; }
+    .solution-section { margin-top: 6px; }
+    .solution-section p { margin: 5px 0; }
+    .solution-section ol, .solution-section ul { margin: 5px 0 7px 20px; padding: 0; }
+    .solution-section li { margin: 4px 0; }
+    .sub-heading {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 12px 0 6px;
+      padding-left: 9px;
+      border-left: 3.5px solid var(--primary);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    .callout strong.title {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.91rem;
+    }
+    .callout.tip { background: var(--accent-light); border: 1px solid var(--accent-border); }
+    .callout.tip strong.title { color: var(--accent); }
+    .callout.warn { background: var(--warn-light); border: 1px solid var(--warn-border); }
+    .callout.warn strong.title { color: var(--warn); }
+    .callout.result { background: var(--success-light); border: 1px solid var(--success-border); }
+    .callout.result strong.title { color: var(--success); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      margin: 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface);
+      color: var(--text-strong);
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) td { background: rgba(148, 163, 184, 0.06); }
+    td.left { text-align: left; }
+    td.v-cell { background: rgba(239, 68, 68, 0.14) !important; color: var(--danger); font-weight: 700; }
+    td.b-cell { background: rgba(245, 158, 11, 0.16) !important; color: var(--warn); font-weight: 700; }
+    tr.highlight td { background: var(--primary-light) !important; font-weight: 700; color: var(--primary); }
+
+    code.bin {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    /* SVG figures */
+    .diagram-card, .svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 10px 8px;
+      margin: 12px 0;
+      overflow-x: auto;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .diagram-card svg, .svg-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram-caption, .svg-caption {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .spectrum-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    /* Hide answers mode for self-testing */
+    body.hide-ans .solution-section { display: none; }
+    .reveal-btn {
+      display: none;
+      margin: 4px 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      cursor: pointer;
+    }
+    body.hide-ans .reveal-btn { display: inline-block; }
+    body.hide-ans .q-card.show-one .solution-section { display: block; }
+
+    @media (max-width: 720px) {
+      .page { padding: 16px 14px; margin: 10px; }
+      .spectrum-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4; margin: 13mm 14mm; }
+      body { background: #fff !important; color: #000 !important; font-size: 12.5px; line-height: 1.58; }
+      .toolbar, .reveal-btn { display: none !important; }
+      body.hide-ans .solution-section { display: block !important; }
+      .page { max-width: 100%; margin: 0; padding: 0; border: none; box-shadow: none; background: #fff !important; }
+      .chap-title { background: #f1f5f9 !important; color: #0f172a !important; border-left-color: #0f172a !important; }
+      .q-card { box-shadow: none !important; border-color: #cbd5e1 !important; break-inside: avoid; }
+      .problem-box { background: #f8fafc !important; border-left-color: #334155 !important; }
+      .formula-block { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #000 !important; }
+    }
+
+/* ================= 纯本地 HTML/CSS 数学公式排版（零 CDN，离线 100% 可用） ================= */
+.m {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.05em;
+  display: inline;
+}
+td .m { white-space: nowrap; }
+.m i, .formula-block i { font-style: italic; }
+.m sub, .m sup, .formula-block sub, .formula-block sup {
+  font-size: 0.74em;
+  line-height: 0;
+}
+.formula-block {
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 10px 0;
+  overflow-x: auto;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.08rem;
+  text-align: center;
+  line-height: 2.15;
+  color: var(--text-strong, #0f172a);
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.22;
+  font-size: 0.92em;
+}
+.frac .num {
+  padding: 0 5px 2px;
+  border-bottom: 1.25px solid currentColor;
+  width: 100%;
+  text-align: center;
+}
+.frac .den {
+  padding: 2px 5px 0;
+  width: 100%;
+  text-align: center;
+}
+.sqrt {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sqrt .rad {
+  font-size: 1.12em;
+  line-height: 1;
+  margin-right: 1px;
+}
+.sqrt .radicand {
+  border-top: 1.25px solid currentColor;
+  padding: 1px 4px 0 3px;
+  line-height: 1.25;
+}
+.sum-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  line-height: 1.05;
+}
+.sum-op .top, .sum-op .bot { font-size: 0.66em; line-height: 1.1; }
+.sum-op .sym { font-size: 1.38em; line-height: 0.95; }
+.int-op {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+}
+.int-op .sym { font-size: 1.55em; line-height: 0.9; font-weight: 400; }
+.int-op .lims {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.64em;
+  line-height: 1.15;
+  margin-left: 1px;
+  height: 2.25em;
+  text-align: left;
+}
+.lim-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  line-height: 1.05;
+}
+.lim-op .lim-main { font-style: normal; font-size: 0.96em; }
+.lim-op .lim-sub { font-size: 0.66em; }
+.ovl { border-top: 1.2px solid currentColor; padding-top: 1px; display: inline-block; line-height: 1.15; }
+.hat { position: relative; display: inline-block; }
+.hat::before { content: "^"; position: absolute; top: -0.52em; left: 50%; transform: translateX(-50%); font-size: 0.8em; font-style: normal; }
+.ubrace {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: top;
+  margin: 0 3px;
+}
+.ubrace .ub-top { border-bottom: 1.5px solid var(--primary); padding: 0 4px 2px; }
+.ubrace .ub-lbl { font-size: 0.72em; color: var(--muted); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.3; margin-top: 2px; }
+.cases-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  text-align: left;
+}
+.cases-brace {
+  font-size: 2.6em;
+  font-weight: 300;
+  line-height: 1;
+  margin-right: 6px;
+  font-family: "Times New Roman", serif;
+}
+.cases-rows {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  align-items: center;
+  line-height: 1.55;
+}
+.big-p { font-size: 1.32em; vertical-align: middle; font-weight: 300; }
+  
+  </style>
+</head>
+<body>
+  
+
+  <nav class="toolbar" aria-label="快捷工具栏">
+    <div class="toolbar-left">
+      <span class="brand">📡 通信原理 · 各章习题答案</span>
+      <a class="nav-pill" href="#ch1">第1章 (3)</a>
+      <a class="nav-pill" href="#ch3">第3章 (3)</a>
+      <a class="nav-pill" href="#ch4">第4章 (2)</a>
+      <a class="nav-pill" href="#ch5">第5章 (6)</a>
+      <a class="nav-pill" href="#ch6">第6章 (7)</a>
+      <a class="nav-pill" href="#ch7">第7章 (6)</a>
+      <a class="nav-pill" href="#ch10">第10章 (5)</a>
+    </div>
+    <div class="toolbar-right">
+      <button type="button" class="btn" id="btnHideAns" onclick="toggleHideAns()">🙈 隐藏答案自测</button>
+      <button type="button" class="btn" id="btnTheme" onclick="toggleTheme()">🌙 深色</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 打印 / 导出 PDF</button>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="doc-header">
+      <h1>通信原理 · 各章习题卷面标准答案</h1>
+      <div class="doc-meta">适用教材：樊昌信 · 曹丽娜《通信原理》（第七版）｜ 按章节归类四次作业全部 32 题 · 纯本地离线公式（零外链）</div>
+    </header>
+
+    <h2 class="chap-title" id="ch1">第 1 章 绪论（作业 1 第 1、3、4 题 · 共 3 题）</h2>
+
+    <article class="q-card" id="hw1-q1">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 1 题</span>数字通信的优点与缺点</h4>
+      <div class="q-meta">
+        <span class="tag">教材 1.2.2 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box"><p>简述与模拟通信相比较，数字通信具有的优点和缺点。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="sub-heading">一、数字通信的主要优点</div>
+      <ol>
+        <li><strong>抗干扰能力强，且噪声不积累</strong>：传输中只要噪声不超过判决门限，中继再生即可恢复无噪声脉冲，噪声不随传输距离累积。</li>
+        <li><strong>传输差错可控</strong>：可通过信道编码（差错控制编码）在接收端检错甚至自动纠错，提高可靠性。</li>
+        <li><strong>便于采用现代数字信号处理技术</strong>：易于与计算机结合，便于集成化、微型化，易于实现滤波、均衡、压缩、交换和存储。</li>
+        <li><strong>易于加密处理，保密性强</strong>：密码学加解密方便，保密性远优于模拟通信。</li>
+        <li><strong>易于综合业务传输</strong>：语音、文字、图像数字化后均为统一二进制流，便于构建综合业务数字网。</li>
+      </ol>
+      <div class="sub-heading">二、数字通信的主要缺点</div>
+      <ol>
+        <li><strong>占用频带较宽（频带利用率相对较低）</strong>：未压缩或未采用高阶调制时，数字信号带宽通常远大于模拟信号（如话音模拟 4 kHz，PCM 后需 32–64 kHz）。</li>
+        <li><strong>对同步要求高，系统设备较复杂</strong>：需要建立准确的载波同步、位同步、帧同步和网同步。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw1-q3">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 3 题</span>数字传输系统的速率、信息量与差错率计算</h4>
+      <div class="q-meta">
+        <span class="tag">教材 1.5 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>某二进制数字传输系统中码长为 <span class="m">0.2<span style="font-style:normal;"> ms</span></span>，若码元等概率独立出现，连续工作 <span class="m">15</span> 分钟后，接收端收到 <span class="m">21</span> 位错码，且错误码元中仅发生 <span class="m">1<span style="font-style:normal;"> bit</span></span> 错误。试求：</p>
+      <p>（1）符号率 <span class="m">R<sub>B</sub></span>、比特率 <span class="m">R<sub>b</sub></span>、传输的总信息量 <span class="m">I<sub><span style="font-style:normal;">总</span></sub></span>、误码率 <span class="m">P<sub>e</sub></span>、误信率 <span class="m">P<sub>b</sub></span>；</p>
+      <p>（2）若改为 <span class="m">4</span> 进制传输系统，再求（1）中的各个量。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p><strong>已知整理</strong>：<span class="m">T<sub>B</sub> = 0.2<span style="font-style:normal;"> ms</span> = 2&times; 10<sup>-4</sup><span style="font-style:normal;"> s</span></span>，<span class="m">T = 15&times; 60 = 900<span style="font-style:normal;"> s</span></span>，错误码元数 <span class="m">N<sub>eB</sub> = 21</span>，错误比特数 <span class="m">N<sub>eb</sub> = 21<span style="font-style:normal;"> bit</span></span>。</p>
+      <div class="sub-heading">（1）二进制传输系统（<span class="m">M=2</span>）</div>
+      <ul>
+        <li>符号率：<span class="m">R<sub>B</sub> = <span class="frac"><span class="num">1</span><span class="den">T<sub>B</sub></span></span> = <span class="frac"><span class="num">1</span><span class="den">0.2&times; 10<sup>-3</sup></span></span> = 5000&nbsp;<span style="font-style:normal;">Baud</span> = 5&nbsp;<span style="font-style:normal;">kBaud</span></span></li>
+        <li>比特率：<span class="m">R<sub>b</sub> = R<sub>B</sub> log<sub>2</sub> 2 = 5000&nbsp;<span style="font-style:normal;">bit/s</span> = 5&nbsp;<span style="font-style:normal;">kbit/s</span></span></li>
+        <li>总信息量：<span class="m">I<sub><span style="font-style:normal;">总</span></sub> = R<sub>b</sub> &middot; T = 5000 &times; 900 = 4.5&times; 10<sup>6</sup>&nbsp;<span style="font-style:normal;">bit</span></span>（总码元数 <span class="m">N<sub>B</sub> = N<sub>b</sub> = 4.5&times; 10<sup>6</sup></span>）</li>
+        <li>误码率与误信率：<span class="m">P<sub>e</sub> = P<sub>b</sub> = <span class="frac"><span class="num">21</span><span class="den">4.5&times; 10<sup>6</sup></span></span> &approx; 4.67&times; 10<sup>-6</sup></span></li>
+      </ul>
+      <div class="sub-heading">（2）四进制传输系统（<span class="m">M=4</span>）</div>
+      <ul>
+        <li>符号率（码宽不变）：<span class="m">R<sub>B</sub> = 5000&nbsp;<span style="font-style:normal;">Baud</span></span></li>
+        <li>比特率：<span class="m">R<sub>b</sub> = R<sub>B</sub> log<sub>2</sub> 4 = 5000 &times; 2 = 10000&nbsp;<span style="font-style:normal;">bit/s</span> = 10&nbsp;<span style="font-style:normal;">kbit/s</span></span></li>
+        <li>总信息量：<span class="m">I<sub><span style="font-style:normal;">总</span></sub> = 10000 &times; 900 = 9&times; 10<sup>6</sup>&nbsp;<span style="font-style:normal;">bit</span></span>（总码元数 <span class="m">N<sub>B</sub> = 4.5&times; 10<sup>6</sup></span>，总比特数 <span class="m">N<sub>b</sub> = 9&times; 10<sup>6</sup></span>）</li>
+        <li>误码率：<span class="m">P<sub>e</sub> = <span class="frac"><span class="num">21</span><span class="den">4.5&times; 10<sup>6</sup></span></span> &approx; 4.67&times; 10<sup>-6</sup></span>；误信率：<span class="m">P<sub>b</sub> = <span class="frac"><span class="num">21</span><span class="den">9&times; 10<sup>6</sup></span></span> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>P<sub>e</sub> &approx; 2.33&times; 10<sup>-6</sup></span></li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw1-q4">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 4 题</span>离散信源熵与平均信息速率计算</h4>
+      <div class="q-meta">
+        <span class="tag">教材 1.4–1.5 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>假设信源符号集由字母 A、B、C、D 组成，传输每一个字母用两位二进制码元编码，“00”代替 A，“01”代替 B，“10”代替 C，“11”代替 D，每个二进制码元宽度为 <span class="m">5<span style="font-style:normal;"> ms</span></span>。试求：（1）不同字母等可能出现时的平均信息速率；（2）当 <span class="m">P<sub>A</sub>=<span class="frac"><span class="num">1</span><span class="den">2</span></span>, P<sub>B</sub>=<span class="frac"><span class="num">1</span><span class="den">8</span></span>, P<sub>C</sub>=<span class="frac"><span class="num">1</span><span class="den">4</span></span>, P<sub>D</sub>=<span class="frac"><span class="num">1</span><span class="den">8</span></span></span> 时的平均信息速率。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p><strong>字母符号率</strong>：每个字母持续时间 <span class="m">T<sub>s</sub> = 2 T<sub>B2</sub> = 10<span style="font-style:normal;"> ms</span> = 0.01<span style="font-style:normal;"> s</span></span>，故 <span class="m">R<sub>s</sub> = <span class="frac"><span class="num">1</span><span class="den">T<sub>s</sub></span></span> = 100&nbsp;<span style="font-style:normal;">符号/s</span></span>。</p>
+      <ul>
+        <li><strong>（1）等概时</strong>：<span class="m">H(X) = log<sub>2</sub> 4 = 2&nbsp;<span style="font-style:normal;">bit/符号</span></span>，平均信息速率 <span class="m">R<sub>b</sub> = R<sub>s</sub> H(X) = 100 &times; 2 = 200&nbsp;<span style="font-style:normal;">bit/s</span></span>。</li>
+        <li><strong>（2）非等概时</strong>：
+          <div class="formula-block">H(X) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>log<sub>2</sub> 2 + <span class="frac"><span class="num">1</span><span class="den">8</span></span>log<sub>2</sub> 8 + <span class="frac"><span class="num">1</span><span class="den">4</span></span>log<sub>2</sub> 4 + <span class="frac"><span class="num">1</span><span class="den">8</span></span>log<sub>2</sub> 8 = 0.5 + 0.375 + 0.5 + 0.375 = 1.75&nbsp;<span style="font-style:normal;">bit/符号</span></div>
+          <div class="formula-block">R<sub>b</sub> = R<sub>s</sub> H(X) = 100 &times; 1.75 = 175&nbsp;<span style="font-style:normal;">bit/s</span></div>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch3">第 3 章 随机过程（作业 1 第 2、5、6 题 · 共 3 题）</h2>
+
+    <article class="q-card" id="hw1-q2">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 2 题</span>广义平稳、狭义平稳及其关系</h4>
+      <div class="q-meta">
+        <span class="tag">教材 3.2.1 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box"><p>简述什么是广义平稳、什么是狭义平稳，以及它们之间有什么关系。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>狭义平稳（严平稳）</strong>：随机过程 <span class="m">&xi;(t)</span> 的任意 <span class="m">n</span> 维概率密度函数均与时间起点无关，即对任意 <span class="m">n</span>、任意时刻 <span class="m">t<sub>1</sub>,&hellip;,t<sub>n</sub></span> 和平移量 <span class="m">&Delta;</span>，恒有 <span class="m">f<sub>n</sub>(x<sub>1</sub>,&hellip;,x<sub>n</sub>;t<sub>1</sub>,&hellip;,t<sub>n</sub>) = f<sub>n</sub>(x<sub>1</sub>,&hellip;,x<sub>n</sub>;t<sub>1</sub>+&Delta;,&hellip;,t<sub>n</sub>+&Delta;)</span>。</li>
+        <li><strong>广义平稳（宽平稳）</strong>：满足 ① 均值 <span class="m">E[&xi;(t)]=a=<span style="font-style:normal;">常数</span></span>；② 自相关函数仅依赖于时间差 <span class="m">&tau;=t<sub>2</sub>-t<sub>1</sub></span>，即 <span class="m">R(t<sub>1</sub>,t<sub>1</sub>+&tau;)=R(&tau;)</span>（且均方值有限 <span class="m">R(0)&lt;&infin;</span>）。</li>
+        <li><strong>两者关系</strong>：狭义平稳（二阶矩存在时）必为广义平稳；广义平稳不一定是狭义平稳；<strong>特例：对于高斯随机过程，广义平稳与狭义平稳完全等价</strong>。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw1-q5">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 5 题</span>随机调制过程的平稳性、自相关函数与功率谱密度</h4>
+      <div class="q-meta">
+        <span class="tag">教材 3.2 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>已知随机过程 <span class="m">z(t) = m(t)cos(&omega;<sub>c</sub> t + &theta;)</span>，<span class="m">m(t)</span> 为广义平稳过程，其自相关函数为 <span class="m">R<sub>m</sub>(&tau;) = 1 &minus; |&tau;|&nbsp;(| &tau; | &lt; 1)</span>，其余为 <span class="m">0</span>。随机变量 <span class="m">&theta;</span> 在 <span class="m">[0,2&pi;]</span> 服从均匀分布且与 <span class="m">m(t)</span> 统计独立。试求：（1）证明 <span class="m">z(t)</span> 广义平稳；（2）自相关函数 <span class="m">R<sub>z</sub>(&tau;)</span> 并画出波形；（3）功率谱密度 <span class="m">P<sub>z</sub>(f)</span> 及功率。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="sub-heading">（1）证明 <span class="m">z(t)</span> 广义平稳</div>
+      <p>因 <span class="m">m(t)</span> 与 <span class="m">&theta;</span> 独立且 <span class="m">&theta;~ U[0,2&pi;]</span>：</p>
+      <div class="formula-block">E[z(t)] = E[m(t)]&middot; E[cos(&omega;<sub>c</sub> t+&theta;)] = E[m(t)]&middot; <span class="frac"><span class="num">1</span><span class="den">2&pi;</span></span><span class="int-op"><span class="sym">&#8747;</span><span class="lims"><span>2&pi;</span><span>0</span></span></span>cos(&omega;<sub>c</sub> t+&theta;)d&theta; = 0 &nbsp;&nbsp;&nbsp; (<span style="font-style:normal;">常数</span>)</div>
+      <div class="formula-block">R<sub>z</sub>(t<sub>1</sub>,t<sub>1</sub>+&tau;) = E[m(t<sub>1</sub>)m(t<sub>1</sub>+&tau;)]&middot; <span class="frac"><span class="num">1</span><span class="den">2</span></span>{E[cos(&omega;<sub>c</sub>&tau;)] + E[cos(2&omega;<sub>c</sub> t<sub>1</sub>+&omega;<sub>c</sub>&tau;+2&theta;)]} = <span class="frac"><span class="num">1</span><span class="den">2</span></span>R<sub>m</sub>(&tau;)cos(&omega;<sub>c</sub>&tau;)</div>
+      <p>均值恒为 <span class="m">0</span>，自相关函数仅与 <span class="m">&tau;</span> 有关且 <span class="m">R<sub>z</sub>(0)=1/2&lt;&infin;</span>，故 <span class="m">z(t)</span> 广义平稳（证毕）。</p>
+
+      <div class="sub-heading">（2）自相关函数 <span class="m">R<sub>z</sub>(&tau;)</span> 及波形</div>
+      <div class="formula-block">R<sub>z</sub>(&tau;) = <span class="cases-wrap"><span class="cases-brace">{</span><span class="cases-rows"><span><span class="frac"><span class="num">1</span><span class="den">2</span></span>(1-|&tau;|)cos(&omega;<sub>c</sub>&tau;),</span><span>|&tau;|</span><span>0,</span><span><span style="font-style:normal;">其他</span></span></span></span></div>
+      <div class="spectrum-grid">
+        <div class="diagram-card">
+          <svg viewBox="0 0 420 215" xmlns="http://www.w3.org/2000/svg">
+            <line x1="25" y1="120" x2="398" y2="120" stroke="#334155" stroke-width="1.5"/>
+            <line x1="210" y1="200" x2="210" y2="16" stroke="#334155" stroke-width="1.5"/>
+            <text x="390" y="138" font-size="13" fill="#1e293b" font-style="italic">τ</text>
+            <text x="218" y="25" font-size="13" fill="#1e293b" font-style="italic">Rz(τ)</text>
+            <text x="196" y="137" font-size="12" fill="#475569">0</text>
+            <text x="326" y="137" font-size="12" fill="#475569">1</text>
+            <text x="82" y="137" font-size="12" fill="#475569">-1</text>
+            <text x="216" y="45" font-size="12" fill="#1d4ed8" font-weight="700">1/2</text>
+            <polyline points="90,120 210,40 330,120" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+            <polyline points="90,120 210,200 330,120" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+            <line x1="35" y1="120" x2="90" y2="120" stroke="#1d4ed8" stroke-width="2.2"/>
+            <line x1="330" y1="120" x2="385" y2="120" stroke="#1d4ed8" stroke-width="2.2"/>
+            <path fill="none" stroke="#1d4ed8" stroke-width="2.2" d="M 90,120 L 96,116.8 L 102,117.5 L 108,123.7 L 114,132.9 L 120,140 L 126,139.4 L 132,128.7 L 138,110.1 L 144,90.9 L 150,80 L 156,84.4 L 162,105.2 L 168,136.1 L 174,165.3 L 180,180 L 186,171.8 L 192,141 L 198,97.8 L 204,58.5 L 210,40 L 216,58.5 L 222,97.8 L 228,141 L 234,171.8 L 240,180 L 246,165.3 L 252,136.1 L 258,105.2 L 264,84.4 L 270,80 L 276,90.9 L 282,110.1 L 288,128.7 L 294,139.4 L 300,140 L 306,132.9 L 312,123.7 L 318,117.5 L 324,116.8 L 330,120"/>
+          </svg>
+          <div class="diagram-caption">图 3-1 自相关函数 <span class="m">R<sub>z</sub>(&tau;)</span> 波形（包络 <span class="m">&plusmn;<span class="frac"><span class="num">1</span><span class="den">2</span></span>(1-|&tau;|)</span>）</div>
+        </div>
+        <div class="diagram-card">
+          <svg viewBox="0 0 420 215" xmlns="http://www.w3.org/2000/svg">
+            <line x1="22" y1="170" x2="398" y2="170" stroke="#334155" stroke-width="1.5"/>
+            <line x1="210" y1="194" x2="210" y2="16" stroke="#334155" stroke-width="1.5"/>
+            <text x="390" y="188" font-size="13" fill="#1e293b" font-style="italic">f</text>
+            <text x="218" y="25" font-size="13" fill="#1e293b" font-style="italic">Pz(f)</text>
+            <text x="215" y="48" font-size="12" fill="#0f766e" font-weight="700">1/4</text>
+            <line x1="115" y1="52" x2="305" y2="52" stroke="#94a3b8" stroke-dasharray="4,4"/>
+            <text x="104" y="188" font-size="12" fill="#1e293b" font-weight="600">-fc</text>
+            <text x="299" y="188" font-size="12" fill="#1e293b" font-weight="600">fc</text>
+            <path fill="rgba(15,118,110,0.12)" stroke="#0f766e" stroke-width="2.1" d="M 45,170 Q 62,162 80,170 C 94,170 100,52 115,52 C 130,52 136,170 150,170 Q 168,162 185,170"/>
+            <path fill="rgba(15,118,110,0.12)" stroke="#0f766e" stroke-width="2.1" d="M 235,170 Q 252,162 270,170 C 284,170 290,52 305,52 C 320,52 326,170 340,170 Q 358,162 375,170"/>
+          </svg>
+          <div class="diagram-caption">图 3-2 双边功率谱密度 <span class="m">P<sub>z</sub>(f)</span> 示意图</div>
+        </div>
+      </div>
+
+      <div class="sub-heading">（3）功率谱密度 <span class="m">P<sub>z</sub>(f)</span> 及平均功率</div>
+      <p>由三角形脉冲的傅里叶变换得 <span class="m">P<sub>m</sub>(f) = <span style="font-style:normal;">F</span>[1-|&tau;|] = <span style="font-style:normal;">Sa</span><sup>2</sup>(&pi; f)</span>，再利用频移性质（<span class="m">f<sub>c</sub>=&omega;<sub>c</sub>/(2&pi;)</span>）：</p>
+      <div class="formula-block">P<sub>z</sub>(f) = <span class="frac"><span class="num">1</span><span class="den">4</span></span>[<span style="font-style:normal;">Sa</span><sup>2</sup>(&pi;(f-f<sub>c</sub>)) + <span style="font-style:normal;">Sa</span><sup>2</sup>(&pi;(f+f<sub>c</sub>))], &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; P<sub>z</sub> = R<sub>z</sub>(0) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>&nbsp;<span style="font-style:normal;">W</span></div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw1-q6">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 6 题</span>高斯随机过程的统计特性分析</h4>
+      <div class="q-meta">
+        <span class="tag">教材 3.3 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>已知随机过程 <span class="m">Y(t) = X<sub>1</sub>cos&omega;<sub>0</sub> t &minus; X<sub>2</sub>sin&omega;<sub>0</sub> t</span>，<span class="m">X<sub>1</sub>,X<sub>2</sub></span> 是互相独立且均值为 <span class="m">0</span>、方差为 <span class="m">&sigma;<sup>2</sup></span> 的高斯变量。试求：（1）<span class="m">E[Y(t)]</span>，<span class="m">E[Y<sup>2</sup>(t)]</span>；（2）一维概率密度函数 <span class="m">f(y)</span>；（3）相关函数 <span class="m">R(t<sub>1</sub>,t<sub>2</sub>)</span> 和协方差函数 <span class="m">B(t<sub>1</sub>,t<sub>2</sub>)</span>。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>（1）均值与均方值</strong>：<span class="m">E[Y(t)] = E[X<sub>1</sub>]cos&omega;<sub>0</sub> t &minus; E[X<sub>2</sub>]sin&omega;<sub>0</sub> t = 0</span>；因 <span class="m">E[X<sub>1</sub>X<sub>2</sub>]=0</span>，
+          <div class="formula-block">E[Y<sup>2</sup>(t)] = &sigma;<sup>2</sup>cos<sup>2</sup>&omega;<sub>0</sub> t + &sigma;<sup>2</sup>sin<sup>2</sup>&omega;<sub>0</sub> t = &sigma;<sup>2</sup></div></li>
+        <li><strong>（2）一维概率密度函数</strong>：任意时刻 <span class="m">t</span>，<span class="m">Y(t)</span> 是独立高斯变量的线性组合，仍服从高斯分布 <span class="m">N(0,&sigma;<sup>2</sup>)</span>：
+          <div class="formula-block">f(y) = <span class="frac"><span class="num">1</span><span class="den"><span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2&pi;</span></span>&sigma;</span></span>exp(-<span class="frac"><span class="num">y<sup>2</sup></span><span class="den">2&sigma;<sup>2</sup></span></span>), &nbsp;&nbsp;&nbsp; -&infin; &lt; y &lt; +&infin;</div></li>
+        <li><strong>（3）自相关函数与协方差函数</strong>：
+          <div class="formula-block">R(t<sub>1</sub>,t<sub>2</sub>) = E[Y(t<sub>1</sub>)Y(t<sub>2</sub>)] = &sigma;<sup>2</sup>(cos&omega;<sub>0</sub> t<sub>1</sub>cos&omega;<sub>0</sub> t<sub>2</sub> + sin&omega;<sub>0</sub> t<sub>1</sub>sin&omega;<sub>0</sub> t<sub>2</sub>) = &sigma;<sup>2</sup>cos&omega;<sub>0</sub>(t<sub>2</sub>-t<sub>1</sub>)</div>
+          <div class="formula-block">B(t<sub>1</sub>,t<sub>2</sub>) = R(t<sub>1</sub>,t<sub>2</sub>) &minus; E[Y(t<sub>1</sub>)]E[Y(t<sub>2</sub>)] = &sigma;<sup>2</sup>cos&omega;<sub>0</sub>(t<sub>2</sub>-t<sub>1</sub>)</div></li>
+      </ul>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch4">第 4 章 信道（作业 1 第 7、8 题 · 共 2 题）</h2>
+
+    <article class="q-card" id="hw1-q7">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 7 题</span>恒参信道的幅频特性、群时延特性与失真分析</h4>
+      <div class="q-meta">
+        <span class="tag">教材 4.3 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>两个恒参信道的等效模型分别为：(a) 串联 <span class="m">R<sub>1</sub></span>、并联 <span class="m">R<sub>2</sub></span> 的纯电阻分压网络；(b) 串联 <span class="m">R</span>、并联 <span class="m">C</span> 的一阶 RC 低通网络。试求它们的幅频特性和群时延特性，并分析信号 <span class="m">s(t)</span> 通过这两个信道时有何失真？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>信道模型</th><th>传输函数 <span class="m">H(&omega;)</span></th><th>幅频特性 <span class="m">|H(&omega;)|</span></th><th>群时延特性 <span class="m">&tau;(&omega;)=-<span class="frac"><span class="num">d&phi;</span><span class="den">d&omega;</span></span></span></th><th>失真结论</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>(a) 电阻分压</strong></td>
+              <td><span class="m"><span class="frac"><span class="num">R<sub>2</sub></span><span class="den">R<sub>1</sub>+R<sub>2</sub></span></span></span></td>
+              <td><span class="m"><span class="frac"><span class="num">R<sub>2</sub></span><span class="den">R<sub>1</sub>+R<sub>2</sub></span></span></span>（常数）</td>
+              <td><span class="m">0</span>（常数）</td>
+              <td class="left"><strong>无波形失真</strong>（仅幅度等比例衰减）</td>
+            </tr>
+            <tr>
+              <td><strong>(b) 一阶 RC 低通</strong></td>
+              <td><span class="m"><span class="frac"><span class="num">1</span><span class="den">1+j&omega; RC</span></span></span></td>
+              <td><span class="m"><span class="frac"><span class="num">1</span><span class="den"><span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">1+(&omega; RC)<sup>2</sup></span></span></span></span></span></td>
+              <td><span class="m"><span class="frac"><span class="num">RC</span><span class="den">1+(&omega; RC)<sup>2</sup></span></span></span></td>
+              <td class="left">随 <span class="m">&omega;</span> 变化，<strong>同时存在幅频失真与相频（群时延）失真</strong>（仅 <span class="m">&omega; RC&#8810; 1</span> 时近似无失真）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw1-q8">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 1 · 第 8 题</span>彩色电视图像传输的信道容量与带宽计算（香农公式）</h4>
+      <div class="q-meta">
+        <span class="tag">教材 4.5 节</span>
+        
+      </div>
+    </div>
+    <div class="problem-box">
+      <p>已知彩色电视图像画面有 <span class="m">5&times; 10<sup>5</sup></span> 个像素组成，每个像素有 <span class="m">64</span> 种彩色度，每种彩色度有 <span class="m">16</span> 个亮度等级。所有组合机会均等并统计独立。试求：（1）每秒传送 <span class="m">100</span> 幅画面所需的信道容量；（2）若接收机信噪比为 <span class="m">30<span style="font-style:normal;"> dB</span></span>，所需信道带宽为多大？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）所需信道容量</strong>：每像素状态数 <span class="m">M = 64&times; 16 = 1024 = 2<sup>10</sup></span>，每像素信息量 <span class="m">I<sub><span style="font-style:normal;">像素</span></sub>=log<sub>2</sub> 1024 = 10<span style="font-style:normal;"> bit</span></span>；每幅画面信息量 <span class="m">I<sub><span style="font-style:normal;">画面</span></sub> = 5&times; 10<sup>5</sup> &times; 10 = 5&times; 10<sup>6</sup><span style="font-style:normal;"> bit</span></span>；每秒 <span class="m">100</span> 幅所需最小信道容量：
+          <div class="formula-block">C = R<sub>b</sub> = 100 &times; 5&times; 10<sup>6</sup> = 5&times; 10<sup>8</sup>&nbsp;<span style="font-style:normal;">bit/s</span> = 500&nbsp;<span style="font-style:normal;">Mbit/s</span></div></li>
+        <li><strong>（2）所需信道带宽</strong>：<span class="m">30<span style="font-style:normal;"> dB</span> arrow S/N = 10<sup>30/10</sup> = 1000</span>，由香农公式 <span class="m">C = Blog<sub>2</sub>(1+S/N)</span> 得：
+          <div class="formula-block">B = <span class="frac"><span class="num">C</span><span class="den">log<sub>2</sub>(1+1000)</span></span> = <span class="frac"><span class="num">5&times; 10<sup>8</sup></span><span class="den">log<sub>2</sub> 1001</span></span> &approx; <span class="frac"><span class="num">5&times; 10<sup>8</sup></span><span class="den">9.9672</span></span> &approx; 50.16&nbsp;<span style="font-style:normal;">MHz</span>&nbsp;&nbsp;(<span style="font-style:normal;">近似取 </span> log<sub>2</sub> 1001&approx; 10 <span style="font-style:normal;"> 得 </span> 50&nbsp;<span style="font-style:normal;">MHz</span>)</div></li>
+      </ol>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch5">第 5 章 模拟调制系统（作业 2 全部 6 题）</h2>
+
+    <article class="q-card" id="hw2-q1">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 1 题</span>简述频分复用（FDM）</h4>
+      <div class="q-meta"><span class="tag">教材 5.6 节</span></div>
+    </div>
+    <div class="problem-box"><p>简述频分复用。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>概念</strong>：按<strong>频率</strong>划分信道的多路复用技术，将总频带划分为若干互不重叠的子频带，每路占一个独立子频带同时传输。</li>
+        <li><strong>原理</strong>：发端各路经 LPF 限带后用不同载频调制（常采用 SSB 省频带）、经 BPF 滤出边带并相加合路；收端用一组中心频率不同的 BPF 分离各路，再分别解调与低通滤波恢复原信号。</li>
+        <li><strong>保护频带</strong>：因实际滤波器非理想矩形，相邻子频带间须留出保护频带以防串扰。</li>
+        <li><strong>特点与应用</strong>：信道利用率高、技术成熟，但对非线性失真敏感（易产生互调干扰）且需要较多高质量 BPF；常用于载波电话、广播、有线电视及光通信 WDM。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw2-q2">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 2 题</span>比较 AM、DSB、SSB 相干解调抗噪声性能并说明原因</h4>
+      <div class="q-meta"><span class="tag">教材 5.3 节</span></div>
+    </div>
+    <div class="problem-box"><p>比较 AM、DSB、SSB 调制系统相干解调的抗噪声性能，并给出原因。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="callout result">
+        <strong class="title">结论</strong>
+        在相同输入信号功率 <span class="m">S<sub>i</sub></span>、相同噪声单边谱密度 <span class="m">n<sub>0</sub></span> 和相同基带带宽 <span class="m">f<sub>m</sub></span> 下：<strong>DSB 与 SSB 相干解调抗噪声性能完全相同</strong>（<span class="m">S<sub>o</sub>/N<sub>o</sub> = <span class="frac"><span class="num">S<sub>i</sub></span><span class="den">n<sub>0</sub> f<sub>m</sub></span></span></span>），且<strong>均优于 AM</strong>（单音满调幅时 AM 仅为二者的 <span class="m">1/3</span>，差 <span class="m">4.77<span style="font-style:normal;"> dB</span></span>）。
+      </div>
+      <ol>
+        <li><strong>为何 <span class="m">G<sub><span style="font-style:normal;">DSB</span></sub>=2</span> 是 <span class="m">G<sub><span style="font-style:normal;">SSB</span></sub>=1</span> 的两倍，但性能相同？</strong>DSB 带宽（<span class="m">2f<sub>m</sub></span>）是 SSB（<span class="m">f<sub>m</sub></span>）的 2 倍，输入噪声功率加倍（输入 SNR 减半）；但相干解调抑制了 DSB 正交噪声分量，制度增益 <span class="m">G<sub><span style="font-style:normal;">DSB</span></sub>=2</span> 恰好抵消带宽加倍的噪声增量，最终输出信噪比完全相同。</li>
+        <li><strong>为何 AM 性能最差？</strong>AM 包含不携带信息的载波分量，消耗了大部分发射功率（满调幅单音时载波占 <span class="m">2/3</span>，边带仅占 <span class="m">1/3</span>），而输入噪声带宽仍为 <span class="m">2f<sub>m</sub></span>，故输出信噪比显著偏低。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw2-q3">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 3 题</span>AM、DSB、USB、LSB 时域表达式与频谱图</h4>
+      <div class="q-meta"><span class="tag">教材 5.1 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>已知调制信号 <span class="m">m(t)=cos(2000&pi; t)</span>，载波为 <span class="m">2cos(10<sup>4</sup>&pi; t)</span>，分别写出 AM、DSB、USB（上边带）、LSB（下边带）信号的时域表达式，并画出对应的频谱图。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p>参数：<span class="m">f<sub>m</sub>=1<span style="font-style:normal;"> kHz</span></span>，<span class="m">f<sub>c</sub>=5<span style="font-style:normal;"> kHz</span></span>，上边频 <span class="m">6<span style="font-style:normal;"> kHz</span></span>，下边频 <span class="m">4<span style="font-style:normal;"> kHz</span></span>。统一按乘法器模型 <span class="m">c(t)=2cos(10<sup>4</sup>&pi; t)</span> 得：</p>
+      <ul>
+        <li><strong>AM</strong>（<span class="m">A<sub>0</sub>&ge; 1</span>）：<span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t)=2[A<sub>0</sub>+cos(2000&pi; t)]cos(10<sup>4</sup>&pi; t)=2A<sub>0</sub>cos(10<sup>4</sup>&pi; t)+cos(12000&pi; t)+cos(8000&pi; t)</span></li>
+        <li><strong>DSB</strong>：<span class="m">s<sub><span style="font-style:normal;">DSB</span></sub>(t)=cos(12000&pi; t)+cos(8000&pi; t)</span></li>
+        <li><strong>USB</strong>：<span class="m">s<sub><span style="font-style:normal;">USB</span></sub>(t)=cos(12000&pi; t)</span>；<strong>LSB</strong>：<span class="m">s<sub><span style="font-style:normal;">LSB</span></sub>(t)=cos(8000&pi; t)</span></li>
+      </ul>
+      <div class="spectrum-grid">
+        <div class="diagram-card">
+          <svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="140" x2="400" y2="140" stroke="#475569" stroke-width="1.4"/>
+            <line x1="210" y1="158" x2="210" y2="18" stroke="#475569" stroke-width="1.4"/>
+            <text x="380" y="158" font-size="11.5" fill="#475569">f/kHz</text>
+            <text x="218" y="26" font-size="11.5" fill="#475569">S_AM(f)</text>
+            <line x1="85" y1="140" x2="85" y2="42" stroke="#dc2626" stroke-width="2.2"/>
+            <line x1="335" y1="140" x2="335" y2="42" stroke="#dc2626" stroke-width="2.2"/>
+            <text x="77" y="34" font-size="11" fill="#dc2626" font-weight="700">A₀</text>
+            <text x="327" y="34" font-size="11" fill="#dc2626" font-weight="700">A₀</text>
+            <line x1="60" y1="140" x2="60" y2="88" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="110" y1="140" x2="110" y2="88" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="310" y1="140" x2="310" y2="88" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="360" y1="140" x2="360" y2="88" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="51" y="80" font-size="10.5" fill="#1d4ed8">1/2</text><text x="101" y="80" font-size="10.5" fill="#1d4ed8">1/2</text>
+            <text x="301" y="80" font-size="10.5" fill="#1d4ed8">1/2</text><text x="351" y="80" font-size="10.5" fill="#1d4ed8">1/2</text>
+            <text x="52" y="156" font-size="11" fill="#334155">-6</text><text x="77" y="156" font-size="11" fill="#dc2626">-5</text><text x="102" y="156" font-size="11" fill="#334155">-4</text>
+            <text x="306" y="156" font-size="11" fill="#334155">4</text><text x="331" y="156" font-size="11" fill="#dc2626">5</text><text x="356" y="156" font-size="11" fill="#334155">6</text>
+          </svg>
+          <div class="diagram-caption">(a) AM 频谱（载波 <span class="m">&plusmn; 5<span style="font-style:normal;">k</span></span> 强度 <span class="m">A<sub>0</sub></span>，边频 <span class="m">&plusmn; 4<span style="font-style:normal;">k</span>,&plusmn; 6<span style="font-style:normal;">k</span></span> 强度 <span class="m">1/2</span>）</div>
+        </div>
+        <div class="diagram-card">
+          <svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="140" x2="400" y2="140" stroke="#475569" stroke-width="1.4"/>
+            <line x1="210" y1="158" x2="210" y2="18" stroke="#475569" stroke-width="1.4"/>
+            <text x="380" y="158" font-size="11.5" fill="#475569">f/kHz</text>
+            <text x="218" y="26" font-size="11.5" fill="#475569">S_DSB(f)</text>
+            <line x1="60" y1="140" x2="60" y2="88" stroke="#1d4ed8" stroke-width="2.2"/>
+            <line x1="110" y1="140" x2="110" y2="88" stroke="#1d4ed8" stroke-width="2.2"/>
+            <line x1="310" y1="140" x2="310" y2="88" stroke="#1d4ed8" stroke-width="2.2"/>
+            <line x1="360" y1="140" x2="360" y2="88" stroke="#1d4ed8" stroke-width="2.2"/>
+            <text x="51" y="80" font-size="10.5" fill="#1d4ed8">1/2</text><text x="101" y="80" font-size="10.5" fill="#1d4ed8">1/2</text>
+            <text x="301" y="80" font-size="10.5" fill="#1d4ed8">1/2</text><text x="351" y="80" font-size="10.5" fill="#1d4ed8">1/2</text>
+            <text x="52" y="156" font-size="11" fill="#334155">-6</text><text x="102" y="156" font-size="11" fill="#334155">-4</text>
+            <text x="306" y="156" font-size="11" fill="#334155">4</text><text x="356" y="156" font-size="11" fill="#334155">6</text>
+          </svg>
+          <div class="diagram-caption">(b) DSB 频谱（仅 <span class="m">&plusmn; 4<span style="font-style:normal;">k</span>,&plusmn; 6<span style="font-style:normal;">k</span></span>）；(c) USB 仅保留 <span class="m">&plusmn; 6<span style="font-style:normal;">k</span></span>；(d) LSB 仅保留 <span class="m">&plusmn; 4<span style="font-style:normal;">k</span></span></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw2-q4">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 4 题</span>单音 AM 信号的振幅、功率与频谱</h4>
+      <div class="q-meta"><span class="tag">教材 5.1.1 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>已知 <span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t)=A[1+mcos&omega;<sub>m</sub> t]cos&omega;<sub>c</sub> t</span>（<span class="m">m=A<sub>m</sub>/A</span>）。试求：（1）上下边频振幅与载波振幅的关系；（2）边带功率与载波功率的关系；（3）载波功率为 <span class="m">1<span style="font-style:normal;"> kW</span></span> 时的最大边带功率；（4）AM 信号频谱表达式。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p>展开：<span class="m">s<sub><span style="font-style:normal;">AM</span></sub>(t)=Acos&omega;<sub>c</sub> t + <span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub>+&omega;<sub>m</sub>)t + <span class="frac"><span class="num">mA</span><span class="den">2</span></span>cos(&omega;<sub>c</sub>-&omega;<sub>m</sub>)t</span>。</p>
+      <ol>
+        <li><strong>（1）振幅关系</strong>：<span class="m">A<sub><span style="font-style:normal;">USB</span></sub> = A<sub><span style="font-style:normal;">LSB</span></sub> = <span class="frac"><span class="num">m</span><span class="den">2</span></span>A = <span class="frac"><span class="num">A<sub>m</sub></span><span class="den">2</span></span></span>。</li>
+        <li><strong>（2）功率关系</strong>：<span class="m">P<sub>c</sub>=<span class="frac"><span class="num">A<sup>2</sup></span><span class="den">2</span></span></span>，<span class="m">P<sub><span style="font-style:normal;">USB</span></sub>=P<sub><span style="font-style:normal;">LSB</span></sub>=<span class="frac"><span class="num">m<sup>2</sup></span><span class="den">4</span></span>P<sub>c</sub></span>，总边带功率 <span class="m">P<sub>s</sub> = <span class="frac"><span class="num">m<sup>2</sup></span><span class="den">2</span></span>P<sub>c</sub></span>。</li>
+        <li><strong>（3）最大边带功率</strong>：不过调幅时 <span class="m">m<sub>max</sub>=1</span>，<span class="m">P<sub>s,max</sub> = <span class="frac"><span class="num">1<sup>2</sup></span><span class="den">2</span></span>&times; 1<span style="font-style:normal;"> kW</span> = 0.5<span style="font-style:normal;"> kW</span>&nbsp;(500<span style="font-style:normal;"> W</span>)</span>。</li>
+        <li><strong>（4）频谱表达式</strong>：
+          <div class="formula-block">S<sub><span style="font-style:normal;">AM</span></sub>(&omega;)=&pi; A[&delta;(&omega;-&omega;<sub>c</sub>)+&delta;(&omega;+&omega;<sub>c</sub>)]+<span class="frac"><span class="num">&pi; mA</span><span class="den">2</span></span>[&delta;(&omega;-&omega;<sub>c</sub>-&omega;<sub>m</sub>)+&delta;(&omega;+&omega;<sub>c</sub>+&omega;<sub>m</sub>)+&delta;(&omega;-&omega;<sub>c</sub>+&omega;<sub>m</sub>)+&delta;(&omega;+&omega;<sub>c</sub>-&omega;<sub>m</sub>)]</div></li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw2-q5">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 5 题</span>角调波参数计算与 FM/PM 判定</h4>
+      <div class="q-meta"><span class="tag">教材 5.4 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>已知某角调波 <span class="m">S<sub>m</sub>(t)=10cos(2&times; 10<sup>6</sup>&pi; t + 10cos 2000&pi; t)</span>，试求：（1）最大频偏、最大相移和信号带宽；（2）该信号是 FM 信号还是 PM 信号？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）参数计算</strong>：<span class="m">&phi;(t)=10cos(2000&pi; t)</span>，<span class="m">f<sub>m</sub>=1<span style="font-style:normal;"> kHz</span></span>。
+          <ul>
+            <li>最大相移：<span class="m">&Delta;&phi;<sub>max</sub> = |&phi;(t)|<sub>max</sub> = 10&nbsp;<span style="font-style:normal;">rad</span></span>；</li>
+            <li>最大频偏：<span class="m">|<span class="frac"><span class="num">d&phi;</span><span class="den">dt</span></span>|<sub>max</sub> = 2&times; 10<sup>4</sup>&pi;&nbsp;<span style="font-style:normal;">rad/s</span> arrow &Delta; f = <span class="frac"><span class="num">&Delta;&omega;</span><span class="den">2&pi;</span></span> = 10&nbsp;<span style="font-style:normal;">kHz</span></span>；</li>
+            <li>信号带宽（卡森公式）：<span class="m">B = 2(&Delta; f + f<sub>m</sub>) = 2(10 + 1) = 22&nbsp;<span style="font-style:normal;">kHz</span></span>。</li>
+          </ul>
+        </li>
+        <li><strong>（2）FM 还是 PM？</strong><strong>无法唯一确定（两者皆有可能）</strong>，需已知调制信号 <span class="m">m(t)</span>：若 <span class="m">m(t)&prop; cos(2000&pi; t)</span> 则为 PM；若 <span class="m">m(t)&prop; -sin(2000&pi; t)</span> 则为 FM。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw2-q6">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 2 · 第 6 题</span>AM 通信系统信噪比与制度增益计算</h4>
+      <div class="q-meta"><span class="tag">教材 5.3.3 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>发射信号 <span class="m">s<sub>m</sub>(t)=[A<sub>0</sub>+m(t)]cos&omega;<sub>c</sub> t</span>，<span class="m">f<sub>m</sub>=5<span style="font-style:normal;"> kHz</span></span>，<span class="m"><span class="ovl">m<sup>2</sup>(t)</span>=500<span style="font-style:normal;"> W</span></span>，<span class="m">f<sub>c</sub>=100<span style="font-style:normal;"> kHz</span></span>，载波功率 <span class="m">1000<span style="font-style:normal;"> W</span></span>，<span class="m">n<sub>0</sub>=10<sup>-10</sup><span style="font-style:normal;"> W/Hz</span></span>，信道衰减 <span class="m">70<span style="font-style:normal;"> dB</span></span>，BPF 增益为 <span class="m">1</span>。试求：（1）BPF 中心频率 <span class="m">f<sub>0</sub></span> 与带宽 <span class="m">B</span>；（2）解调器输入信噪比；（3）解调器输出信噪比与制度增益。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）BPF 参数</strong>：<span class="m">f<sub>0</sub> = f<sub>c</sub> = 100&nbsp;<span style="font-style:normal;">kHz</span></span>，<span class="m">B = 2f<sub>m</sub> = 10&nbsp;<span style="font-style:normal;">kHz</span></span>。</li>
+        <li><strong>（2）输入信噪比</strong>：由 <span class="m">P<sub>cT</sub>=<span class="frac"><span class="num">A<sub>0</sub><sup>2</sup></span><span class="den">2</span></span>=1000<span style="font-style:normal;"> W</span>arrow A<sub>0</sub><sup>2</sup>=2000<span style="font-style:normal;"> W</span></span>；边带功率 <span class="m">P<sub>sT</sub>=<span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="ovl">m<sup>2</sup></span>=250<span style="font-style:normal;"> W</span></span>；发射总功率 <span class="m">P<sub>T</sub> = 1250<span style="font-style:normal;"> W</span></span>。经 <span class="m">70<span style="font-style:normal;"> dB</span></span>（<span class="m">10<sup>7</sup></span> 倍）衰减后 <span class="m">S<sub>i</sub> = 1250&times; 10<sup>-7</sup> = 1.25&times; 10<sup>-4</sup><span style="font-style:normal;"> W</span></span>；输入噪声 <span class="m">N<sub>i</sub> = n<sub>0</sub> B = 10<sup>-10</sup>&times; 10<sup>4</sup> = 10<sup>-6</sup><span style="font-style:normal;"> W</span></span>，故：
+          <div class="formula-block"><span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = <span class="frac"><span class="num">1.25&times; 10<sup>-4</sup></span><span class="den">10<sup>-6</sup></span></span> = 125 &nbsp;&nbsp;&nbsp; (&approx; 20.97&nbsp;<span style="font-style:normal;">dB</span>)</div></li>
+        <li><strong>（3）制度增益与输出信噪比</strong>（<span class="m">S<sub>i</sub>/N<sub>i</sub>=125&#8811; 1</span> 大信噪比）：
+          <div class="formula-block">G<sub><span style="font-style:normal;">AM</span></sub> = <span class="frac"><span class="num">2<span class="ovl">m<sup>2</sup></span></span><span class="den">A<sub>0</sub><sup>2</sup>+<span class="ovl">m<sup>2</sup></span></span></span> = <span class="frac"><span class="num">1000</span><span class="den">2000+500</span></span> = 0.4, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="frac"><span class="num">S<sub>o</sub></span><span class="den">N<sub>o</sub></span></span> = G<sub><span style="font-style:normal;">AM</span></sub>&middot;<span class="frac"><span class="num">S<sub>i</sub></span><span class="den">N<sub>i</sub></span></span> = 0.4&times; 125 = 50 &nbsp;&nbsp;&nbsp; (&approx; 16.99&nbsp;<span style="font-style:normal;">dB</span>)</div></li>
+      </ol>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch6">第 6 章 数字基带传输系统（作业 3 基带部分 · 共 7 题）</h2>
+
+    <article class="q-card" id="hw3-q1-1">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(1) 题</span>数字基带传输系统的基本组成及各部分作用</h4>
+      <div class="q-meta"><span class="tag">教材 6.3 节</span></div>
+    </div>
+    <div class="problem-box"><p>简述数字基带传输系统的基本组成及其组成部分的作用。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p>基本组成：<strong>发送滤波器、信道、接收滤波器、抽样判决器、定时脉冲提取电路</strong>。</p>
+      <ul>
+        <li><strong>发送滤波器</strong>：压缩信号频带，将码元成形为适合信道传输的基带波形。</li>
+        <li><strong>信道</strong>：传输基带信号的物理媒介（具有低通特性并引入噪声与失真）。</li>
+        <li><strong>接收滤波器</strong>：滤除带外噪声，均衡信道失真，提高抽样时刻信噪比。</li>
+        <li><strong>抽样判决器</strong>：在定时脉冲控制下对输出信号抽样并与门限比较，恢复数字序列。</li>
+        <li><strong>定时脉冲提取电路</strong>：从接收信号中提取位同步时钟，提供准确抽样时刻。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q1-2">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(2) 题</span>码间串扰（ISI）的定义及影响</h4>
+      <div class="q-meta"><span class="tag">教材 6.3 节</span></div>
+    </div>
+    <div class="problem-box"><p>简述什么是码间串扰，码间串扰会对基带信号传输造成什么样的影响。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>定义</strong>：由于系统传输特性不理想（频带受限），码元脉冲在时域展宽并拖尾，延伸叠加到相邻及后续码元的抽样时刻上，形成对其他码元的干扰，称为<strong>码间串扰（ISI）</strong>。</li>
+        <li><strong>影响</strong>：使抽样值畸变、眼图闭合，降低系统抗噪声容限；严重时即使无噪声也会导致判决错误，使误码率大幅升高。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q1-4">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(4) 题</span>眼图的定义、观测方法及主要作用</h4>
+      <div class="q-meta"><span class="tag warn-tag">教材 6.6 节（随作业收录）</span></div>
+    </div>
+    <div class="problem-box"><p>简述什么是眼图，其观测方法和在数字基带传输中的主要作用。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>定义</strong>：实验中用来直观、定性评估基带系统传输性能（ISI 与噪声影响）的图形，形似人眼。</li>
+        <li><strong>观测方法</strong>：用示波器跨接在接收滤波器输出端，以位同步定时脉冲作外触发（使水平扫描周期等于码元周期 <span class="m">T<sub>B</sub></span>），使各码元波形在屏幕上重叠显示。</li>
+        <li><strong>主要作用</strong>：直观判断<strong>最佳抽样时刻</strong>、<strong>码间串扰强弱</strong>（眼开度）、<strong>噪声容限</strong>、<strong>定时误差灵敏度</strong>（斜边斜率）及<strong>判决门限电平</strong>。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q1-7">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(7) 题</span>AMI 码与 HDB3 码编码</h4>
+      <div class="q-meta"><span class="tag">教材 6.2.1 节</span></div>
+    </div>
+    <div class="problem-box"><p>已知二进制序列为 <code class="bin">110000100010000000001001</code>，确定相应 AMI 码和 HDB3 码。（编码时第一位 1 用 +1 表示）</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>位序</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>原码</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><th>AMI</th><td>+1</td><td>-1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>+1</td><td>0</td><td>0</td><td>0</td><td>-1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>+1</td><td>0</td><td>0</td><td>-1</td></tr>
+            <tr><th>HDB3(B/V)</th><td>+1</td><td>-1</td><td>0</td><td>0</td><td>0</td><td class="v-cell">-V</td><td>+1</td><td>0</td><td>0</td><td>0</td><td>-1</td><td class="b-cell">+B</td><td>0</td><td>0</td><td class="v-cell">+V</td><td class="b-cell">-B</td><td>0</td><td>0</td><td class="v-cell">-V</td><td>0</td><td>+1</td><td>0</td><td>0</td><td>-1</td></tr>
+            <tr><th>HDB3电平</th><td>+1</td><td>-1</td><td>0</td><td>0</td><td>0</td><td class="v-cell">-1</td><td>+1</td><td>0</td><td>0</td><td>0</td><td>-1</td><td class="b-cell">+1</td><td>0</td><td>0</td><td class="v-cell">+1</td><td class="b-cell">-1</td><td>0</td><td>0</td><td class="v-cell">-1</td><td>0</td><td>+1</td><td>0</td><td>0</td><td>-1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q2-1">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 2(1) 题</span>双相码与 CMI（CIM）码编码及波形绘制</h4>
+      <div class="q-meta"><span class="tag">教材 6.2.1 节</span></div>
+    </div>
+    <div class="problem-box"><p>已知信码序列 <code class="bin">10110111001</code>，试确定相应的双相码和 CMI（原题作 CIM）码，并分别绘制其波形。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>信码</th><th>1</th><th>0</th><th>1</th><th>1</th><th>0</th><th>1</th><th>1</th><th>1</th><th>0</th><th>0</th><th>1</th></tr></thead>
+          <tbody>
+            <tr><th>双相码</th><td>10</td><td>01</td><td>10</td><td>10</td><td>01</td><td>10</td><td>10</td><td>10</td><td>01</td><td>01</td><td>10</td></tr>
+            <tr><th>CMI 码</th><td>11</td><td>01</td><td>00</td><td>11</td><td>01</td><td>00</td><td>11</td><td>00</td><td>01</td><td>01</td><td>11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="svg-box">
+        <div id="svg-biphase-cmi"></div>
+        <div class="svg-caption">图 6-1：信码序列 10110111001 对应的双相码与 CMI 码波形图</div>
+      </div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q3">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 3 题</span>升余弦滚降基带系统传递函数与 ISI 判断</h4>
+      <div class="q-meta"><span class="tag">教材 6.4.2–6.4.3 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>某基带传输系统的传递函数为 <span class="m">H(&omega;) = 1+cos<span class="frac"><span class="num">&omega;</span><span class="den">4f<sub>N</sub></span></span>&nbsp;(|&omega;|&le; 4&pi; f<sub>N</sub>)</span>，其他为 <span class="m">0</span>。试求：（1）无 ISI 时的最大码元速率、滚降系数和最高频带利用率；（2）若 <span class="m">f<sub>N</sub>=1<span style="font-style:normal;"> kHz</span></span>，采用十六进制分别以 <span class="m">8<span style="font-style:normal;"> kb/s</span></span> 和 <span class="m">6<span style="font-style:normal;"> kb/s</span></span> 传输时是否有码间串扰？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）系统参数</strong>：代换 <span class="m">&omega;=2&pi; f</span> 得 <span class="m">H(f)=1+cos<span class="frac"><span class="num">&pi; f</span><span class="den">2f<sub>N</sub></span></span>&nbsp;(|f|&le; 2f<sub>N</sub>)</span>，为标准升余弦滚降特性（<span class="m">B=2f<sub>N</sub></span>）：
+          <div class="formula-block">R<sub>B,max</sub> = 2f<sub>N</sub>&nbsp;(<span style="font-style:normal;">Baud</span>), &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &alpha; = <span class="frac"><span class="num">2f<sub>N</sub> &minus; f<sub>N</sub></span><span class="den">f<sub>N</sub></span></span> = 1&nbsp;(100%), &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &eta; = <span class="frac"><span class="num">R<sub>B,max</sub></span><span class="den">B</span></span> = 1&nbsp;<span style="font-style:normal;">Baud/Hz</span></div></li>
+        <li><strong>（2）十六进制（<span class="m">M=16arrow R<sub>B</sub>=R<sub>b</sub>/4</span>）无 ISI 判断</strong>（条件 <span class="m">R<sub>B</sub> = 2f<sub>N</sub>/n = 2000/n</span>，<span class="m">n&isin;<b>Z</b><sup>+</sup></span>）：
+          <ul>
+            <li><strong><span class="m">8<span style="font-style:normal;"> kb/s</span></span></strong>：<span class="m">R<sub>B</sub> = 8000/4 = 2000<span style="font-style:normal;"> Baud</span> = 2f<sub>N</sub></span>（<span class="m">n=1</span>），满足奈奎斯特第一准则，<strong>无码间串扰</strong>。</li>
+            <li><strong><span class="m">6<span style="font-style:normal;"> kb/s</span></span></strong>：<span class="m">R<sub>B</sub> = 6000/4 = 1500<span style="font-style:normal;"> Baud</span></span>，<span class="m">2000/1500=4/3</span> 非整数（<span class="m">H<sub><span style="font-style:normal;">eq</span></sub>(0)=4-<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&ne; H<sub><span style="font-style:normal;">eq</span></sub>(500)=2+<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>/2</span>），<strong>有码间串扰</strong>。</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q4">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 4 题</span>单极性二进制基带传输系统的误码率计算</h4>
+      <div class="q-meta"><span class="tag">教材 6.5 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>某二进制基带系统传送单极性等概基带信号，试求：（1）抽样值 <span class="m">A=1<span style="font-style:normal;"> V</span></span>，高斯噪声均方根 <span class="m">&sigma;<sub>R</sub>=0.2<span style="font-style:normal;"> V</span></span> 时的误码率 <span class="m">P<sub>e</sub></span>；（2）若要求 <span class="m">P<sub>e</sub>&le; 10<sup>-5</sup></span>，确定 <span class="m">A</span> 至少应为多少？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）误码率</strong>：等概最佳门限 <span class="m">V<sub>d</sub><sup>*</sup>=A/2=0.5<span style="font-style:normal;"> V</span></span>，
+          <div class="formula-block">P<sub>e</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num">A</span><span class="den">2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&sigma;<sub>R</sub></span></span>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num">1</span><span class="den">2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&times; 0.2</span></span>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(1.7678) &approx; 6.21&times; 10<sup>-3</sup></div></li>
+        <li><strong>（2）最小幅度 <span class="m">A</span></strong>：由 <span class="m"><span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num">A</span><span class="den">2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&sigma;<sub>R</sub></span></span>)&le; 10<sup>-5</sup> arrow <span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num">A</span><span class="den">2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&sigma;<sub>R</sub></span></span>)&le; 2&times; 10<sup>-5</sup></span>，查表得 <span class="m"><span class="frac"><span class="num">A</span><span class="den">2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&sigma;<sub>R</sub></span></span>&ge; 3.0158</span>（常取 <span class="m">3.02</span>），故：
+          <div class="formula-block">A &ge; 3.0158&times; 2<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">2</span></span>&times; 0.2 &approx; 1.706&nbsp;<span style="font-style:normal;">V</span>&nbsp;&nbsp;(<span style="font-style:normal;">取 </span>3.02<span style="font-style:normal;"> 时为 </span>1.71&nbsp;<span style="font-style:normal;">V</span>)</div></li>
+      </ol>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch7">第 7 章 数字带通传输系统（作业 3 带通部分 · 共 6 题）</h2>
+
+    <article class="q-card" id="hw3-q1-3">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(3) 题</span>数字带通传输与数字基带传输的主要区别与适用时机</h4>
+      <div class="q-meta"><span class="tag">教材 7.1 节</span></div>
+    </div>
+    <div class="problem-box"><p>简述数字带通传输和数字基带传输最主要区别，什么时候需要采用数字带通传输？</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>最主要区别</strong>：<strong>是否经过载波调制（频谱搬移）</strong>。基带传输直接发送低频数字信号；带通传输用基带信号调制高频载波（ASK/FSK/PSK），将频谱搬移到高频带通范围。</li>
+        <li><strong>采用时机</strong>：信道为<strong>带通型信道</strong>（不能通过直流与低频，如无线电、微波、卫星、光纤等），或需要<strong>频分复用（FDM）</strong>及满足天线高频发射尺寸要求时，必须采用数字带通传输。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q1-5">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(5) 题</span>2PSK 相位模糊产生原因及 2DPSK 解决方法</h4>
+      <div class="q-meta"><span class="tag">教材 7.2.3–7.2.4 节</span></div>
+    </div>
+    <div class="problem-box"><p>2PSK 信号为何会产生“相位模糊”问题？2DPSK 是如何解决该问题的？</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ul>
+        <li><strong>产生原因</strong>：2PSK 用载波绝对相位 <span class="m">0</span> 和 <span class="m">&pi;</span> 表示码元，接收端提取相干载波（如平方环/科斯塔斯环）时会产生 <strong><span class="m">0</span> 或 <span class="m">&pi;</span>（<span class="m">180&deg;</span>）的相位不确定性</strong>，一旦本地载波反相，解调码元将全部 0、1 倒置（倒 <span class="m">&pi;</span> 现象）。</li>
+        <li><strong>2DPSK 解决方法</strong>：改用<strong>前后相邻码元的相对相位变化</strong>传递信息（发端先差分编码再调相，收端相干解调+差分译码或延迟相乘）。即使载波发生 <span class="m">&pi;</span> 倒置，相邻码元相对相变不变，从而彻底消除相位模糊。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q1-6">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 1(6) 题</span>2ASK、2FSK、2PSK 抗噪声性能排序及原因</h4>
+      <div class="q-meta"><span class="tag">教材 7.4 节</span></div>
+    </div>
+    <div class="problem-box"><p>在相同信道信噪比条件下，对 2ASK、2FSK、2PSK 三种二进制调制的抗噪声性能从优到劣排序，并简要说明原因。</p></div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p><strong>排序（从优到劣）：2PSK &gt; 2FSK &gt; 2ASK</strong>。</p>
+      <p><strong>原因</strong>：相同信噪比 <span class="m">r</span> 且相干解调时：</p>
+      <div class="formula-block">P<sub>e,<span style="font-style:normal;">2PSK</span></sub>=<span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r</span></span>), &nbsp;&nbsp;&nbsp; P<sub>e,<span style="font-style:normal;">2FSK</span></sub>=<span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand"><span class="frac"><span class="num">r</span><span class="den">2</span></span></span></span>), &nbsp;&nbsp;&nbsp; P<sub>e,<span style="font-style:normal;">2ASK</span></sub>=<span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num"><span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r</span></span></span><span class="den">2</span></span>)</div>
+      <p>因 <span class="m"><span style="font-style:normal;">erfc</span>(x)</span> 单调递减，且 <span class="m"><span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r</span></span> &gt; <span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r/2</span></span> &gt; <span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r</span></span>/2</span>，故 <span class="m">P<sub>e,<span style="font-style:normal;">2PSK</span></sub> &lt; P<sub>e,<span style="font-style:normal;">2FSK</span></sub> &lt; P<sub>e,<span style="font-style:normal;">2ASK</span></sub></span>（同误码率下 2PSK 比 2FSK 省 3 dB，比 2ASK 省 6 dB）。</p>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q2-2">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 2(2) 题</span>4DPSK（A 方式、B 方式）差分相位调制波形绘制</h4>
+      <div class="q-meta"><span class="tag warn-tag">教材 7.6.2 节（随作业收录）</span></div>
+    </div>
+    <div class="problem-box">
+      <p>二进制码元序列为 <code class="bin">10001101001011</code>，采用 2 比特一组进行串并变换，分别采用 4DPSK 的 A 方式（00→0°、10→90°、11→180°、01→270°）、B 方式（11→45°、01→135°、00→225°、10→315°）进行差分相位调制，试画出对应的调制波形。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p>串并变换为 7 组：<code>10, 00, 11, 01, 00, 10, 11</code>。设参考初相 <span class="m">&phi;<sub>0</sub> = 0&deg;</span>，按 <span class="m">&phi;<sub>k</sub> = (&phi;<sub>k-1</sub> + &Delta;&phi;<sub>k</sub>) mod  360&deg;</span> 递推：</p>
+      <div class="spectrum-grid">
+        <div class="svg-box"><div id="svg-const-a"></div><div class="svg-caption">A 方式相对相移星座图</div></div>
+        <div class="svg-box"><div id="svg-const-b"></div><div class="svg-caption">B 方式相对相移星座图</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>序号</th><th>参考</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+          <tbody>
+            <tr><th>双比特 <span class="m">ab</span></th><td>—</td><td>10</td><td>00</td><td>11</td><td>01</td><td>00</td><td>10</td><td>11</td></tr>
+            <tr><th>A 方式 <span class="m">&Delta;&phi;<sub>k</sub> &rarr; &phi;<sub>k</sub></span></th><td><strong>0°</strong></td><td>+90°→<strong>90°</strong></td><td>0°→<strong>90°</strong></td><td>+180°→<strong>270°</strong></td><td>+270°→<strong>180°</strong></td><td>0°→<strong>180°</strong></td><td>+90°→<strong>270°</strong></td><td>+180°→<strong>90°</strong></td></tr>
+            <tr><th>B 方式 <span class="m">&Delta;&phi;<sub>k</sub> &rarr; &phi;<sub>k</sub></span></th><td><strong>0°</strong></td><td>+315°→<strong>315°</strong></td><td>+225°→<strong>180°</strong></td><td>+45°→<strong>225°</strong></td><td>+135°→<strong>0°</strong></td><td>+225°→<strong>225°</strong></td><td>+315°→<strong>180°</strong></td><td>+45°→<strong>225°</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="svg-box"><div id="svg-4dpsk-a"></div><div class="svg-caption">图 7-1：4DPSK（A 方式）调制载波波形图（<span class="m">cos(&omega;<sub>c</sub> t+&phi;<sub>k</sub>)</span>）</div></div>
+      <div class="svg-box"><div id="svg-4dpsk-b"></div><div class="svg-caption">图 7-2：4DPSK（B 方式）调制载波波形图（<span class="m">cos(&omega;<sub>c</sub> t+&phi;<sub>k</sub>)</span>）</div></div>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q5">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 5 题</span>2ASK 系统相干解调与包络检波误码率计算</h4>
+      <div class="q-meta"><span class="tag">教材 7.3.1 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>某 2ASK 系统，<span class="m">R<sub>B</sub>=4.8&times; 10<sup>6</sup><span style="font-style:normal;"> Baud</span></span>，0、1 等概，<span class="m">n<sub>0</sub>=2&times; 10<sup>-15</sup><span style="font-style:normal;"> W/Hz</span></span>，接收机输入信号幅度 <span class="m">a=1<span style="font-style:normal;"> mV</span></span>。求：（1）相干解调误码率 <span class="m">P<sub>e</sub></span>；（2）包络检波误码率 <span class="m">P<sub>e</sub></span>。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p>BPF 带宽 <span class="m">B = 2R<sub>B</sub> = 9.6&times; 10<sup>6</sup><span style="font-style:normal;"> Hz</span></span>，输入信噪比：</p>
+      <div class="formula-block">r = <span class="frac"><span class="num">a<sup>2</sup></span><span class="den">2n<sub>0</sub> B</span></span> = <span class="frac"><span class="num">(10<sup>-3</sup>)<sup>2</sup></span><span class="den">2&times; 2&times; 10<sup>-15</sup>&times; 9.6&times; 10<sup>6</sup></span></span> = <span class="frac"><span class="num">10<sup>-6</sup></span><span class="den">3.84&times; 10<sup>-8</sup></span></span> &approx; 26.04</div>
+      <ul>
+        <li><strong>（1）相干解调</strong>：<span class="m">P<sub>e</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="frac"><span class="num"><span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r</span></span></span><span class="den">2</span></span>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(2.5516) &approx; 1.54&times; 10<sup>-4</sup></span>。</li>
+        <li><strong>（2）包络检波</strong>（<span class="m">r&#8811; 1</span>）：<span class="m">P<sub>e</sub> &approx; <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-r/4</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-6.5104</sup> &approx; 7.44&times; 10<sup>-4</sup></span>。</li>
+      </ul>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw3-q6">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 3 · 第 6 题</span>2FSK 信号带宽、包络检波与同步检测误码率计算</h4>
+      <div class="q-meta"><span class="tag">教材 7.2.2 &amp; 7.3.2 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>采用 2FSK 在等效带宽 <span class="m">2400<span style="font-style:normal;"> Hz</span></span> 的信道上传输，<span class="m">f<sub>1</sub>=980<span style="font-style:normal;"> Hz</span></span>，<span class="m">f<sub>2</sub>=1580<span style="font-style:normal;"> Hz</span></span>，<span class="m">R<sub>B</sub>=300<span style="font-style:normal;"> Baud</span></span>，接收端输入（信道输出端）信噪比为 <span class="m">6<span style="font-style:normal;"> dB</span></span>。试求：（1）2FSK 信号带宽；（2）包络检波误码率 <span class="m">P<sub>e</sub></span>；（3）同步检测误码率 <span class="m">P<sub>e</sub></span>。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）2FSK 带宽</strong>：<span class="m">B<sub><span style="font-style:normal;">2FSK</span></sub> = |f<sub>2</sub> &minus; f<sub>1</sub>| + 2R<sub>B</sub> = |1580 &minus; 980| + 600 = 1200&nbsp;<span style="font-style:normal;">Hz</span></span>。</li>
+        <li><strong>关键换算（单支路 BPF 信噪比 <span class="m">r</span>）</strong>：<span class="m">(S/N)<sub>i</sub> = 10<sup>0.6</sup> &approx; 3.981</span>（常近似取 <span class="m">4</span>），单支路 <span class="m">B<sub><span style="font-style:normal;">BPF</span></sub> = 2R<sub>B</sub> = 600<span style="font-style:normal;"> Hz</span></span>，故：
+          <div class="formula-block">r = (<span class="frac"><span class="num">S</span><span class="den">N</span></span>)<sub>i</sub> &middot; <span class="frac"><span class="num">B<sub><span style="font-style:normal;">ch</span></sub></span><span class="den">B<sub><span style="font-style:normal;">BPF</span></sub></span></span> = 3.981 &times; <span class="frac"><span class="num">2400</span><span class="den">600</span></span> &approx; 15.924&nbsp;&nbsp;(<span style="font-style:normal;">近似取 </span> 4 <span style="font-style:normal;"> 时 </span> r=16)</div></li>
+        <li><strong>（2）包络检波</strong>：<span class="m">P<sub>e</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-r/2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-7.962</sup> &approx; 1.74&times; 10<sup>-4</sup></span>（<span class="m">r=16</span> 时为 <span class="m">1.68&times; 10<sup>-4</sup></span>）。</li>
+        <li><strong>（3）同步检测</strong>：<span class="m">P<sub>e</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(<span class="sqrt"><span class="rad">&#8730;</span><span class="radicand">r/2</span></span>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span><span style="font-style:normal;">erfc</span>(2.8217) &approx; 3.30&times; 10<sup>-5</sup></span>（<span class="m">r=16</span> 时为 <span class="m">3.17&times; 10<sup>-5</sup></span>）。</li>
+      </ol>
+    </div>
+  </article>
+
+    <h2 class="chap-title" id="ch10">第 10 章 模拟信号的数字传输（作业 4 全部 5 题）</h2>
+
+    <article class="q-card" id="hw4-q1">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 4 · 第 1 题</span>信源编码简答题全 5 小题精解</h4>
+      <div class="q-meta"><span class="tag">教材 10.1–10.3 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>（1）模拟信号数字化三步骤及各自实现的离散化？（2）低通抽样定理及 <span class="m">f<sub>s</sub>&lt;2f<sub>H</sub></span> 现象？（3）简述均匀与非均匀量化？（4）理想抽样与自然抽样频谱区别及恢复条件是否相同？（5）带通抽样为何不用低通抽样？最小抽样速率有何特点？</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）数字化三步骤</strong>：<strong>抽样</strong>（时间离散化）、<strong>量化</strong>（幅度离散化）、<strong>编码</strong>（离散模拟电平转为二进制代码）。</li>
+        <li><strong>（2）低通抽样定理</strong>：限带 <span class="m">(0,f<sub>H</sub>)</span> 信号满足 <span class="m">f<sub>s</sub>&ge; 2f<sub>H</sub></span> 时可用理想低通滤波器无失真恢复；若 <span class="m">f<sub>s</sub>&lt;2f<sub>H</sub></span> 会产生<strong>频谱混叠（混叠失真）</strong>。</li>
+        <li><strong>（3）均匀 vs 非均匀量化</strong>：均匀量化间隔恒定、实现简单，但小信号信噪比低；非均匀量化小信号间隔小、大信号间隔大（压扩实现），显著提高小信号信噪比、扩大动态范围。</li>
+        <li><strong>（4）理想 vs 自然抽样</strong>：频谱区别为理想抽样各次延拓等幅，自然抽样受 <span class="m"><span style="font-style:normal;">Sa</span>(n&pi; f<sub>s</sub>&tau;)</span> 加权衰减，但基带形状无失真；<strong>恢复条件相同</strong>（<span class="m">f<sub>s</sub>&ge; 2f<sub>H</sub></span> 即可用理想低通无失真恢复）。</li>
+        <li><strong>（5）带通抽样</strong>：因 <span class="m">f<sub>H</sub>&#8811; B</span>，直接用低通抽样速率过高造成硬件与频谱浪费；最小抽样速率 <span class="m">f<sub>s,min</sub>=2f<sub>H</sub>/n</span>（<span class="m">n=&#8970; f<sub>H</sub>/B&#8971;</span>）落在 <strong><span class="m">[2B, 4B)</span></strong> 内，当 <span class="m">f<sub>H</sub></span> 为 <span class="m">B</span> 整数倍或 <span class="m">f<sub>H</sub>&#8811; B</span> 时等于（或趋近于）<span class="m">2B</span>。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw4-q2">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 4 · 第 2 题</span>A 律 13 折线 PCM 编码与译码（输入 <span class="m">-3.984375<span style="font-style:normal;"> V</span></span>）</h4>
+      <div class="q-meta"><span class="tag">教材 10.4.2–10.4.3 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>PCM 按 A 律 13 折线编码，输入范围 <span class="m">[-5<span style="font-style:normal;">V</span>, +5<span style="font-style:normal;">V</span>]</span>，最小间隔 <span class="m">1&Delta;</span>。输入抽样值为 <span class="m">-3.984375<span style="font-style:normal;"> V</span></span>，求：（1）输出码组与编码量化误差；（2）编码电平与 11 位线性码；（3）译码电平、12 位线性码及译码后量化误差。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <p><strong>换算</strong>：<span class="m">1&Delta; = 5/2048<span style="font-style:normal;"> V</span></span>，<span class="m">I<sub>s</sub> = -3.984375 / (5/2048) = -1632&Delta;</span>。</p>
+      <ol>
+        <li><strong>（1）输出码组与编码误差</strong>：负极性 <span class="m">c<sub>1</sub>=0</span>；<span class="m">1632&isin;[1024,2048)</span> 为第 8 段（<span class="m">c<sub>2</sub>c<sub>3</sub>c<sub>4</sub>=111</span>，步长 <span class="m">64&Delta;</span>）；<span class="m">(1632-1024)/64 = 9.5 &rarr; 9 = (1001)<sub>2</sub></span>（<span class="m">c<sub>5</sub>c<sub>6</sub>c<sub>7</sub>c<sub>8</sub>=1001</span>）。输出 8 位码 <code class="bin">01111001</code>；编码电平 <span class="m">-1600&Delta;</span>，编码量化误差 <span class="m">e<sub>q</sub> = -1632&Delta; &minus; (-1600&Delta;) = -32&Delta;&nbsp;(-0.078125<span style="font-style:normal;"> V</span>)</span>。</li>
+        <li><strong>（2）编码电平与 11 位线性码</strong>：编码电平 <span class="m">-1600&Delta;&nbsp;(-3.90625<span style="font-style:normal;"> V</span>)</span>；11 位线性码（<code>1abcd000000</code>）为 <code class="bin">11001000000</code>（负极性）。</li>
+        <li><strong>（3）译码电平与 12 位线性码</strong>：补加半步长 <span class="m">32&Delta;</span> 得译码电平 <span class="m">-1632&Delta;&nbsp;(-3.984375<span style="font-style:normal;"> V</span>)</span>；12 位线性码（<code>1abcd1000000</code>）为 <code class="bin">110011000000</code>；译码量化误差 <span class="m">0&Delta;&nbsp;(0<span style="font-style:normal;"> V</span>)</span>。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw4-q3">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 4 · 第 3 题</span>A 律 13 折线 PCM 编码与译码（输入 <span class="m">-482&Delta;</span>）</h4>
+      <div class="q-meta"><span class="tag">教材 10.4.2–10.4.3 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>采用 13 折线 A 律编码，已知抽样值为 <span class="m">-482&Delta;</span>，求：（1）输出码组与编码量化误差；（2）编码电平与 11 位线性码；（3）译码电平、12 位线性码及译码后量化误差。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）输出码组与编码误差</strong>：负极性 <span class="m">c<sub>1</sub>=0</span>；<span class="m">482&isin;[256,512)</span> 为第 6 段（<span class="m">c<sub>2</sub>c<sub>3</sub>c<sub>4</sub>=101</span>，步长 <span class="m">16&Delta;</span>）；<span class="m">(482-256)/16 = 14.125 &rarr; 14 = (1110)<sub>2</sub></span>。输出码组 <code class="bin">01011110</code>；编码电平 <span class="m">-(256+14&times; 16)&Delta; = -480&Delta;</span>；编码误差 <span class="m">-482&Delta; &minus; (-480&Delta;) = -2&Delta;</span>。</li>
+        <li><strong>（2）编码电平与 11 位线性码</strong>：编码电平 <span class="m">-480&Delta;</span>；11 位线性码（<code>001abcd0000</code>）为 <code class="bin">00111100000</code>（负极性）。</li>
+        <li><strong>（3）译码电平与 12 位线性码</strong>：补加半步长 <span class="m">8&Delta;</span> 得译码电平 <span class="m">-488&Delta;</span>；12 位线性码（<code>001abcd10000</code>）为 <code class="bin">001111010000</code>；译码量化误差 <span class="m">-482&Delta; &minus; (-488&Delta;) = +6&Delta;</span>（大小 <span class="m">6&Delta; &le; 8&Delta;</span>）。</li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw4-q4">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 4 · 第 4 题</span>PCM 信息速率、余弦滚降与 8PSK 带宽及频带利用率</h4>
+      <div class="q-meta"><span class="tag">跨章综合 · 6.4 / 7.6 / 10.4 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>最高频率小于 <span class="m">4.5<span style="font-style:normal;"> MHz</span></span> 的模拟信号按 A 律 13 折线进行 PCM 编码，试求：（1）PCM 信号信息速率；（2）通过 <span class="m">&alpha;=0.5</span> 余弦滚降滤波器后进行 8PSK 调制传输，求所需传输带宽和频带利用率。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）信息速率</strong>：<span class="m">f<sub>s</sub> = 2f<sub>H</sub> = 9<span style="font-style:normal;"> MHz</span></span>，<span class="m">n=8<span style="font-style:normal;"> bit</span></span>，故 <span class="m">R<sub>b</sub> = f<sub>s</sub>&middot; n = 72&nbsp;<span style="font-style:normal;">Mb/s</span></span>。</li>
+        <li><strong>（2）8PSK 带宽与频带利用率</strong>：8PSK（<span class="m">M=8</span>）每码元 <span class="m">3<span style="font-style:normal;"> bit</span></span>，符号率 <span class="m">R<sub>B</sub> = R<sub>b</sub>/log<sub>2</sub> 8 = 24&nbsp;<span style="font-style:normal;">MBaud</span></span>；经 <span class="m">&alpha;=0.5</span> 余弦滚降并双边带载波调制后：
+          <div class="formula-block">B<sub><span style="font-style:normal;">8PSK</span></sub> = (1+&alpha;)R<sub>B</sub> = 1.5&times; 24 = 36&nbsp;<span style="font-style:normal;">MHz</span>, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &eta;<sub>b</sub> = <span class="frac"><span class="num">R<sub>b</sub></span><span class="den">B<sub><span style="font-style:normal;">8PSK</span></sub></span></span> = <span class="frac"><span class="num">72</span><span class="den">36</span></span> = 2&nbsp;<span style="font-style:normal;">bit/(s</span>&middot;<span style="font-style:normal;">Hz)</span></div></li>
+      </ol>
+    </div>
+  </article>
+
+    <article class="q-card" id="hw4-q5">
+    <div class="q-head">
+      <h4 class="q-title"><span class="q-badge">作业 4 · 第 5 题</span>均匀量化 PCM 与 2FSK 非相干解调错码数计算</h4>
+      <div class="q-meta"><span class="tag">跨章综合 · 10.3.2 &amp; 7.3.2 节</span></div>
+    </div>
+    <div class="problem-box">
+      <p>已知信号 <span class="m">f(t)=6.4sin(8000&pi; t)</span>，按奈奎斯特速率抽样后进行 64 电平均匀量化自然二进制编码，求：（1）量化间隔 <span class="m">&Delta; v</span>；（2）码元传输速率 <span class="m">R<sub>B</sub></span>；（3）采用 2FSK 非相干解调，输入信噪比 <span class="m">10<span style="font-style:normal;"> dB</span></span>，求传输 1 小时的错码个数 <span class="m">N<sub>e</sub></span>。</p>
+    </div>
+    <button type="button" class="reveal-btn" onclick="toggleOne(this)">显示 / 隐藏答案</button>
+    <div class="solution-section">
+      <ol>
+        <li><strong>（1）量化间隔</strong>：动态范围 <span class="m">[-6.4<span style="font-style:normal;">V</span>, +6.4<span style="font-style:normal;">V</span>]</span>，<span class="m">M=64</span>，故 <span class="m">&Delta; v = <span class="frac"><span class="num">12.8</span><span class="den">64</span></span> = 0.2&nbsp;<span style="font-style:normal;">V</span></span>。</li>
+        <li><strong>（2）码元速率</strong>：<span class="m">f<sub>m</sub> = 4000<span style="font-style:normal;"> Hz</span> arrow f<sub>s</sub> = 8000<span style="font-style:normal;"> Hz</span></span>，<span class="m">n=log<sub>2</sub> 64=6<span style="font-style:normal;"> bit</span></span>，故 <span class="m">R<sub>B</sub> = R<sub>b</sub> = 8000&times; 6 = 48000&nbsp;<span style="font-style:normal;">Baud</span> = 48&nbsp;<span style="font-style:normal;">kBaud</span></span>。</li>
+        <li><strong>（3）1 小时错码数</strong>：<span class="m">10<span style="font-style:normal;"> dB</span>arrow r=10</span>，2FSK 非相干误码率 <span class="m">P<sub>e</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-r/2</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>e<sup>-5</sup> &approx; 3.369&times; 10<sup>-3</sup></span>；1 小时总码元数 <span class="m">N = 48000&times; 3600 = 1.728&times; 10<sup>8</sup></span>，故：
+          <div class="formula-block">N<sub>e</sub> = N&middot; P<sub>e</sub> = 1.728&times; 10<sup>8</sup> &times; 3.369&times; 10<sup>-3</sup> &approx; 5.822&times; 10<sup>5</sup>&nbsp;<span style="font-style:normal;">个</span>&nbsp;(<span style="font-style:normal;">约 </span> 582159 <span style="font-style:normal;"> 个</span>)</div></li>
+      </ol>
+    </div>
+  </article>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('comm_exam_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.getElementById('btnTheme').textContent = '☀️ 浅色';
+        }
+      } catch (e) {}
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('btnTheme').textContent = '🌙 深色';
+        try { localStorage.setItem('comm_exam_theme', 'light'); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btnTheme').textContent = '☀️ 浅色';
+        try { localStorage.setItem('comm_exam_theme', 'dark'); } catch (e) {}
+      }
+    }
+
+    function toggleHideAns() {
+      const on = document.body.classList.toggle('hide-ans');
+      const btn = document.getElementById('btnHideAns');
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? '👁️ 显示全部答案' : '🙈 隐藏答案自测';
+      if (on) {
+        document.querySelectorAll('.q-card.show-one').forEach(el => el.classList.remove('show-one'));
+      }
+    }
+
+    function toggleOne(btn) {
+      btn.closest('.q-card').classList.toggle('show-one');
+    }
+  </script>
+</body>
+</html>
