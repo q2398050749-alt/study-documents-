@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《计算机网络》期末复习资料（潘良/卢曦/周惠版 · 学习通同步）</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f0f4fa;
+      --text: #1e293b;
+      --text-muted: #5b6b82;
+      --border: #dde5f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #e5edf7;
+      --text-muted: #94a3b8;
+      --border: #263348;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.12);
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-group {
+      margin-bottom: 14px;
+    }
+    .nav-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 8px 8px 6px;
+    }
+    .sidebar a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 600;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #fff;
+    }
+
+    /* Main */
+    main {
+      padding: 28px 36px 72px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #fff;
+      padding: 26px 28px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 4px 0;
+      opacity: 0.94;
+      font-size: 0.94rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    section {
+      margin-bottom: 34px;
+    }
+    h2.sec-title {
+      font-size: 1.32rem;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 1.06rem;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .q-prompt {
+      background: var(--surface-2);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0 12px;
+      font-weight: 500;
+    }
+
+    details.solution {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+    }
+    details.solution summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      user-select: none;
+    }
+    details.solution[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .callout {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.92rem;
+    }
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+    }
+    .callout.tip {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+    .callout.ok {
+      background: var(--ok-soft);
+      border-left: 4px solid var(--ok);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+
+    code, .mono {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre.calc {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .formula-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.02rem;
+    }
+
+    /* Interactive widgets */
+    .widget {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .widget-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .widget input[type="text"], .widget select {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: Consolas, monospace;
+      font-size: 0.92rem;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .pill-ok {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .pill-no {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .checklist label:hover { background: var(--surface-2); }
+    .checklist input:checked + span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 18px 16px 48px; }
+    }
+    @media print {
+      aside.sidebar, .toolbar, .no-print { display: none !important; }
+      .layout { display: block; }
+      main { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; break-inside: avoid; }
+      details.solution { display: block; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">计算机网络 · 期末复习</div>
+    <div class="brand-sub">上海交通大学出版社（潘良、卢曦、周惠主编）<br>同步学习通《24级期末复习资料》</div>
+
+    <div class="toolbar">
+      <button class="btn" id="themeBtn">切换深色</button>
+      <button class="btn" id="toggleAllBtn">全部展开/收起</button>
+      <button class="btn" onclick="window.print()">打印/PDF</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">考试范围总览</div>
+      <a href="#scope">考试范围与教材对应</a>
+      <a href="#formulas">考前速记核心公式表</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">复习 PPT 10 题精解</div>
+      <a href="#s1">P1. 三种交换方式与识图</a>
+      <a href="#s2">P2. 物理层 4 种编码画波形</a>
+      <a href="#s3">P3. 字节填充（课本 P67）</a>
+      <a href="#s4">P4. 传播时延 = 发送时延</a>
+      <a href="#s5">P5. CDMA 码片序列解码</a>
+      <a href="#s6">P6. 有效数据率与 RTT</a>
+      <a href="#s7">P7. 香农公式求信噪比</a>
+      <a href="#s8">P8. 分类 IP 地址判断</a>
+      <a href="#s9">P9. CRC 循环冗余检验</a>
+      <a href="#s10">P10. IP 地址合法性分析</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">分章核心知识精讲</div>
+      <a href="#ch1">第1章 计算机网络概述</a>
+      <a href="#ch2">第2章 物理层</a>
+      <a href="#ch3">第3章 数据链路层</a>
+      <a href="#ch4">第4章 网络层（分类 IP）</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">考前打卡</div>
+      <a href="#checklist">考前掌握度自测清单</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>《计算机网络》期末系统复习资料</h1>
+      <p>依据教材：上海交通大学出版社《计算机网络》（潘良、卢曦、周惠主编，2023，五层体系结构）</p>
+      <p>同步来源：学习通《计算机网络》（电信2401B · 张家贤）<code>期末复习资料</code>（10 页核心考题 + 第 1~4 章课件）</p>
+      <div class="badges">
+        <span class="badge">考查章节：第 1 ~ 4 章</span>
+        <span class="badge">第 4 章截止：分类 IPv4 地址优缺点</span>
+        <span class="badge">含 10 道复习原题全解析</span>
+        <span class="badge">交互式波形 / CRC / IP 工具</span>
+      </div>
+    </div>
+
+    <!-- 范围总览 -->
+    <section id="scope">
+      <h2 class="sec-title">一、本次期末考试范围与教材对应</h2>
+      <div class="card">
+        <p>根据学习通 <code>资料 → 期末复习资料 → 上课课件</code> 上传的 4 份课件与 <code>24级期末复习资料.pptx</code>，本次期末复习精准聚焦于<strong>五层体系结构的下四层（第 1 章至第 4 章前半部分）</strong>，不涉及运输层、应用层、网络安全、无线网络、云数据中心网络，且第 4 章停在<strong>分类 IPv4 地址（A~E 类与特殊地址）</strong>（不含子网划分、CIDR、路由协议、IPv6）。</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">教材章节</th>
+              <th style="width:42%">期末课件核心范围</th>
+              <th style="width:40%">对应复习 PPT 必考点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第1章<br>计算机网络概述</strong></td>
+              <td>网络组成、三种交换方式、性能指标（速率/带宽/时延/RTT/利用率）、五层体系结构及各层封装过程</td>
+              <td>P1 三种交换方式识图<br>P4 传播时延 = 发送时延求带宽<br>P6 有效数据率与 RTT 计算</td>
+            </tr>
+            <tr>
+              <td><strong>第2章<br>物理层</strong></td>
+              <td>物理层特性、基带编码（RZ/NRZ/曼彻斯特/差分曼彻斯特）、奈氏准则与香农公式、信道复用与 CDMA</td>
+              <td>P2 四种编码规则与波形图绘制<br>P5 CDMA 码片序列内积解码<br>P7 香农公式求信噪比（比值与 dB）</td>
+            </tr>
+            <tr>
+              <td><strong>第3章<br>数据链路层</strong></td>
+              <td>封装成帧、透明传输（字节填充/零比特填充）、差错检测（CRC）、PPP、CSMA/CD 与以太网帧/有效传输率</td>
+              <td>P3 课本 P67 字节填充（必加首尾定界符）<br>P9 CRC 余数（FCS）模 2 除法计算</td>
+            </tr>
+            <tr>
+              <td><strong>第4章<br>网络层（前59页）</strong></td>
+              <td>虚电路与数据报服务、分类 IPv4 地址（A/B/C/D/E 类）、特殊保留地址、分类 IP 的优缺点</td>
+              <td>P8 五个 IP 地址的类别判断与原因<br>P10 五个 IP 地址能否分配给主机/路由器</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 核心公式表 -->
+    <section id="formulas">
+      <h2 class="sec-title">二、考前速记核心公式卡片</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. 时延与有效数据率（第 1 章）</h3>
+          <div class="formula-box">
+            发送时延 t<sub>发送</sub> = 数据帧长度 L (bit) / 发送速率 R (bit/s)<br>
+            传播时延 t<sub>传播</sub> = 信道长度 d (m) / 电磁波速率 v (m/s)<br>
+            总时延 = t<sub>发送</sub> + t<sub>传播</sub> + t<sub>处理</sub> + t<sub>排队</sub><br>
+            有效数据率 = 数据总比特数 L / (t<sub>发送</sub> + RTT)
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0;">单位换算：1 Byte = 8 bit；通信速率 1 Mbit/s = 10⁶ bit/s；电磁波在铜线/光纤中约 2×10⁸ m/s。</p>
+        </div>
+        <div class="card">
+          <h3>2. 极限容量与信噪比（第 2 章）</h3>
+          <div class="formula-box">
+            奈氏准则（无噪）：C<sub>max</sub> = 2W log<sub>2</sub>V (bit/s)<br>
+            香农公式（有噪）：C = W log<sub>2</sub>(1 + S/N) (bit/s)<br>
+            分贝换算：SNR<sub>dB</sub> = 10 lg(S/N)<br>
+            反求比值：S/N = 2<sup>C/W</sup> - 1
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0;">易错：先求 2<sup>C/W</sup> 后一定要 <strong>减 1</strong> 才是信噪比 S/N！</p>
+        </div>
+        <div class="card">
+          <h3>3. CDMA 规格化内积（第 2 章）</h3>
+          <div class="formula-box">
+            S · T / m = (1/m) Σ<sub>i=1..m</sub> S<sub>i</sub> T<sub>i</sub><br>
+            结果 = +1 → 该站发送比特 1<br>
+            结果 = -1 → 该站发送比特 0<br>
+            结果 =  0 → 该站未发送数据
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0;">各站码片序列两两正交（内积为 0），自身内积为 +1，反码内积为 -1。</p>
+        </div>
+        <div class="card">
+          <h3>4. CRC 循环冗余检验（第 3 章）</h3>
+          <div class="formula-box">
+            生成多项式 P(X) 最高次幂为 n → 除数共 n+1 位<br>
+            1) 原数据后补 n 个 0<br>
+            2) 模 2 除法（按位异或 XOR，不借位）<br>
+            3) 得 n 位余数 R（FCS），拼在原数据后发送
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0;">校验：接收端用同样除数做模 2 除，余数为全 0 则认为无差错。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 复习 PPT 10 题精解 -->
+    <section id="ppt10">
+      <h2 class="sec-title">三、《24级期末复习资料.pptx》10 页原题逐题精解</h2>
+
+      <!-- Slide 1 -->
+      <div class="card" id="s1">
+        <div class="q-header">
+          <span class="q-tag">Slide 1 · 第 1 章 · 概念与识图</span>
+          <strong>三种交换方式的特点及示意图判断</strong>
+        </div>
+        <div class="q-prompt">掌握三种交换方式的特点并能够根据示意图判断交换类型。</div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 860 220" width="100%" style="max-width:860px;display:block;margin:0 auto;">
+            <defs>
+              <style>
+                .lbl { font: 700 13px sans-serif; fill: currentColor; }
+                .sm { font: 11px sans-serif; fill: #64748b; }
+                .axis { stroke: #94a3b8; stroke-width: 1.5; }
+              </style>
+            </defs>
+            <!-- Circuit -->
+            <text x="140" y="18" text-anchor="middle" class="lbl">① 电路交换（独占链路）</text>
+            <line x1="40" y1="30" x2="40" y2="205" class="axis"/>
+            <line x1="110" y1="30" x2="110" y2="205" class="axis"/>
+            <line x1="180" y1="30" x2="180" y2="205" class="axis"/>
+            <line x1="250" y1="30" x2="250" y2="205" class="axis"/>
+            <text x="40" y="218" text-anchor="middle" class="sm">A</text>
+            <text x="110" y="218" text-anchor="middle" class="sm">S1</text>
+            <text x="180" y="218" text-anchor="middle" class="sm">S2</text>
+            <text x="250" y="218" text-anchor="middle" class="sm">B</text>
+            <line x1="40" y1="36" x2="250" y2="60" stroke="#2563eb" stroke-width="2"/>
+            <line x1="250" y1="62" x2="40" y2="86" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="145" y="45" text-anchor="middle" class="sm">连接建立 / 应答</text>
+            <polygon points="40,90 250,114 250,174 40,150" fill="rgba(37,99,235,0.28)" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="145" y="136" text-anchor="middle" class="sm" style="fill:#1d4ed8;font-weight:700;">连续数据流直达</text>
+            <line x1="40" y1="180" x2="250" y2="198" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="145" y="198" text-anchor="middle" class="sm">释放连接</text>
+
+            <!-- Message -->
+            <text x="430" y="18" text-anchor="middle" class="lbl">② 报文交换（整块存储转发）</text>
+            <line x1="330" y1="30" x2="330" y2="205" class="axis"/>
+            <line x1="400" y1="30" x2="400" y2="205" class="axis"/>
+            <line x1="470" y1="30" x2="470" y2="205" class="axis"/>
+            <line x1="540" y1="30" x2="540" y2="205" class="axis"/>
+            <text x="330" y="218" text-anchor="middle" class="sm">A</text>
+            <text x="400" y="218" text-anchor="middle" class="sm">R1</text>
+            <text x="470" y="218" text-anchor="middle" class="sm">R2</text>
+            <text x="540" y="218" text-anchor="middle" class="sm">B</text>
+            <polygon points="330,36 400,46 400,90 330,80" fill="rgba(217,119,6,0.32)" stroke="#d97706" stroke-width="1.5"/>
+            <polygon points="400,92 470,102 470,146 400,136" fill="rgba(217,119,6,0.32)" stroke="#d97706" stroke-width="1.5"/>
+            <polygon points="470,148 540,158 540,202 470,192" fill="rgba(217,119,6,0.32)" stroke="#d97706" stroke-width="1.5"/>
+            <text x="365" y="67" text-anchor="middle" class="sm">完整报文</text>
+            <text x="435" y="123" text-anchor="middle" class="sm">存完再发</text>
+            <text x="505" y="179" text-anchor="middle" class="sm">存完再发</text>
+
+            <!-- Packet -->
+            <text x="720" y="18" text-anchor="middle" class="lbl">③ 分组交换（切片流水线）</text>
+            <line x1="620" y1="30" x2="620" y2="205" class="axis"/>
+            <line x1="690" y1="30" x2="690" y2="205" class="axis"/>
+            <line x1="760" y1="30" x2="760" y2="205" class="axis"/>
+            <line x1="830" y1="30" x2="830" y2="205" class="axis"/>
+            <text x="620" y="218" text-anchor="middle" class="sm">A</text>
+            <text x="690" y="218" text-anchor="middle" class="sm">R1</text>
+            <text x="760" y="218" text-anchor="middle" class="sm">R2</text>
+            <text x="830" y="218" text-anchor="middle" class="sm">B</text>
+            <!-- P1 -->
+            <polygon points="620,38 690,48 690,64 620,54" fill="rgba(15,118,110,0.35)" stroke="#0f766e"/>
+            <polygon points="690,64 760,74 760,90 690,80" fill="rgba(15,118,110,0.35)" stroke="#0f766e"/>
+            <polygon points="760,90 830,100 830,116 760,106" fill="rgba(15,118,110,0.35)" stroke="#0f766e"/>
+            <!-- P2 -->
+            <polygon points="620,56 690,66 690,82 620,72" fill="rgba(37,99,235,0.32)" stroke="#2563eb"/>
+            <polygon points="690,82 760,92 760,108 690,98" fill="rgba(37,99,235,0.32)" stroke="#2563eb"/>
+            <polygon points="760,108 830,118 830,134 760,124" fill="rgba(37,99,235,0.32)" stroke="#2563eb"/>
+            <!-- P3 -->
+            <polygon points="620,74 690,84 690,100 620,90" fill="rgba(124,58,237,0.32)" stroke="#7c3aed"/>
+            <polygon points="690,100 760,110 760,126 690,116" fill="rgba(124,58,237,0.32)" stroke="#7c3aed"/>
+            <polygon points="760,126 830,136 830,152 760,142" fill="rgba(124,58,237,0.32)" stroke="#7c3aed"/>
+            <text x="725" y="180" text-anchor="middle" class="sm" style="fill:#0f766e;font-weight:700;">多分组并行，总耗时最短</text>
+          </svg>
+        </div>
+
+        <details class="solution" open>
+          <summary>查看要点与判图口诀</summary>
+          <table>
+            <thead>
+              <tr><th>交换方式</th><th>核心过程与特点</th><th>识图关键特征</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>电路交换</strong></td>
+                <td>三阶段：<strong>建立连接 → 通信（独占资源）→ 释放连接</strong>。优点：实时性强、传输时延小；缺点：建立连接耗时、信道利用率低（不适合突发计算机数据）。</td>
+                <td>最上方有“请求/应答”来回斜线，中间是<strong>一整块贯穿到底</strong>的平行四边形（中间节点不停留），最下方有释放线。</td>
+              </tr>
+              <tr>
+                <td><strong>报文交换</strong></td>
+                <td>以<strong>整个报文</strong>为单位进行<strong>存储转发</strong>，无需提前建链。优点：动态分配带宽；缺点：单次转发时延大、对中间节点缓存要求极高。</td>
+                <td>无建链线；整个数据块<strong>没有切分</strong>，在每个中间节点阶梯式“完整收完再发”，呈阶梯状且总耗时最长。</td>
+              </tr>
+              <tr>
+                <td><strong>分组交换</strong></td>
+                <td>将报文切成多个定长/限长<strong>分组（加首部）</strong>，逐段存储转发。优点：<strong>高效、灵活、迅速、可靠</strong>；缺点：有排队时延、首部开销。</td>
+                <td>无建链线；数据被切成<strong>多个小块（P1, P2, P3）</strong>，相邻链路上形成<strong>流水线并行重叠</strong>，总传输时间明显缩短。</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="card" id="s2">
+        <div class="q-header">
+          <span class="q-tag">Slide 2 · 第 2 章 · 编码与画图</span>
+          <strong>归零制、不归零制、曼彻斯特、差分曼彻斯特编码</strong>
+        </div>
+        <div class="q-prompt">掌握归零制、不归零制、曼彻斯特和差分曼彻斯特编码的编码方式，并能够画出他们的波形图。</div>
+
+        <details class="solution" open>
+          <summary>查看 4 种编码规则 + 交互式波形生成器</summary>
+          <table>
+            <thead>
+              <tr><th style="width:22%">编码方式</th><th>编码规则</th><th style="width:26%">特点</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>不归零制 (NRZ)</strong></td>
+                <td>正电平代表 <code>1</code>，负电平代表 <code>0</code>；整个码元周期内电平保持不变。</td>
+                <td>实现简单，但连续 0/1 时无法提取时钟同步信号。</td>
+              </tr>
+              <tr>
+                <td><strong>归零制 (RZ)</strong></td>
+                <td>正脉冲代表 <code>1</code>，负脉冲代表 <code>0</code>；<strong>每个码元后半周期必须回到零电平</strong>。</td>
+                <td>包含自同步信号，但占用带宽加倍。</td>
+              </tr>
+              <tr>
+                <td><strong>曼彻斯特编码</strong></td>
+                <td>每个码元<strong>中心都有一次跳变</strong>（兼作时钟与数据）：<br>国内教材（谢希仁/潘良等）常用：<strong>高→低（向下跳变）为 1，低→高（向上跳变）为 0</strong>（也可反定义）。</td>
+                <td>自带时钟同步；以太网常用；所需频带宽度是原始信号的 2 倍。</td>
+              </tr>
+              <tr>
+                <td><strong>差分曼彻斯特编码</strong></td>
+                <td>每个码元中心都有跳变（仅作时钟同步）；<strong>看码元开始边界有无跳变</strong>：<br><strong>边界有跳变代表 0，边界无跳变代表 1</strong>。</td>
+                <td>抗干扰能力更强（与信号绝对极性无关），常用于令牌环网。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout warn">
+            <strong>考试画图必看提醒：</strong>画曼彻斯特编码时，因为教材约定（高→低=1）与 IEEE 802.3 约定（低→高=1）正好相反，<strong>务必在试卷波形图旁写明一句话：“约定：高→低为 1，低→高为 0”</strong>；画差分曼彻斯特时，先标明起始前一刻的参考电平（如高电平），再按“遇 0 边界跳变、遇 1 边界不变，中间必跳变”逐格绘制！
+          </div>
+
+          <div class="widget">
+            <div class="widget-controls">
+              <label>输入比特序列（0/1）：<input type="text" id="bitInput" value="10110010" maxlength="16" style="width:150px;"></label>
+              <label>曼彻斯特约定：
+                <select id="manMode">
+                  <option value="cn" selected>教材约定（高→低=1，低→高=0）</option>
+                  <option value="ieee">IEEE 802.3（低→高=1，高→低=0）</option>
+                </select>
+              </label>
+              <button class="btn btn-primary" onclick="renderWaveforms()">生成波形</button>
+            </div>
+            <div class="svg-wrap" id="waveContainer"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="card" id="s3">
+        <div class="q-header">
+          <span class="q-tag">Slide 3 · 第 3 章 · 透明传输</span>
+          <strong>字节填充方法（课本第 67 页）</strong>
+        </div>
+        <div class="q-prompt">掌握课本第 67 页关于字节填充的方法。<strong>注意：字节在填充完以后还要在首尾两端加上帧定界符。</strong></div>
+
+        <details class="solution" open>
+          <summary>查看填充规则、标准例题与交互演示</summary>
+          <p><strong>核心符号：</strong>帧开始符 <code>SOH</code>（0x01）、帧结束符 <code>EOT</code>（0x04）、转义字符 <code>ESC</code>（0x1B）。</p>
+          <ol>
+            <li><strong>发送端字节填充</strong>：扫描原始数据部分，每当出现 <code>SOH</code>、<code>EOT</code> 或 <code>ESC</code> 中的任意一个控制字符时，就在其<strong>前面</strong>插入一个 <code>ESC</code>。</li>
+            <li><strong>加上首尾帧定界符（极易漏写！）</strong>：填充完成后，在最前端加上 <code>SOH</code>，在最后端加上 <code>EOT</code>，构成完整传输帧。</li>
+            <li><strong>接收端逆过程（去填充）</strong>：先剥离首尾的 <code>SOH</code> 与 <code>EOT</code>；随后扫描数据，遇到 <code>ESC</code> 就删除该 <code>ESC</code> 并保留紧随其后的那个字节（若连续两个 <code>ESC</code>，删前留后）。</li>
+          </ol>
+
+          <div class="callout tip">
+            <strong>经典示例：</strong><br>
+            原始数据：<code>A</code> <code>B</code> <code>EOT</code> <code>C</code> <code>ESC</code> <code>SOH</code> <code>D</code><br>
+            字节填充后数据：<code>A</code> <code>B</code> <strong><code>ESC</code></strong> <code>EOT</code> <code>C</code> <strong><code>ESC</code></strong> <code>ESC</code> <strong><code>ESC</code></strong> <code>SOH</code> <code>D</code><br>
+            最终发送帧（加首尾定界符）：<strong><code>SOH</code></strong> <code>A</code> <code>B</code> <code>ESC</code> <code>EOT</code> <code>C</code> <code>ESC</code> <code>ESC</code> <code>ESC</code> <code>SOH</code> <code>D</code> <strong><code>EOT</code></strong>
+          </div>
+
+          <div class="widget">
+            <div class="widget-controls">
+              <label>输入原始数据（空格分隔）：
+                <input type="text" id="stuffInput" value="A B EOT C ESC SOH D" style="width:270px;">
+              </label>
+              <button class="btn btn-primary" onclick="runByteStuffing()">执行字节填充</button>
+            </div>
+            <div id="stuffOutput" style="font-size:0.9rem;"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Slide 4 -->
+      <div class="card" id="s4">
+        <div class="q-header">
+          <span class="q-tag">Slide 4 · 第 1 章 · 计算题</span>
+          <strong>传播时延与发送时延相等求链路带宽</strong>
+        </div>
+        <div class="q-prompt">如果收发两端之间的传输距离为 50km，信号在媒体上的传播速率为 2×10⁸ m/s。试计算链路的带宽应该为多少才能使传播时延和发送 100 字节的分组的发送时延一样大。</div>
+
+        <details class="solution" open>
+          <summary>查看完整解题步骤</summary>
+          <pre class="calc">【已知条件】
+距离 d = 50 km = 50 × 10³ m = 5 × 10⁴ m
+传播速率 v = 2 × 10⁸ m/s
+分组长度 L = 100 B = 100 × 8 bit = 800 bit
+
+【解题步骤】
+1. 计算传播时延：
+   t_传播 = d / v = (5 × 10⁴ m) / (2 × 10⁸ m/s) = 2.5 × 10⁻⁴ s = 0.25 ms
+
+2. 由题意：发送时延 = 传播时延，即 t_发送 = L / R = t_传播
+   所以链路带宽（发送速率）：
+   R = L / t_传播 = 800 bit / (2.5 × 10⁻⁴ s)
+     = 3.2 × 10⁶ bit/s
+     = 3.2 Mbit/s
+
+【答】链路的带宽应为 3.2 Mbit/s（即 3.2 × 10⁶ bit/s）。</pre>
+          <div class="callout warn"><strong>易错点：</strong>分组长度给的是 <code>100 字节 (Byte)</code>，必须先乘以 <code>8</code> 换算成 <code>800 bit</code>，距离 <code>50 km</code> 要换算成 <code>50,000 m</code>！</div>
+        </details>
+      </div>
+
+      <!-- Slide 5 -->
+      <div class="card" id="s5">
+        <div class="q-header">
+          <span class="q-tag">Slide 5 · 第 2 章 · 计算题</span>
+          <strong>码分多址（CDMA）码片序列解码</strong>
+        </div>
+        <div class="q-prompt">
+          假设有四个站点共用一个信道进行码分多址 CDMA 通信。四个站点的码片序列为：<br>
+          <code>A: (-1 -1 -1  1  1 -1  1  1)</code> &nbsp;&nbsp;
+          <code>B: (-1 -1  1 -1  1  1  1 -1)</code><br>
+          <code>C: (-1  1 -1  1  1  1 -1 -1)</code> &nbsp;&nbsp;
+          <code>D: (-1  1 -1 -1 -1 -1  1 -1)</code><br>
+          现在收到这样的码片序列 <code>S: (-1  1 -3  1 -1 -3  1  1)</code>，哪个站发送数据了？发送的是 1 还是 0？
+        </div>
+
+        <details class="solution" open>
+          <summary>查看完整内积计算与验算</summary>
+          <pre class="calc">【原理】将收到的序列 S 与各站码片序列求规格化内积 (S · X) / 8：
+  结果为 +1 → 发送 1；结果为 -1 → 发送 0；结果为 0 → 未发送。
+
+1. A 站：
+   S · A = (-1)(-1) + (1)(-1) + (-3)(-1) + (1)(1) + (-1)(1) + (-3)(-1) + (1)(1) + (1)(1)
+         = 1 - 1 + 3 + 1 - 1 + 3 + 1 + 1 = +8
+   (S · A) / 8 = +1  ⇒  A 站发送了数据，发送的是 1
+
+2. B 站：
+   S · B = (-1)(-1) + (1)(-1) + (-3)(1) + (1)(-1) + (-1)(1) + (-3)(1) + (1)(1) + (1)(-1)
+         = 1 - 1 - 3 - 1 - 1 - 3 + 1 - 1 = -8
+   (S · B) / 8 = -1  ⇒  B 站发送了数据，发送的是 0
+
+3. C 站：
+   S · C = (-1)(-1) + (1)(1) + (-3)(-1) + (1)(1) + (-1)(1) + (-3)(1) + (1)(-1) + (1)(-1)
+         = 1 + 1 + 3 + 1 - 1 - 3 - 1 - 1 = 0
+   (S · C) / 8 =  0  ⇒  C 站没有发送数据
+
+4. D 站：
+   S · D = (-1)(-1) + (1)(1) + (-3)(-1) + (1)(-1) + (-1)(-1) + (-3)(-1) + (1)(1) + (1)(-1)
+         = 1 + 1 + 3 - 1 + 1 + 3 + 1 - 1 = +8
+   (S · D) / 8 = +1  ⇒  D 站发送了数据，发送的是 1
+
+【反向验算】A(发1) + (-B)(发0) + D(发1) = A - B + D
+  = (-1+1-1, -1+1+1, -1-1-1, 1+1-1, 1-1-1, -1-1-1, 1-1+1, 1+1-1)
+  = (-1, 1, -3, 1, -1, -3, 1, 1) = S  ✓ 完全吻合！
+
+【答】A、B、D 三个站发送了数据，C 站未发送。其中 A 发送 1，B 发送 0，D 发送 1。</pre>
+        </details>
+      </div>
+
+      <!-- Slide 6 -->
+      <div class="card" id="s6">
+        <div class="q-header">
+          <span class="q-tag">Slide 6 · 第 1 章 · 计算题</span>
+          <strong>有效数据率（含 RTT）计算</strong>
+        </div>
+        <div class="q-prompt">如果发送方要将一个 100 MB 数据以 100 Mbit/s 的速率发送给接收方，接收方接完该数据后，就立即向发送方发送确认。假定往返时间 RTT = 2s，确认信息很短，计算数据的有效数据率。</div>
+
+        <details class="solution" open>
+          <summary>查看完整解题步骤</summary>
+          <pre class="calc">【已知条件】
+数据量 L = 100 MB = 100 × 8 Mbit = 800 Mbit（按通信十进制 1 M = 10⁶）
+发送速率 R = 100 Mbit/s
+往返时间 RTT = 2 s（确认帧很短，确认的发送时延忽略不计）
+
+【解题步骤】
+1. 数据发送时延：
+   t_发送 = L / R = 800 Mbit / 100 Mbit/s = 8 s
+
+2. 从开始发送数据到收到确认的总耗时：
+   T_总 = t_发送 + t_传播(去) + t_传播(回) = t_发送 + RTT = 8 s + 2 s = 10 s
+
+3. 有效数据率：
+   R_有效 = L / T_总 = 800 Mbit / 10 s = 80 Mbit/s（合 10 MB/s）
+
+【答】数据的有效数据率为 80 Mbit/s。</pre>
+          <div class="callout tip">
+            <strong>换算说明：</strong>国内《计算机网络》教材和题库在本题中默认按通信十进制 <code>1 MB = 8 Mbit</code>，结果为 <strong>80 Mbit/s</strong>。若极少数题目特别注明按存储二进制 <code>1 MB = 2²⁰ B</code>，则 <code>t_发送 = 8.3886 s</code>，<code>R_有效 ≈ 80.75 Mbit/s</code>；考试无特殊说明时直接写 <strong>80 Mbit/s</strong> 即可。
+          </div>
+        </details>
+      </div>
+
+      <!-- Slide 7 -->
+      <div class="card" id="s7">
+        <div class="q-header">
+          <span class="q-tag">Slide 7 · 第 2 章 · 计算题</span>
+          <strong>香农公式反求信噪比（比值与分贝）</strong>
+        </div>
+        <div class="q-prompt">假设传输系统想用 3kHz 带宽的信道传输 30k bit/s 的数据，这个信道应该具有多高的信噪比？（结果分别用比值和分贝形式来表示）。</div>
+
+        <details class="solution" open>
+          <summary>查看完整解题步骤</summary>
+          <pre class="calc">【已知条件】
+信道带宽 W = 3 kHz = 3000 Hz
+极限信息传输速率 C = 30 kbit/s = 30000 bit/s
+
+【解题步骤】
+由香农公式：C = W · log₂(1 + S/N)
+1. 代入 C 与 W：
+   log₂(1 + S/N) = C / W = 30000 / 3000 = 10
+
+2. 求信噪比（比值形式）：
+   1 + S/N = 2¹⁰ = 1024
+   S/N = 1024 - 1 = 1023
+
+3. 求信噪比（分贝 dB 形式）：
+   SNR(dB) = 10 · lg(S/N) = 10 · lg(1023) ≈ 10 × 3.0099 ≈ 30.10 dB
+
+【答】信噪比的比值形式为 1023，分贝形式约为 30.10 dB（或 30.1 dB）。</pre>
+          <div class="callout warn"><strong>易错点：</strong>① 记住 <code>2¹⁰ = 1024</code>，减 1 得 <code>1023</code>；② 题目明确要求<strong>分别用比值和分贝表示</strong>，两个结果都不能漏！</div>
+        </details>
+      </div>
+
+      <!-- Slide 8 -->
+      <div class="card" id="s8">
+        <div class="q-header">
+          <span class="q-tag">Slide 8 · 第 4 章 · 分析题</span>
+          <strong>分类 IPv4 地址类别判断及原因</strong>
+        </div>
+        <div class="q-prompt">
+          请分析下列 IP 地址的类别并说明原因。<br>
+          1）<code>224.0.0.1</code> &nbsp; 2）<code>10.0.0.1</code> &nbsp; 3）<code>192.168.1.1</code> &nbsp; 4）<code>172.16.0.1</code> &nbsp; 5）<code>240.0.0.1</code>
+        </div>
+
+        <details class="solution" open>
+          <summary>查看逐题标准答案</summary>
+          <table>
+            <thead>
+              <tr><th>序号</th><th>IP 地址</th><th>所属类别</th><th>判定原因（按第一字节十进制范围 / 最高位前缀）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><code>224.0.0.1</code></td><td><strong>D 类</strong></td><td>第一字节为 224（二进制 <code>11100000</code>，前 4 位为 <code>1110</code>），在 <code>224~239</code> 范围内，属于多播（组播）地址。</td></tr>
+              <tr><td>2</td><td><code>10.0.0.1</code></td><td><strong>A 类</strong></td><td>第一字节为 10（二进制 <code>00001010</code>，最高位为 <code>0</code>），在 <code>1~126</code> 范围内（同时也是 A 类私有地址）。</td></tr>
+              <tr><td>3</td><td><code>192.168.1.1</code></td><td><strong>C 类</strong></td><td>第一字节为 192（二进制 <code>11000000</code>，前 3 位为 <code>110</code>），在 <code>192~223</code> 范围内（同时也是 C 类私有地址）。</td></tr>
+              <tr><td>4</td><td><code>172.16.0.1</code></td><td><strong>B 类</strong></td><td>第一字节为 172（二进制 <code>10101100</code>，前 2 位为 <code>10</code>），在 <code>128~191</code> 范围内（同时也是 B 类私有地址）。</td></tr>
+              <tr><td>5</td><td><code>240.0.0.1</code></td><td><strong>E 类</strong></td><td>第一字节为 240（二进制 <code>11110000</code>，前 4 位为 <code>1111</code>），在 <code>240~255</code> 范围内，为保留地址。</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <!-- Slide 9 -->
+      <div class="card" id="s9">
+        <div class="q-header">
+          <span class="q-tag">Slide 9 · 第 3 章 · 计算题</span>
+          <strong>CRC 循环冗余检验余数计算</strong>
+        </div>
+        <div class="q-prompt">要发送的数据为 <code>1101011011</code>，采用 CRC 的生成多项式 <code>P(X) = X⁴ + X + 1</code>。试求应该添加在数据后面的余数。</div>
+
+        <details class="solution" open>
+          <summary>查看完整模 2 除法竖式 + 交互式 CRC 验证器</summary>
+          <pre class="calc">【步骤 1】由生成多项式 P(X) = X⁴ + X + 1 = 1·X⁴ + 0·X³ + 0·X² + 1·X¹ + 1·X⁰
+  得除数 P = 10011（最高次幂 n = 4，共 5 位）。
+
+【步骤 2】在原数据 1101011011 后面补 n = 4 个 0，得被除数：11010110110000
+
+【步骤 3】模 2 除法（按位异或 XOR，不借位）：
+                 1100001010   ← 商
+          _________________
+   10011 ) 11010110110000
+         ^ 10011
+           -----
+            10011
+          ^ 10011
+            -----
+             000010110        （连续补下 1,0,1,1,0，商依次补 0,0,0,0,1）
+               ^ 10011
+                 -----
+                  010100      （补下 0,0，商补 0,1）
+                 ^ 10011
+                   -----
+                    01110     （补下最后 0，商补 0，剩余 4 位停止）
+
+【答】应该添加在数据后面的余数（FCS）为 1110。
+（最终实际发送的完整数据帧为：11010110111110）</pre>
+
+          <div class="widget">
+            <div class="widget-controls">
+              <label>数据位：<input type="text" id="crcData" value="1101011011" style="width:150px;"></label>
+              <label>除数 P：<input type="text" id="crcPoly" value="10011" style="width:100px;"></label>
+              <button class="btn btn-primary" onclick="runCRC()">计算 CRC 余数</button>
+            </div>
+            <div id="crcResult" style="font-size:0.9rem;"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Slide 10 -->
+      <div class="card" id="s10">
+        <div class="q-header">
+          <span class="q-tag">Slide 10 · 第 4 章 · 分析题</span>
+          <strong>IPv4 地址能否分配给主机或路由器及原因</strong>
+        </div>
+        <div class="q-prompt">
+          试分析下列 IP 地址能否被分配给主机或路由器并说明原因。<br>
+          1）<code>203.10.55.0</code> &nbsp; 2）<code>160.200.77.33</code> &nbsp; 3）<code>127.33.88.42</code> &nbsp; 4）<code>0.35.14.7</code> &nbsp; 5）<code>45.255.255.255</code>
+        </div>
+
+        <details class="solution" open>
+          <summary>查看逐题标准答案 + 交互式 IPv4 速查器</summary>
+          <table>
+            <thead>
+              <tr><th>序号</th><th>IP 地址</th><th>能否分配</th><th>原因分析</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><code>203.10.55.0</code></td>
+                <td><span class="pill-no">不能</span></td>
+                <td>第一字节 203 属 <strong>C 类</strong>（网络号 24 位，主机号 8 位），其<strong>主机号为全 0</strong>（<code>0</code>），代表该 C 类网络的<strong>网络地址</strong>，不能分配给主机或路由器接口。</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><code>160.200.77.33</code></td>
+                <td><span class="pill-ok">可以</span></td>
+                <td>第一字节 160 属 <strong>B 类</strong>（<code>128~191</code>），网络号 <code>160.200</code> 合法，主机号 <code>77.33</code> 既非全 0 也非全 1，是合法的单播地址。</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><code>127.33.88.42</code></td>
+                <td><span class="pill-no">不能</span></td>
+                <td>第一字节为 <code>127</code>（<code>127.0.0.0/8</code>），属于<strong>本地软件环回测试地址（Loopback）</strong>，专用于本机环回测试，不能分配给主机接口或路由器。</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><code>0.35.14.7</code></td>
+                <td><span class="pill-no">不能</span></td>
+                <td>网络号为全 0（<code>0.0.0.0/8</code>），表示<strong>“本网络上的某台主机”</strong>，仅能作为源地址在特定启动阶段使用，不能分配给主机或路由器。</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><code>45.255.255.255</code></td>
+                <td><span class="pill-no">不能</span></td>
+                <td>第一字节 45 属 <strong>A 类</strong>（网络号 8 位，主机号 24 位），其<strong>主机号为全 1</strong>（<code>255.255.255</code>），表示该 A 类网络的<strong>直接广播地址</strong>，不能分配给单个主机或路由器。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="widget">
+            <div class="widget-controls">
+              <label>输入任意 IPv4 测试：<input type="text" id="ipInput" value="160.200.77.33" style="width:160px;"></label>
+              <button class="btn btn-primary" onclick="analyzeIP()">分析类别与合法性</button>
+            </div>
+            <div id="ipResult" style="font-size:0.9rem;"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 分章系统知识梳理 -->
+    <section id="ch1">
+      <h2 class="sec-title">四、分章核心知识精讲（潘良/卢曦/周惠教材 第 1 ~ 4 章）</h2>
+
+      <div class="card">
+        <h3>第 1 章 计算机网络概述</h3>
+        <ul>
+          <li><strong>五层体系结构（自顶向下）</strong>：<strong>应用层</strong>（报文）→ <strong>运输层</strong>（TCP 报文段 / UDP 用户数据报）→ <strong>网络层</strong>（IP 数据报/分组）→ <strong>数据链路层</strong>（帧，加首部和尾部）→ <strong>物理层</strong>（比特流）。</li>
+          <li><strong>封装与解封装</strong>：发送方自上而下逐层加首部（数据链路层还加尾部 FCS）；接收方自下而上逐层拆首部并校验。</li>
+          <li><strong>七大性能指标</strong>：
+            <ol>
+              <li><strong>速率</strong>：数据率/比特率，单位 <code>bit/s</code>（k=10³, M=10⁶, G=10⁹）。</li>
+              <li><strong>带宽</strong>：通信线路最高数据率（bit/s），或频域最高/最低频率之差（Hz）。</li>
+              <li><strong>吞吐量</strong>：单位时间内实际通过网络的数据量（≤ 带宽）。</li>
+              <li><strong>时延</strong>：发送时延（数据块长度/信道带宽）+ 传播时延（距离/传播速率）+ 处理时延 + 排队时延。</li>
+              <li><strong>时延带宽积</strong> = 传播时延 × 带宽（管道中能容纳的比特数）。</li>
+              <li><strong>往返时间 RTT</strong>：从发送方发出数据到收到对方确认所经历的总时间。</li>
+              <li><strong>利用率</strong>：信道利用率 <i>U</i> 并非越高越好，<i>D</i> = <i>D</i><sub>0</sub> / (1 − <i>U</i>)，当 <i>U</i> → 1 时排队时延急剧增大。</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ch2">
+      <div class="card">
+        <h3>第 2 章 物理层</h3>
+        <ul>
+          <li><strong>物理层四大特性</strong>：机械特性（接口形状尺寸）、电气特性（电压范围）、功能特性（某电平表示何意）、过程特性（事件出现顺序）。</li>
+          <li><strong>数据通信方式</strong>：单工（广播）、半双工（对讲机，双向不同时）、全双工（电话，双向同时）。</li>
+          <li><strong>信道极限容量</strong>：
+            <ul>
+              <li><strong>奈氏准则</strong>（理想低通无噪信道）：码元传输速率上限为 2<i>W</i> 波特（Baud），最大信息速率 <i>C</i> = 2<i>W</i> log<sub>2</sub><i>V</i>（消除码间串扰）。</li>
+              <li><strong>香农公式</strong>（有高斯白噪声信道）：<i>C</i> = <i>W</i> log<sub>2</sub>(1 + <i>S</i>/<i>N</i>)，给出理论极限速率。</li>
+            </ul>
+          </li>
+          <li><strong>信道复用技术</strong>：频分复用 FDM、时分复用 TDM / 统计时分复用 STDM、波分复用 WDM（光频分）、码分复用 CDM（CDMA，各站分配互相正交的 <i>m</i> 位码片序列）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ch3">
+      <div class="card">
+        <h3>第 3 章 数据链路层</h3>
+        <ul>
+          <li><strong>三个基本问题</strong>：
+            <ol>
+              <li><strong>封装成帧</strong>：在一段数据前后分别添加首部和尾部（定界符），确定帧界限；MTU（最大传送单元，以太网默认 1500 字节）。</li>
+              <li><strong>透明传输</strong>：无论数据中出现什么比特组合都能原样传送。面向字节（如 PPP 异步）用<strong>字节填充</strong>（插 <code>ESC</code>）；面向比特（如 HDLC / PPP 同步）用<strong>零比特填充</strong>（“5 个连续 1 后插 0”）。</li>
+              <li><strong>差错检测</strong>：<strong>CRC 循环冗余检验</strong>（能检测绝大部分突发错误，但仅实现“无比特差错”，不等于“可靠传输”——可靠传输还需解决帧丢失、重复、失序）。</li>
+            </ol>
+          </li>
+          <li><strong>点对点协议 PPP</strong>：面向字节、简单、只支持全双工、无纠错与流量控制；标志字段为 <code>0x7E</code>。</li>
+          <li><strong>广播信道以太网与 CSMA/CD</strong>：
+            <ul>
+              <li><strong>核心要点</strong>：“先听后发、边听边发、冲突停发、随机重发（截断二进制指数退避）”。</li>
+              <li><strong>争用期（2τ）</strong>：10 Mbit/s 传统以太网争用期为 <code>51.2 μs</code>，对应<strong>最短有效帧长 = 64 字节（512 bit）</strong>；凡长度小于 64 字节的帧均为冲突导致的无效帧，直接丢弃。</li>
+              <li><strong>MAC 地址</strong>：48 位（6 字节），固化在网卡 ROM 中；广播地址为 <code>FF-FF-FF-FF-FF-FF</code>。</li>
+              <li><strong>以太网交换机</strong>：工作在数据链路层，通过<strong>自学习算法</strong>建立 MAC 地址表（源地址学习、目的地址转发/泛洪），隔离冲突域。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ch4">
+      <div class="card">
+        <h3>第 4 章 网络层（至分类 IPv4 地址优缺点）</h3>
+        <ul>
+          <li><strong>网络层提供的两种服务对比</strong>：
+            <ul>
+              <li><strong>虚电路服务</strong>（电信网思路）：面向连接、网络保证可靠与按序交付、节点复杂度高。</li>
+              <li><strong>数据报服务</strong>（因特网 IP 思路）：<strong>无连接、尽最大努力交付</strong>、每个分组独立选路、路由器简单高效、可靠性交由端系统（TCP）负责。</li>
+            </ul>
+          </li>
+          <li><strong>分类 IPv4 地址速查表（32 位 = 网络号 + 主机号）</strong>：
+            <table>
+              <thead>
+                <tr><th>类别</th><th>最高位前缀</th><th>网络号/主机号位数</th><th>第一字节范围</th><th>说明</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>A 类</strong></td><td><code>0</code></td><td>8 / 24</td><td><code>1 ~ 126</code></td><td>大型网络（0 与 127 保留）</td></tr>
+                <tr><td><strong>B 类</strong></td><td><code>10</code></td><td>16 / 16</td><td><code>128 ~ 191</code></td><td>中型网络</td></tr>
+                <tr><td><strong>C 类</strong></td><td><code>110</code></td><td>24 / 8</td><td><code>192 ~ 223</code></td><td>小型网络（每网最多 254 台主机）</td></tr>
+                <tr><td><strong>D 类</strong></td><td><code>1110</code></td><td>—</td><td><code>224 ~ 239</code></td><td>多播（组播）地址</td></tr>
+                <tr><td><strong>E 类</strong></td><td><code>1111</code></td><td>—</td><td><code>240 ~ 255</code></td><td>保留为以后使用</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><strong>不能分配给主机或路由器的特殊 IP 地址</strong>：
+            <ol>
+              <li><strong>网络号全 0，主机号全 0</strong>（<code>0.0.0.0</code>）：本网络上的本主机（仅作源地址）。</li>
+              <li><strong>网络号全 0，主机号非全 0</strong>（如 <code>0.35.14.7</code>）：本网络上的某台主机（仅作源地址）。</li>
+              <li><strong>全 1</strong>（<code>255.255.255.255</code>）：受限广播地址（仅作目的地址，路由器不转发）。</li>
+              <li><strong>特定网络号 + 主机号全 0</strong>（如 <code>203.10.55.0</code>）：该网络的网络地址。</li>
+              <li><strong>特定网络号 + 主机号全 1</strong>（如 <code>45.255.255.255</code>）：对该网络的直接广播地址。</li>
+              <li><strong><code>127.x.y.z</code></strong>（网络号 127）：本地环回测试地址（Loopback）。</li>
+            </ol>
+          </li>
+          <li><strong>分类 IP 地址的优缺点（复习课件第 59 页核心总结）</strong>：
+            <ul>
+              <li><strong>优点</strong>：管理简单、结构清晰（从前几位即可一眼识别网络号与主机号边界）、查表转发实现方便。</li>
+              <li><strong>缺点</strong>：<strong>IP 地址空间利用率极低</strong>（A 类 1677 万主机太大、C 类 254 主机太小，中等机构申请 B 类造成大量浪费）、不灵活（无法按实际需求细粒度分配，导致 IPv4 地址迅速耗尽，且缺乏两级以上的层次结构）。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 考前自测清单 -->
+    <section id="checklist">
+      <h2 class="sec-title">五、考前掌握度自测清单（自动保存勾选进度）</h2>
+      <div class="card checklist" id="checklistBox">
+        <label><input type="checkbox" data-k="c1"><span>能背出电路/报文/分组交换的优缺点，并能看懂时空示意图准确判断类型</span></label>
+        <label><input type="checkbox" data-k="c2"><span>能手画 NRZ、RZ、曼彻斯特、差分曼彻斯特 4 种波形（且记得写明跳变约定）</span></label>
+        <label><input type="checkbox" data-k="c3"><span>做字节填充时能准确插入 ESC，并且<strong>绝不忘记在首尾加上 SOH 和 EOT</strong></span></label>
+        <label><input type="checkbox" data-k="c4"><span>能熟练计算发送时延、传播时延、由两者相等反求链路带宽（注意 B→bit 乘 8）</span></label>
+        <label><input type="checkbox" data-k="c5"><span>能准确计算 CDMA 规格化内积并反向相加验算 S</span></label>
+        <label><input type="checkbox" data-k="c6"><span>能计算带 RTT 的有效数据率（总时间 = 发送时延 + RTT）</span></label>
+        <label><input type="checkbox" data-k="c7"><span>能用香农公式反求信噪比（记得减 1，且同时写出比值与 dB 两种形式）</span></label>
+        <label><input type="checkbox" data-k="c8"><span>能熟练做 CRC 模 2 除法（补 n 个 0，按位异或，余数固定为 n 位）</span></label>
+        <label><input type="checkbox" data-k="c9"><span>能一眼判断 A/B/C/D/E 类 IP 地址并说出第一字节范围与二进制前缀</span></label>
+        <label><input type="checkbox" data-k="c10"><span>能准确识别网络地址、直接广播地址、127 环回地址、0.x.x.x 地址并解释为何不可分配</span></label>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Theme toggle
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? '切换深色' : '切换浅色';
+  });
+
+  // Expand / collapse all details
+  let allOpen = true;
+  document.getElementById('toggleAllBtn').addEventListener('click', () => {
+    allOpen = !allOpen;
+    document.querySelectorAll('details.solution').forEach(d => d.open = allOpen);
+  });
+
+  // Interactive Waveform Generator (NRZ, RZ, Manchester, Diff Manchester)
+  function renderWaveforms() {
+    const raw = (document.getElementById('bitInput').value || '').replace(/[^01]/g, '');
+    const bits = raw.length ? raw : '10110010';
+    const mode = document.getElementById('manMode').value;
+    const cellW = 54, leftPad = 128, topPad = 24, rowH = 56;
+    const width = leftPad + bits.length * cellW + 24;
+    const height = topPad + 4 * rowH + 16;
+
+    function buildPath(pts) {
+      return pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+    }
+
+    const rows = [
+      { name: '不归零制 (NRZ)', color: '#2563eb', fn: () => {
+        const pts = [];
+        for (let i = 0; i < bits.length; i++) {
+          const x0 = leftPad + i * cellW, x1 = x0 + cellW;
+          const y = bits[i] === '1' ? -14 : 14;
+          pts.push([x0, y], [x1, y]);
+        }
+        return pts;
+      }},
+      { name: '归零制 (RZ)', color: '#0f766e', fn: () => {
+        const pts = [];
+        for (let i = 0; i < bits.length; i++) {
+          const x0 = leftPad + i * cellW, xm = x0 + cellW / 2, x1 = x0 + cellW;
+          const y = bits[i] === '1' ? -14 : 14;
+          pts.push([x0, y], [xm, y], [xm, 0], [x1, 0]);
+        }
+        return pts;
+      }},
+      { name: '曼彻斯特编码', color: '#d97706', fn: () => {
+        const pts = [];
+        for (let i = 0; i < bits.length; i++) {
+          const x0 = leftPad + i * cellW, xm = x0 + cellW / 2, x1 = x0 + cellW;
+          // cn: 1 = high->low, 0 = low->high; ieee: opposite
+          const isOne = bits[i] === '1';
+          const highFirst = mode === 'cn' ? isOne : !isOne;
+          const yA = highFirst ? -14 : 14;
+          const yB = -yA;
+          pts.push([x0, yA], [xm, yA], [xm, yB], [x1, yB]);
+        }
+        return pts;
+      }},
+      { name: '差分曼彻斯特', color: '#7c3aed', fn: () => {
+        const pts = [];
+        let cur = -14; // assume previous end level is high
+        for (let i = 0; i < bits.length; i++) {
+          const x0 = leftPad + i * cellW, xm = x0 + cellW / 2, x1 = x0 + cellW;
+          // 0 -> transition at boundary, 1 -> no transition at boundary
+          if (bits[i] === '0') cur = -cur;
+          const yA = cur;
+          cur = -cur; // always transition in middle
+          const yB = cur;
+          pts.push([x0, yA], [xm, yA], [xm, yB], [x1, yB]);
+        }
+        return pts;
+      }}
+    ];
+
+    let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" style="max-width:100%;height:auto;">`;
+    // Bit headers and vertical grid
+    for (let i = 0; i <= bits.length; i++) {
+      const x = leftPad + i * cellW;
+      svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${height - 10}" stroke="#cbd5e1" stroke-dasharray="3 3"/>`;
+      if (i < bits.length) {
+        svg += `<text x="${x + cellW / 2}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${bits[i]}</text>`;
+      }
+    }
+
+    rows.forEach((r, idx) => {
+      const cy = topPad + idx * rowH + rowH / 2;
+      svg += `<text x="6" y="${cy + 4}" font-size="12" font-weight="700" fill="currentColor">${r.name}</text>`;
+      svg += `<line x1="${leftPad}" y1="${cy}" x2="${width - 24}" y2="${cy}" stroke="#94a3b8" stroke-width="0.8"/>`;
+      const pts = r.fn().map(p => [p[0], cy + p[1]]);
+      svg += `<path d="${buildPath(pts)}" fill="none" stroke="${r.color}" stroke-width="2.4" stroke-linejoin="miter"/>`;
+    });
+
+    svg += `</svg>`;
+    document.getElementById('waveContainer').innerHTML = svg;
+  }
+
+  // Interactive Byte Stuffing
+  function runByteStuffing() {
+    const tokens = (document.getElementById('stuffInput').value || '').trim().split(/\s+/).filter(Boolean);
+    const special = new Set(['SOH', 'EOT', 'ESC']);
+    const stuffed = [];
+    tokens.forEach(t => {
+      const u = t.toUpperCase();
+      if (special.has(u)) {
+        stuffed.push('<strong style="color:var(--warn);">ESC</strong>');
+        stuffed.push('<code>' + u + '</code>');
+      } else {
+        stuffed.push('<code>' + t + '</code>');
+      }
+    });
+    document.getElementById('stuffOutput').innerHTML =
+      `<div><strong>1. 仅填充数据部分：</strong>${stuffed.join(' ')}</div>` +
+      `<div style="margin-top:6px;"><strong>2. 加上首尾帧定界符（最终发送帧）：</strong><strong style="color:var(--primary);">SOH</strong> ${stuffed.join(' ')} <strong style="color:var(--primary);">EOT</strong></div>`;
+  }
+
+  // Interactive CRC Calculator
+  function runCRC() {
+    const data = (document.getElementById('crcData').value || '').replace(/[^01]/g, '');
+    const poly = (document.getElementById('crcPoly').value || '').replace(/[^01]/g, '');
+    const out = document.getElementById('crcResult');
+    if (!data || poly.length < 2 || poly[0] !== '1') {
+      out.innerHTML = '<span style="color:var(--danger);">请输入合法的二进制数据，且除数 P 需以 1 开头、长度 ≥ 2。</span>';
+      return;
+    }
+    const n = poly.length - 1;
+    const padded = (data + '0'.repeat(n)).split('').map(Number);
+    const pArr = poly.split('').map(Number);
+    let q = '';
+    for (let i = 0; i <= padded.length - poly.length; i++) {
+      if (padded[i] === 1) {
+        q += '1';
+        for (let j = 0; j < poly.length; j++) padded[i + j] ^= pArr[j];
+      } else {
+        q += '0';
+      }
+    }
+    const rem = padded.slice(padded.length - n).join('');
+    out.innerHTML =
+      `补 0 位数：<code>${n}</code> ｜ 商：<code>${q}</code> ｜ <strong>CRC 余数 (FCS)：<code style="color:var(--primary);font-size:1.05em;">${rem}</code></strong><br>` +
+      `最终发送帧：<code>${data}<strong style="color:var(--primary);">${rem}</strong></code>`;
+  }
+
+  // Interactive IPv4 Class & Assignability Analyzer
+  function analyzeIP() {
+    const val = (document.getElementById('ipInput').value || '').trim();
+    const out = document.getElementById('ipResult');
+    const parts = val.split('.');
+    if (parts.length !== 4 || parts.some(p => !/^\d+$/.test(p) || +p < 0 || +p > 255)) {
+      out.innerHTML = '<span style="color:var(--danger);">请输入合法的点分十进制 IPv4 地址（每段 0~255）。</span>';
+      return;
+    }
+    const [a, b, c, d] = parts.map(Number);
+    const binA = a.toString(2).padStart(8, '0');
+    let cls = '', assignable = true, reason = '';
+    if (a <= 127) {
+      cls = 'A 类';
+      if (a === 0) { assignable = false; reason = '网络号全 0（0.0.0.0/8），表示本网络或本网络上的主机，不能分配。'; }
+      else if (a === 127) { assignable = false; reason = '网络号为 127（127.0.0.0/8），为本地环回测试地址（Loopback），不能分配。'; }
+      else if (b === 0 && c === 0 && d === 0) { assignable = false; reason = 'A 类主机号全 0，为网络地址，不能分配。'; }
+      else if (b === 255 && c === 255 && d === 255) { assignable = false; reason = 'A 类主机号全 1，为直接广播地址，不能分配。'; }
+      else { reason = 'A 类单播地址，网络号合法且主机号非全 0、非全 1，可分配给主机或路由器。'; }
+    } else if (a <= 191) {
+      cls = 'B 类';
+      if (c === 0 && d === 0) { assignable = false; reason = 'B 类主机号全 0，为网络地址，不能分配。'; }
+      else if (c === 255 && d === 255) { assignable = false; reason = 'B 类主机号全 1，为直接广播地址，不能分配。'; }
+      else { reason = 'B 类单播地址，网络号合法且主机号非全 0、非全 1，可分配给主机或路由器。'; }
+    } else if (a <= 223) {
+      cls = 'C 类';
+      if (d === 0) { assignable = false; reason = 'C 类主机号全 0，为网络地址，不能分配。'; }
+      else if (d === 255) { assignable = false; reason = 'C 类主机号全 1，为直接广播地址，不能分配。'; }
+      else { reason = 'C 类单播地址，网络号合法且主机号非全 0、非全 1，可分配给主机或路由器。'; }
+    } else if (a <= 239) {
+      cls = 'D 类';
+      assignable = false;
+      reason = 'D 类多播（组播）地址，不能作为单播地址分配给主机或路由器接口。';
+    } else {
+      cls = 'E 类';
+      assignable = false;
+      reason = (a === 255 && b === 255 && c === 255 && d === 255)
+        ? '全 1 受限广播地址（且属 E 类保留段），不能分配。'
+        : 'E 类保留地址，不能分配给主机或路由器。';
+    }
+    out.innerHTML =
+      `类别：<strong>${cls}</strong>（第一字节二进制 <code>${binA}</code>） ｜ ` +
+      (assignable ? '<span class="pill-ok">可以分配</span>' : '<span class="pill-no">不能分配</span>') +
+      `<div style="margin-top:4px;">原因：${reason}</div>`;
+  }
+
+  // Checklist persistence
+  const storeKey = 'cn_review_checklist_v1';
+  const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+  document.querySelectorAll('#checklistBox input[type="checkbox"]').forEach(cb => {
+    const k = cb.dataset.k;
+    if (saved[k]) cb.checked = true;
+    cb.addEventListener('change', () => {
+      saved[k] = cb.checked;
+      localStorage.setItem(storeKey, JSON.stringify(saved));
+    });
+  });
+
+  // Initial renders
+  renderWaveforms();
+  runByteStuffing();
+  runCRC();
+  analyzeIP();
+</script>
+</body>
+</html>
