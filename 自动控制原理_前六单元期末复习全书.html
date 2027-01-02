@@ -2507,72 +2507,103 @@
 
   <div class="orig-fig-box">
     <div class="orig-fig-badge">📌 原题原理示意图（胡寿松第五版 习题 1-4）</div>
-    <svg viewBox="0 0 845 275" width="815" height="265" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="orig-u1-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
-        </marker>
-      </defs>
-      <!-- 电桥电源框（左侧反馈电位器 + 右侧给定电位器，与正文及教材原图完全一致且走线无穿框） -->
-      <rect x="20" y="24" width="222" height="212" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,4"/>
-      <text x="131" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">电位器测差电桥</text>
-      <!-- 电源上下母线 -->
-      <line x1="48" y1="68" x2="214" y2="68" stroke="#1e293b" stroke-width="1.6"/>
-      <line x1="48" y1="212" x2="214" y2="212" stroke="#1e293b" stroke-width="1.6"/>
-      <text x="40" y="64" font-size="13" font-weight="700" fill="#b91c1c">+</text>
-      <text x="40" y="226" font-size="15" font-weight="700" fill="#1d4ed8">−</text>
-      <text x="131" y="61" text-anchor="middle" font-size="11.5" fill="#64748b">直流电源 U</text>
+    <svg viewBox="0 0 760 320" width="740" height="312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图1 仓库大门自动开闭控制系统原理图">
+  <defs>
+    <marker id="orig-u1-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1e293b"/>
+    </marker>
+    <pattern id="orig-u1-ground" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="760" height="320" rx="8" fill="#ffffff"/>
 
-      <!-- 左侧：反馈电位器 -->
-      <rect x="68" y="88" width="18" height="102" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
-      <line x1="77" y1="68" x2="77" y2="88" stroke="#1e293b" stroke-width="1.6"/>
-      <line x1="77" y1="190" x2="77" y2="212" stroke="#1e293b" stroke-width="1.6"/>
-      <text x="77" y="230" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f766e">反馈电位器</text>
-      <!-- 反馈滑动触点走底部绕至放大器下端（完全不穿给定电位器） -->
-      <polyline points="86,158 118,158 118,198 256,198 256,162 280,162" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
+  <!-- 最外层回线：开门/关门切换开关 -> 放大器下输入端 -->
+  <polyline points="612,216 644,216 644,24 38,24 38,136 86,136" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
 
-      <!-- 右侧：给定电位器 -->
-      <rect x="176" y="88" width="18" height="102" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-      <line x1="185" y1="68" x2="185" y2="88" stroke="#1e293b" stroke-width="1.6"/>
-      <line x1="185" y1="190" x2="185" y2="212" stroke="#1e293b" stroke-width="1.6"/>
-      <text x="185" y="230" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">给定电位器</text>
-      <!-- 开关标注 -->
-      <line x1="146" y1="104" x2="174" y2="104" stroke="#15803d" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
-      <text x="132" y="108" font-size="10.5" fill="#15803d" font-weight="600">开</text>
-      <line x1="146" y1="172" x2="174" y2="172" stroke="#b45309" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
-      <text x="132" y="176" font-size="10.5" fill="#b45309" font-weight="600">关</text>
-      <!-- 给定滑动触点直连放大器上端 -->
-      <polyline points="194,126 280,126" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
-      <text x="256" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Δu</text>
+  <!-- 内层回线：左电位器滑臂 -> 放大器上输入端 -->
+  <polyline points="528,262 528,48 60,48 60,112 86,112" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
 
-      <!-- 放大器 -->
-      <polygon points="282,108 282,182 360,145" fill="#fff" stroke="#1e293b" stroke-width="2"/>
-      <text x="311" y="149" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">放大器</text>
-      <line x1="360" y1="145" x2="418" y2="145" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
-      <text x="389" y="136" text-anchor="middle" font-size="12" fill="#475569">u</text>
+  <!-- 放大器 -->
+  <rect x="88" y="96" width="90" height="56" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="133" y="130" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">放大器</text>
 
-      <!-- 伺服电动机 -->
-      <circle cx="452" cy="145" r="30" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-      <text x="452" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">SM</text>
-      <text x="452" y="158" text-anchor="middle" font-size="10.5" fill="#475569">伺服电机</text>
+  <!-- u 连线 -->
+  <line x1="178" y1="124" x2="232" y2="124" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
+  <text x="205" y="116" text-anchor="middle" font-size="16" font-style="italic" font-weight="600" fill="#0f172a">u</text>
 
-      <!-- 机械传动轴 + 绞盘 -->
-      <line x1="482" y1="145" x2="544" y2="145" stroke="#1e293b" stroke-width="3.2"/>
-      <rect x="544" y="118" width="44" height="54" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-      <text x="566" y="149" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">绞盘</text>
+  <!-- 伺服电动机 -->
+  <rect x="234" y="96" width="90" height="56" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="279" y="120" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">伺服</text>
+  <text x="279" y="141" text-anchor="middle" font-size="15.5" font-weight="600" fill="#0f172a">电动机</text>
 
-      <!-- 钢索与滑轮带动仓库大门 -->
-      <polyline points="588,130 676,130 676,108" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4,2"/>
-      <rect x="642" y="42" width="136" height="66" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
-      <text x="710" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">仓库大门</text>
-      <text x="710" y="92" text-anchor="middle" font-size="11.5" fill="#475569">（被控对象）</text>
-      <line x1="788" y1="54" x2="788" y2="96" stroke="#15803d" stroke-width="2" marker-end="url(#orig-u1-arr)" marker-start="url(#orig-u1-arr)"/>
-      <text x="797" y="79" font-size="11" fill="#15803d" font-weight="700">开/关</text>
+  <!-- 传动轴 -->
+  <line x1="324" y1="124" x2="398" y2="124" stroke="#1e293b" stroke-width="2"/>
 
-      <!-- 机械位置反馈虚线从底部左侧接入反馈电位器滑臂（与电气走线零碰撞） -->
-      <polyline points="710,108 710,256 34,256 34,158 66,158" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#orig-u1-arr)"/>
-      <text x="410" y="250" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f766e">机械联动：大门实际位置带动左侧反馈电位器触点同步移动</text>
-    </svg>
+  <!-- 绞盘（3D 圆柱滚筒 + 缠绕钢索） -->
+  <!-- 滚筒上下边与右端圆弧 -->
+  <path d="M 398,96 L 502,96 A 14,28 0 0,1 502,152 L 398,152" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+  <!-- 滚筒左端椭圆 -->
+  <ellipse cx="398" cy="124" rx="14" ry="28" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="398" cy="124" r="2.2" fill="#1e293b"/>
+  <!-- 钢索缠绕弧线 -->
+  <path d="M 424,96 A 12,28 0 0,1 424,152" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <path d="M 446,96 A 12,28 0 0,1 446,152" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <path d="M 468,96 A 12,28 0 0,1 468,152" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <path d="M 488,96 A 12,28 0 0,1 488,152" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="502" y="120" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">绞</text>
+  <text x="502" y="140" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">盘</text>
+
+  <!-- 钢索 + 弹簧 + 门 -->
+  <line x1="468" y1="152" x2="468" y2="176" stroke="#1e293b" stroke-width="1.8"/>
+  <polyline points="468,176 476,181 460,189 476,197 460,205 476,213 468,218" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="468" y1="218" x2="468" y2="236" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- 门与地面阴影 -->
+  <rect x="448" y="236" width="40" height="54" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="468" y="269" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">门</text>
+  <line x1="436" y1="290" x2="500" y2="290" stroke="#1e293b" stroke-width="2"/>
+  <rect x="438" y="290" width="60" height="9" fill="url(#orig-u1-ground)"/>
+
+  <!-- 门 -> 左侧反馈电位器滑动触点（机械联动箭头） -->
+  <line x1="488" y1="262" x2="536" y2="262" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
+
+  <!-- 电桥：上下母线 + 直流电池 + 左右两电位器 -->
+  <line x1="544" y1="196" x2="604" y2="196" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="544" y1="304" x2="604" y2="304" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="574" cy="196" r="2.8" fill="#1e293b"/>
+  <circle cx="574" cy="304" r="2.8" fill="#1e293b"/>
+
+  <!-- 左电位器（反馈电位器） -->
+  <line x1="544" y1="196" x2="544" y2="212" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="539" y="212" width="10" height="76" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="544" y1="288" x2="544" y2="304" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- 中间直流电池组 -->
+  <line x1="574" y1="196" x2="574" y2="236" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="564" y1="236" x2="584" y2="236" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="569" y1="244" x2="579" y2="244" stroke="#1e293b" stroke-width="3"/>
+  <line x1="564" y1="252" x2="584" y2="252" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="569" y1="260" x2="579" y2="260" stroke="#1e293b" stroke-width="3"/>
+  <line x1="574" y1="260" x2="574" y2="304" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- 右电位器（给定电位器） -->
+  <line x1="604" y1="196" x2="604" y2="212" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="599" y="212" width="10" height="76" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="604" y1="288" x2="604" y2="304" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- 开门开关与关门开关触点 + 切换闸刀 -->
+  <line x1="636" y1="226" x2="611" y2="226" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
+  <line x1="636" y1="274" x2="611" y2="274" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr)"/>
+  <!-- 切换开关刀片（与最外层回线末端 644,216 相连） -->
+  <polyline points="644,216 636,226" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="644" cy="216" r="2.2" fill="#1e293b"/>
+
+  <!-- 开关文字标注 -->
+  <text x="654" y="204" font-size="14.5" font-weight="600" fill="#0f172a">开门</text>
+  <text x="654" y="223" font-size="14.5" font-weight="600" fill="#0f172a">开关</text>
+  <text x="646" y="294" font-size="14.5" font-weight="600" fill="#0f172a">关门开关</text>
+</svg>
     <div class="diagram-caption">原题图 1：仓库大门自动开闭控制系统物理原理示意图</div>
   </div>
   
@@ -2698,71 +2729,124 @@
 
   <div class="orig-fig-box">
     <div class="orig-fig-badge">📌 原题原理示意图（自整角机随动系统）</div>
-    <svg viewBox="0 0 860 250" width="830" height="240" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="orig-u1-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
-        </marker>
-      </defs>
-      <!-- 给定转角与自整角发送机 TX -->
-      <text x="16" y="78" font-size="13" font-weight="700" fill="#1d4ed8">指令 θᵢ</text>
-      <line x1="20" y1="88" x2="72" y2="88" stroke="#1e293b" stroke-width="2" marker-end="url(#orig-u1-arr2)"/>
-      <circle cx="104" cy="88" r="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-      <text x="104" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">TX</text>
-      <text x="104" y="101" text-anchor="middle" font-size="10" fill="#475569">发送机</text>
-      <!-- 三相联络线 -->
-      <line x1="132" y1="78" x2="196" y2="78" stroke="#64748b" stroke-width="1.4"/>
-      <line x1="132" y1="88" x2="196" y2="88" stroke="#64748b" stroke-width="1.4"/>
-      <line x1="132" y1="98" x2="196" y2="98" stroke="#64748b" stroke-width="1.4"/>
-      <text x="164" y="71" text-anchor="middle" font-size="10" fill="#64748b">三相绕组</text>
+    <svg viewBox="0 0 820 295" width="800" height="288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图2 自整角机随动系统原理图">
+  <defs>
+    <marker id="orig-u1-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="820" height="295" rx="8" fill="#ffffff"/>
 
-      <!-- 自整角接收机 TR -->
-      <circle cx="226" cy="88" r="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-      <text x="226" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">TR</text>
-      <text x="226" y="101" text-anchor="middle" font-size="10" fill="#475569">接收机</text>
-      <line x1="254" y1="88" x2="304" y2="88" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr2)"/>
-      <text x="279" y="79" text-anchor="middle" font-size="11" fill="#b91c1c">u<tspan dy="3" font-size="8.5">e</tspan><tspan dy="-3">(交流)</tspan></text>
+  <!-- 左侧交流电源 (~) -->
+  <circle cx="24" cy="54" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="24" cy="86" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="24" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">~</text>
+  <line x1="28" y1="54" x2="96" y2="54" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="28" y1="86" x2="96" y2="86" stroke="#1e293b" stroke-width="1.7"/>
 
-      <!-- 相敏整流放大器 -->
-      <rect x="306" y="62" width="110" height="52" rx="6" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
-      <text x="361" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">相敏整流</text>
-      <text x="361" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">放大器</text>
-      <line x1="416" y1="88" x2="462" y2="88" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr2)"/>
+  <!-- 发送自整角机 TX（同心双圆） -->
+  <circle cx="118" cy="70" r="32" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="118" cy="70" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="118" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">TX</text>
 
-      <!-- 功率放大器 -->
-      <rect x="464" y="62" width="90" height="52" rx="6" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
-      <text x="509" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">功率</text>
-      <text x="509" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">放大器</text>
-      <line x1="554" y1="88" x2="594" y2="88" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr2)"/>
+  <!-- TX 左侧虚线输入轴 θi -->
+  <line x1="66" y1="86" x2="66" y2="188" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <path d="M 46,162 Q 66,172 86,162" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr2)"/>
+  <text x="72" y="186" font-size="15" font-style="italic" font-weight="600" fill="#0f172a">θ<tspan dy="4" font-size="11">i</tspan></text>
 
-      <!-- 直流伺服电动机 SM -->
-      <circle cx="626" cy="88" r="28" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-      <text x="626" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">SM</text>
-      <text x="626" y="101" text-anchor="middle" font-size="10" fill="#92400e">伺服电机</text>
+  <!-- TX 与 TR 三相定子连线 -->
+  <line x1="138" y1="44" x2="210" y2="44" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="150" y1="70" x2="198" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="138" y1="96" x2="210" y2="96" stroke="#1e293b" stroke-width="1.6"/>
 
-      <!-- 减速器 -->
-      <line x1="654" y1="88" x2="686" y2="88" stroke="#1e293b" stroke-width="3"/>
-      <rect x="686" y="66" width="56" height="44" rx="5" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
-      <text x="714" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">减速器</text>
+  <!-- 接收自整角机 TR（同心双圆） -->
+  <circle cx="230" cy="70" r="32" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="230" cy="70" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="230" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">TR</text>
 
-      <!-- 负载 -->
-      <line x1="742" y1="88" x2="774" y2="88" stroke="#1e293b" stroke-width="3"/>
-      <rect x="774" y="64" width="66" height="48" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
-      <text x="807" y="85" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">负载</text>
-      <text x="807" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">θₒ</text>
+  <!-- TR 到 相敏整流放大 的两条交流误差信号线 -->
+  <line x1="258" y1="54" x2="322" y2="54" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="258" y1="86" x2="322" y2="86" stroke="#1e293b" stroke-width="1.7"/>
 
-      <!-- 测速发电机 TG 局部负反馈内环 -->
-      <line x1="626" y1="116" x2="626" y2="152" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="4,2"/>
-      <circle cx="626" cy="176" r="22" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
-      <text x="626" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">TG</text>
-      <text x="626" y="188" text-anchor="middle" font-size="9.5" fill="#0f766e">测速机</text>
-      <polyline points="604,176 440,176 440,94" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#orig-u1-arr2)"/>
-      <text x="520" y="169" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f766e">局部速度负反馈（−）</text>
+  <!-- 相敏整流放大 -->
+  <rect x="322" y="28" width="54" height="86" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="349" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">相敏</text>
+  <text x="349" y="76" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">整流</text>
+  <text x="349" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">放大</text>
 
-      <!-- 机械位置主反馈外环 θo 回 TR -->
-      <polyline points="807,112 807,226 226,226 226,118" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#orig-u1-arr2)"/>
-      <text x="515" y="219" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">机械同轴位置主负反馈：负载实际转角 θₒ 传回 TR 转子</text>
-    </svg>
+  <!-- 相敏整流放大 -> 功率放大（上端直连 + -> +） -->
+  <line x1="376" y1="48" x2="438" y2="48" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="385" y="42" font-size="14" font-weight="700" fill="#0f172a">+</text>
+  <text x="424" y="42" font-size="14" font-weight="700" fill="#0f172a">+</text>
+
+  <!-- 功率放大（上方带三角形放大器符号） -->
+  <rect x="438" y="28" width="56" height="86" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="456,38 456,56 476,47" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="466" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">功率</text>
+  <text x="466" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">放大</text>
+
+  <!-- 功率放大 -> SM 电枢回路 -->
+  <polyline points="494,48 524,48 524,28 608,28 608,52" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="494,94 524,94 524,114 608,114 608,90" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+
+  <!-- SM 独立励磁绕组（左侧竖直 4 圈线圈 + / -） -->
+  <circle cx="566" cy="40" r="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="578" y="45" font-size="13" font-weight="700" fill="#0f172a">+</text>
+  <path d="M 566,43 L 566,52 C 574,52 574,62 566,62 C 574,62 574,72 566,72 C 574,72 574,82 566,82 C 574,82 574,92 566,92 L 566,100" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="566" cy="103" r="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="578" y="108" font-size="14" font-weight="700" fill="#0f172a">−</text>
+
+  <!-- 伺服电动机 SM -->
+  <circle cx="608" cy="71" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="608" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">SM</text>
+
+  <!-- SM 输出虚线轴 -> 减速器 -> 负载 -->
+  <line x1="627" y1="71" x2="682" y2="71" stroke="#1e293b" stroke-width="1.7" stroke-dasharray="6,4"/>
+  <!-- 转速 n 箭头 -->
+  <path d="M 660,50 Q 674,71 660,92" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr2)"/>
+  <text x="665" y="46" font-size="14" font-style="italic" font-weight="600" fill="#0f172a">n</text>
+
+  <!-- 减速器（矩形加对角叉号） -->
+  <rect x="682" y="48" width="28" height="46" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="682" y1="48" x2="710" y2="94" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="710" y1="48" x2="682" y2="94" stroke="#1e293b" stroke-width="1.6"/>
+
+  <!-- 减速器 -> 负载 输出轴 θo -->
+  <line x1="710" y1="71" x2="758" y2="71" stroke="#1e293b" stroke-width="1.7" stroke-dasharray="6,4"/>
+  <path d="M 738,50 Q 752,71 738,92" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr2)"/>
+  <text x="742" y="46" font-size="15" font-style="italic" font-weight="600" fill="#0f172a">θ<tspan dy="4" font-size="11">o</tspan></text>
+
+  <!-- 负载 -->
+  <rect x="758" y="48" width="48" height="46" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="782" y="76" text-anchor="middle" font-size="14.5" font-weight="600" fill="#0f172a">负载</text>
+
+  <!-- SM 轴向下虚线耦合至测速发电机 TG -->
+  <line x1="654" y1="71" x2="654" y2="174" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="6,4"/>
+
+  <!-- 测速发电机 TG 及其串联速度负反馈回路 -->
+  <circle cx="654" cy="192" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="654" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">TG</text>
+  <text x="625" y="186" font-size="14" font-weight="700" fill="#0f172a">+</text>
+  <text x="678" y="186" font-size="15" font-weight="700" fill="#0f172a">−</text>
+
+  <!-- TG 励磁绕组（水平 4 圈线圈 + / -） -->
+  <circle cx="622" cy="236" r="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="622" y="227" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">+</text>
+  <path d="M 625,236 L 634,236 C 634,227 644,227 644,236 C 644,227 654,227 654,236 C 654,227 664,227 664,236 C 664,227 674,227 674,236 L 683,236" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="686" cy="236" r="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="686" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">−</text>
+
+  <!-- 速度负反馈串联连线：相敏下端(-) -> TG(-) -> TG(+) -> 功率放大下端(-) -->
+  <text x="385" y="90" font-size="15" font-weight="700" fill="#0f172a">−</text>
+  <text x="424" y="90" font-size="15" font-weight="700" fill="#0f172a">−</text>
+  <polyline points="376,94 398,94 398,258 704,258 704,192 672,192" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="636,192 418,192 418,94 438,94" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+
+  <!-- 最底部机械位置主反馈虚线：负载输出轴 θo -> TR 转子轴 θo -->
+  <polyline points="732,71 732,280 302,280 302,86" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <path d="M 282,172 Q 302,182 322,172" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr2)"/>
+  <text x="307" y="196" font-size="15" font-style="italic" font-weight="600" fill="#0f172a">θ<tspan dy="4" font-size="11">o</tspan></text>
+</svg>
     <div class="diagram-caption">原题图 2：自整角机随动系统物理原理示意图</div>
   </div>
   
@@ -2953,86 +3037,131 @@
 
   <div class="orig-fig-box">
     <div class="orig-fig-badge">📌 原题原理示意图（图 3(a) 无差调压 vs 图 3(b) 有差调压）</div>
-    <svg viewBox="0 0 860 270" width="830" height="260" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="orig-u1-arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
-        </marker>
-      </defs>
-      <!-- ===== 左：图3(a) 无差自动调压系统 ===== -->
-      <rect x="10" y="12" width="415" height="246" rx="10" fill="#f8fafc" stroke="#bfdbfe" stroke-width="1.6"/>
-      <text x="217" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">图 3(a) 含伺服电动机的自动调压系统（无差）</text>
+    <svg viewBox="0 0 840 315" width="820" height="308" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图3 自动调压系统原理图">
+  <defs>
+    <marker id="orig-u1-arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="840" height="315" rx="8" fill="#ffffff"/>
 
-      <text x="18" y="96" font-size="11.5" font-weight="700" fill="#1d4ed8">u<tspan dy="3" font-size="8.5">r</tspan><tspan dy="-3">(110V)</tspan></text>
-      <circle cx="96" cy="108" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.6"/>
-      <text x="96" y="112" text-anchor="middle" font-size="12" font-weight="700">Σ</text>
-      <line x1="36" y1="108" x2="84" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="79" y="102" font-size="12" font-weight="700" fill="#15803d">+</text>
-      <text x="103" y="131" font-size="14" font-weight="700" fill="#b91c1c">−</text>
+  <!-- ==================== (a) 无差系统 ==================== -->
+  <!-- 独立励磁电源 uf -->
+  <circle cx="116" cy="36" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="102" y="41" font-size="14" font-weight="700" fill="#0f172a">+</text>
+  <text x="150" y="41" text-anchor="middle" font-size="15" font-style="italic" font-weight="600" fill="#0f172a">u<tspan dy="4" font-size="11">f</tspan></text>
+  <circle cx="186" cy="36" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="198" y="41" font-size="15" font-weight="700" fill="#0f172a">−</text>
 
-      <!-- 放大器 -->
-      <line x1="107" y1="108" x2="128" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <polygon points="130,88 130,128 174,108" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
-      <text x="145" y="112" text-anchor="middle" font-size="11" font-weight="700">K</text>
-      <line x1="174" y1="108" x2="196" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
+  <!-- 励磁回路：+ -> 滑动变阻器 -> 励磁绕组 if -> - -->
+  <polyline points="116,40 116,104 136,104" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- 滑动变阻器 -->
+  <rect x="136" y="97" width="44" height="14" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- 双向滑动箭头 -->
+  <line x1="142" y1="88" x2="174" y2="88" stroke="#1e293b" stroke-width="1.4" marker-start="url(#orig-u1-arr3)" marker-end="url(#orig-u1-arr3)"/>
+  <!-- 变阻器滑臂连线至励磁线圈 -->
+  <polyline points="158,111 158,128 186,128 186,104" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="180" y1="104" x2="186" y2="104" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- 励磁绕组（竖直 4 圈线圈） -->
+  <path d="M 186,40 L 186,58 C 195,58 195,69 186,69 C 195,69 195,80 186,80 C 195,80 195,91 186,91 C 195,91 195,102 186,102 L 186,104" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- if 电流箭头 -->
+  <line x1="175" y1="54" x2="175" y2="78" stroke="#1e293b" stroke-width="1.5" marker-end="url(#orig-u1-arr3)"/>
+  <text x="163" y="70" font-size="14" font-style="italic" font-weight="600" fill="#0f172a">i<tspan dy="4" font-size="10.5">f</tspan></text>
 
-      <!-- 伺服电机 SM + 滑动变阻器 + 独立励磁电源 uf -->
-      <circle cx="218" cy="108" r="20" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
-      <text x="218" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">SM</text>
-      <line x1="238" y1="108" x2="262" y2="108" stroke="#b45309" stroke-width="2" stroke-dasharray="3,2"/>
-      <rect x="262" y="92" width="48" height="32" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
-      <text x="286" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">变阻器</text>
-      <text x="286" y="76" text-anchor="middle" font-size="10.5" fill="#475569">独立电源 u<tspan dy="2.5" font-size="8">f</tspan></text>
-      <line x1="286" y1="80" x2="286" y2="92" stroke="#475569" stroke-width="1.4"/>
+  <!-- 发电机 G -->
+  <circle cx="232" cy="76" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="232" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">G</text>
+  <line x1="224" y1="84" x2="240" y2="84" stroke="#1e293b" stroke-width="1.6"/>
+  <polyline points="232,57 232,38 318,38" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="232,95 232,114 318,114" fill="none" stroke="#1e293b" stroke-width="1.7"/>
 
-      <!-- 发电机 G -->
-      <line x1="310" y1="108" x2="338" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="324" y="100" text-anchor="middle" font-size="11" fill="#0f766e">i<tspan dy="2.5" font-size="8.5">f</tspan></text>
-      <circle cx="364" cy="108" r="24" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
-      <text x="364" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">G</text>
-      <text x="364" y="121" text-anchor="middle" font-size="10" fill="#15803d">发电机</text>
-      <line x1="388" y1="108" x2="418" y2="108" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr3)"/>
-      <text x="403" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">uₒ</text>
+  <!-- 负载 (a) -->
+  <rect x="318" y="20" width="38" height="108" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="337" y="64" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">负</text>
+  <text x="337" y="90" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">载</text>
 
-      <!-- 负反馈 -->
-      <circle cx="398" cy="108" r="2.8" fill="#1e293b"/>
-      <polyline points="398,108 398,214 96,214 96,120" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="247" y="206" text-anchor="middle" font-size="10" fill="#475569">电压负反馈（Δu=0 时 SM 停转并保持新励磁）</text>
-      <text x="217" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">★ 含积分环节 → 带载稳态仍保持 110V</text>
+  <!-- 放大器 K (a) -->
+  <rect x="148" y="182" width="52" height="72" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="165,194 165,212 185,203" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="174" y="238" text-anchor="middle" font-size="16" font-style="italic" font-weight="700" fill="#0f172a">K</text>
 
-      <!-- ===== 右：图3(b) 有差自动调压系统 ===== -->
-      <rect x="438" y="12" width="412" height="246" rx="10" fill="#f8fafc" stroke="#fde68a" stroke-width="1.6"/>
-      <text x="644" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b45309">图 3(b) 放大器直接励磁的调压系统（有差）</text>
+  <!-- 发电机端电压反馈至 K 与 给定电位器 -->
+  <circle cx="272" cy="38" r="3" fill="#1e293b"/>
+  <polyline points="272,38 272,198 200,198" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="298" cy="114" r="3" fill="#1e293b"/>
+  <line x1="298" y1="114" x2="298" y2="226" stroke="#1e293b" stroke-width="1.7" marker-end="url(#orig-u1-arr3)"/>
 
-      <text x="454" y="102" font-size="12" font-weight="700" fill="#1d4ed8">uᵣ</text>
-      <circle cx="510" cy="108" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.6"/>
-      <text x="510" y="112" text-anchor="middle" font-size="12" font-weight="700">Σ</text>
-      <line x1="454" y1="108" x2="498" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="490" y="101" font-size="12" font-weight="700" fill="#15803d">+</text>
-      <text x="518" y="131" font-size="14" font-weight="700" fill="#b91c1c">−</text>
+  <!-- 底部给定基准电池与电位器 -->
+  <rect x="276" y="230" width="44" height="12" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="200" y1="236" x2="276" y2="236" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="256" cy="236" r="3" fill="#1e293b"/>
+  <polyline points="256,236 256,262 294,262" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="320,236 346,236 346,262 304,262" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- 基准电池极板 -->
+  <line x1="294" y1="252" x2="294" y2="272" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="304" y1="256" x2="304" y2="268" stroke="#1e293b" stroke-width="3.2"/>
 
-      <!-- 放大器直接励磁 -->
-      <line x1="521" y1="108" x2="578" y2="108" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="550" y="99" text-anchor="middle" font-size="11.5" fill="#b91c1c">Δu</text>
-      <polygon points="580,82 580,134 654,108" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-      <text x="608" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">放大器</text>
+  <!-- 伺服电动机 SM (a) 及斜向齿轮减速机构 -->
+  <circle cx="84" cy="200" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="84" y="205" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">SM</text>
+  <line x1="102" y1="200" x2="148" y2="200" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="66,200 32,200 32,238 148,238" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <!-- 斜向机械传动轴 + 减速器 -->
+  <line x1="97" y1="187" x2="156" y2="112" stroke="#1e293b" stroke-width="1.7" marker-end="url(#orig-u1-arr3)"/>
+  <g transform="translate(126,150) rotate(-48)">
+    <rect x="-14" y="-9" width="28" height="18" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+    <line x1="-14" y1="-9" x2="14" y2="9" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="14" y1="-9" x2="-14" y2="9" stroke="#1e293b" stroke-width="1.5"/>
+  </g>
+  <text x="195" y="298" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a">(a) 无差系统</text>
 
-      <!-- 直接供发电机励磁 -->
-      <line x1="654" y1="108" x2="732" y2="108" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr3)"/>
-      <text x="693" y="99" text-anchor="middle" font-size="11" fill="#b45309">直接提供 i<tspan dy="2.5" font-size="8.5">f</tspan></text>
+  <!-- ==================== (b) 有差系统 ==================== -->
+  <!-- 左侧给定电压端子与竖直给定电位器 -->
+  <circle cx="446" cy="176" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="434" y="181" font-size="15" font-weight="700" fill="#0f172a">−</text>
+  <circle cx="446" cy="264" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="433" y="269" font-size="14" font-weight="700" fill="#0f172a">+</text>
+  <polyline points="450,176 498,176 498,200" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <rect x="492" y="200" width="12" height="40" fill="#ffffff" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="498" y1="240" x2="498" y2="264" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="498" cy="264" r="3" fill="#1e293b"/>
 
-      <circle cx="760" cy="108" r="24" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
-      <text x="760" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">G</text>
-      <text x="760" y="121" text-anchor="middle" font-size="10" fill="#15803d">发电机</text>
-      <line x1="784" y1="108" x2="836" y2="108" stroke="#1e293b" stroke-width="1.8" marker-end="url(#orig-u1-arr3)"/>
-      <text x="812" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">uₒ</text>
+  <!-- 放大器 K (b) 横向块 -->
+  <rect x="526" y="166" width="76" height="36" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="538,175 538,193 554,184" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="578" y="190" text-anchor="middle" font-size="16" font-style="italic" font-weight="700" fill="#0f172a">K</text>
 
-      <!-- 负反馈 -->
-      <circle cx="810" cy="108" r="2.8" fill="#1e293b"/>
-      <polyline points="810,108 810,214 510,214 510,120" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#orig-u1-arr3)"/>
-      <text x="660" y="206" text-anchor="middle" font-size="10" fill="#475569">无积分，需更大 i<tspan dy="2.5" font-size="7.5">f</tspan><tspan dy="-2.5"> ⇒ 必维持更大偏差 Δu₁ &gt; Δu₀</tspan></text>
-      <text x="644" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">★ 纯比例放大 → 带载稳态稍低于 110V</text>
-    </svg>
+  <!-- 电位器滑臂 -> 放大器 K -->
+  <polyline points="504,220 554,220 554,202" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <line x1="518" y1="220" x2="506" y2="220" stroke="#1e293b" stroke-width="1.7" marker-end="url(#orig-u1-arr3)"/>
+
+  <!-- 放大器直接向发电机励磁绕组供电 if -->
+  <polyline points="536,166 536,76 594,76 594,104" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <path d="M 594,104 C 603,104 603,115 594,115 C 603,115 603,126 594,126 C 603,126 603,137 594,137 C 603,137 603,148 594,148 L 594,166" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <text x="580" y="128" font-size="14" font-style="italic" font-weight="600" fill="#0f172a">i<tspan dy="4" font-size="10.5">f</tspan></text>
+
+  <!-- 发电机 G (b) -->
+  <circle cx="634" cy="126" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="634" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">G</text>
+  <line x1="626" y1="134" x2="642" y2="134" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="646" y="104" font-size="13" font-weight="700" fill="#0f172a">+</text>
+  <text x="646" y="156" font-size="14" font-weight="700" fill="#0f172a">−</text>
+  <polyline points="634,107 634,76 720,76" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <polyline points="634,145 634,176 720,176" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+
+  <!-- 负载 (b) -->
+  <rect x="720" y="54" width="38" height="142" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="739" y="114" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">负</text>
+  <text x="739" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">载</text>
+
+  <!-- 电压负反馈比较回路 -->
+  <circle cx="668" cy="176" r="3" fill="#1e293b"/>
+  <polyline points="668,176 668,220 578,220 578,202" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+  <circle cx="696" cy="76" r="3" fill="#1e293b"/>
+  <polyline points="696,76 696,264 450,264" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+
+  <text x="612" y="298" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a">(b) 有差系统</text>
+</svg>
     <div class="diagram-caption">原题图 3：无差自动调压系统 (a) 与有差自动调压系统 (b) 原理对比图</div>
   </div>
   
@@ -3133,61 +3262,97 @@
 
   <div class="orig-fig-box">
     <div class="orig-fig-badge">📌 原题原理示意图（热交换器水温复合控制系统）</div>
-    <svg viewBox="0 0 820 275" width="790" height="265" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="orig-u1-arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
-        </marker>
-      </defs>
-      <!-- 热交换器罐体 -->
-      <rect x="330" y="55" width="180" height="150" rx="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
-      <text x="420" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">热交换器</text>
-      <!-- 蒸汽加热盘管 -->
-      <path d="M 355,112 L 485,112 C 495,112 495,134 485,134 L 355,134 C 345,134 345,156 355,156 L 485,156" fill="none" stroke="#dc2626" stroke-width="3"/>
-      <text x="420" y="180" text-anchor="middle" font-size="11.5" fill="#b91c1c">蒸汽加热盘管</text>
+    <svg viewBox="0 0 760 315" width="740" height="306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图4 水温控制系统原理图">
+  <defs>
+    <marker id="orig-u1-arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1e293b"/>
+    </marker>
+    <pattern id="orig-u1-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="760" height="315" rx="8" fill="#ffffff"/>
 
-      <!-- 冷水入口 + 流量计 -->
-      <line x1="70" y1="185" x2="328" y2="185" stroke="#0284c7" stroke-width="3" marker-end="url(#orig-u1-arr4)"/>
-      <text x="108" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">冷水入口（扰动）</text>
-      <circle cx="205" cy="185" r="20" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-      <text x="205" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">流量计</text>
+  <!-- 热交换器带斜线剖面保温壳体 -->
+  <rect x="330" y="130" width="234" height="106" fill="url(#orig-u1-hatch)" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="344" y="142" width="206" height="82" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- 顶部出口管道开口处覆盖白色 -->
+  <rect x="546" y="144" width="20" height="14" fill="#ffffff"/>
+  <!-- 左侧冷水入口管道开口处覆盖白色 -->
+  <rect x="326" y="196" width="20" height="14" fill="#ffffff"/>
+  <!-- 顶部左侧蒸汽进入盘管开口 -->
+  <rect x="356" y="128" width="12" height="18" fill="#ffffff"/>
+  <!-- 底部右侧冷凝水排出开口 -->
+  <rect x="480" y="220" width="12" height="18" fill="#ffffff"/>
 
-      <!-- 蒸汽入口 + 蒸汽调节阀 -->
-      <line x1="70" y1="112" x2="352" y2="112" stroke="#dc2626" stroke-width="2.8" marker-end="url(#orig-u1-arr4)"/>
-      <text x="106" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">高压蒸汽</text>
-      <!-- 阀门符号 -->
-      <polygon points="220,98 220,126 244,112" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
-      <polygon points="268,98 268,126 244,112" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
-      <text x="244" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">蒸汽调节阀</text>
+  <!-- 冷水管道（底部左侧） -->
+  <line x1="56" y1="203" x2="104" y2="203" stroke="#1e293b" stroke-width="2" marker-end="url(#orig-u1-arr4)"/>
+  <text x="64" y="191" font-size="15" font-weight="600" fill="#0f172a">冷水</text>
+  <!-- 冷水手动阀（蝴蝶阀符号） -->
+  <line x1="104" y1="197" x2="148" y2="197" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="104" y1="209" x2="148" y2="209" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="148,193 148,213 166,203" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="184,193 184,213 166,203" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- 流量计上方管段 -->
+  <line x1="184" y1="197" x2="344" y2="197" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="184" y1="209" x2="344" y2="209" stroke="#1e293b" stroke-width="1.8"/>
 
-      <!-- 热水出口 + 测温元件 -->
-      <line x1="510" y1="100" x2="760" y2="100" stroke="#ea580c" stroke-width="3" marker-end="url(#orig-u1-arr4)"/>
-      <text x="720" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">出口热水</text>
-      <circle cx="620" cy="100" r="20" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
-      <text x="620" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">测温</text>
+  <!-- 流量计（文丘里节流引压 + 仪表方框与表盘） -->
+  <line x1="252" y1="209" x2="252" y2="232" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="274" y1="209" x2="274" y2="232" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="236" y="232" width="54" height="48" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="263" cy="256" r="15" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="263" y1="256" x2="272" y2="247" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="263" cy="256" r="2.2" fill="#1e293b"/>
+  <text x="263" y="299" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">流量计</text>
 
-      <!-- 冷凝水排出 -->
-      <line x1="485" y1="156" x2="552" y2="156" stroke="#94a3b8" stroke-width="2" marker-end="url(#orig-u1-arr4)"/>
-      <text x="558" y="160" font-size="11" fill="#64748b">冷凝水</text>
+  <!-- 蒸汽管道与蒸汽调节阀（左上） -->
+  <line x1="176" y1="100" x2="216" y2="100" stroke="#1e293b" stroke-width="2" marker-end="url(#orig-u1-arr4)"/>
+  <text x="192" y="88" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">蒸汽</text>
+  <line x1="216" y1="95" x2="246" y2="95" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="216" y1="105" x2="246" y2="105" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- 蒸汽调节阀（蝴蝶阀 + 顶部执行机构方框） -->
+  <polygon points="246,90 246,110 264,100" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <polygon points="282,90 282,110 264,100" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="264" y1="100" x2="264" y2="82" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="252" y="64" width="24" height="18" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
 
-      <!-- 温度控制器 + 给定水温输入 -->
-      <rect x="338" y="220" width="164" height="40" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-      <text x="420" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">温度控制器</text>
-      <line x1="420" y1="274" x2="420" y2="262" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#orig-u1-arr4)"/>
-      <text x="466" y="272" font-size="10.5" font-weight="700" fill="#1d4ed8">给定水温(期望)</text>
+  <!-- 蒸汽管道拐入热交换器并盘成三圈螺旋加热管 -->
+  <polyline points="282,95 367,95 367,168" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+  <polyline points="282,105 357,105 357,168" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- 螺旋盘管（三圈立体环） -->
+  <path d="M 362,168 C 362,216 402,216 402,182 C 402,150 384,150 384,182 C 384,216 428,216 428,182 C 428,150 410,150 410,182 C 410,216 454,216 454,182 C 454,150 436,150 436,182 C 436,216 486,216 486,192 L 486,250" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M 362,168 C 362,216 402,216 402,182 C 402,150 384,150 384,182 C 384,216 428,216 428,182 C 428,150 410,150 410,182 C 410,216 454,216 454,182 C 454,150 436,150 436,182 C 436,216 486,216 486,192 L 486,250" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
 
-      <!-- 反馈虚线：测温 -> 控制器 -->
-      <polyline points="620,120 620,240 504,240" fill="none" stroke="#15803d" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#orig-u1-arr4)"/>
-      <text x="692" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15803d">水温负反馈</text>
+  <!-- 热水出口管道（右上） -->
+  <line x1="546" y1="145" x2="646" y2="145" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="546" y1="157" x2="646" y2="157" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="600" y1="151" x2="660" y2="151" stroke="#1e293b" stroke-width="2" marker-end="url(#orig-u1-arr4)"/>
+  <text x="646" y="176" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">热水</text>
 
-      <!-- 顺馈虚线：流量计 -> 控制器 -->
-      <polyline points="205,205 205,240 336,240" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#orig-u1-arr4)"/>
-      <text x="270" y="232" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">流量顺馈</text>
+  <!-- 热交换器标注 -->
+  <text x="588" y="210" font-size="15" font-weight="600" fill="#0f172a">热交换器</text>
 
-      <!-- 控制输出 -> 调节阀本体 -->
-      <polyline points="370,220 370,210 244,210 244,128" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#orig-u1-arr4)"/>
-      <text x="292" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">控制指令</text>
-    </svg>
+  <!-- 温度控制器（右上） -->
+  <text x="586" y="26" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">温度控制器</text>
+  <rect x="560" y="34" width="52" height="46" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="586" cy="57" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="586" y1="57" x2="594" y2="49" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="586" cy="57" r="2.2" fill="#1e293b"/>
+
+  <!-- 温度测量探头（从温度控制器直下至热水出口管） -->
+  <line x1="586" y1="80" x2="586" y2="151" stroke="#1e293b" stroke-width="1.8"/>
+  <circle cx="586" cy="151" r="3" fill="#1e293b"/>
+  <text x="612" y="106" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">温度</text>
+  <text x="612" y="124" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">测量</text>
+
+  <!-- 控制输出线：温度控制器 -> 蒸汽调节阀执行机构 -->
+  <polyline points="560,57 264,57 264,64" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- 顺馈连线：流量计 -> 温度控制器（按流量顺馈） -->
+  <polyline points="290,260 692,260 692,57 612,57" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="530" y="280" text-anchor="middle" font-size="14.5" font-weight="600" fill="#0f172a">按流量顺馈</text>
+</svg>
     <div class="diagram-caption">原题图 4：热交换器水温复合控制系统物理原理示意图</div>
   </div>
   
