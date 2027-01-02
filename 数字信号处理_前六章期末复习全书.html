@@ -2038,23 +2038,24 @@ footer {
             $r_x[3]=1\cdot 4=4$。由偶对称性 $r_x[-n]=r_x[n]$ 得：
             $$r_x[n] = \{4,\; 11,\; 20,\; \underset{\uparrow}{30},\; 20,\; 11,\; 4\} \quad (n=-3,\dots,3)$$
           </li>
-          <li><strong>互相关</strong>（按标准卷积/MATLAB <code>xcorr</code> 定义 $r_{xy}[n]=\sum_k x[k]y[k-n]=x[n]*y[-n]$）：
-            先反折得 $y[-k]=\{3,-2,1,-1\}\;(k=-3,-2,-1,0)$，再与 $x[k]=\{1,2,3,4\}$ <strong>做线性卷积（竖式相乘）</strong>（等价于 $y[k]$ 不反折直接平移 $y[k-n]$ 与 $x[k]$ 逐点相乘求和）：
+          <li><strong>互相关</strong>（严格按陈后金《数字信号处理》第三版课本定义 $r_{xy}[n]=\sum_{k=-\infty}^{\infty} x[k]y[k+n]$，$r_{yx}[n]=\sum_{k=-\infty}^{\infty} y[k]x[k+n]=r_{xy}[-n]$）：
+            将 $y[k]$ 相对 $x[k]$ 左移 $n$ 位后与 $x[k]$ 逐点相乘求和（等价于将 $x[-k]$ 与 $y[k]$ 做线性卷积）：
             <div class="table-wrap">
               <table>
                 <thead><tr><th>$n$</th><th>$-3$</th><th>$-2$</th><th>$-1$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th></tr></thead>
                 <tbody>
-                  <tr><td>$r_{xy}[n]=\sum x[k]y[k-n]$</td><td>$1\cdot 3=\mathbf{3}$</td><td>$1(-2)+2(3)=\mathbf{4}$</td><td>$1(1)+2(-2)+3(3)=\mathbf{6}$</td><td>$-1+2-6+12=\mathbf{7}$</td><td>$2(-1)+3(1)+4(-2)=\mathbf{-7}$</td><td>$3(-1)+4(1)=\mathbf{1}$</td><td>$4(-1)=\mathbf{-4}$</td></tr>
-                  <tr><td>$r_{yx}[n]=r_{xy}[-n]$</td><td>$\mathbf{-4}$</td><td>$\mathbf{1}$</td><td>$\mathbf{-7}$</td><td>$\mathbf{7}$</td><td>$\mathbf{6}$</td><td>$\mathbf{4}$</td><td>$\mathbf{3}$</td></tr>
+                  <tr><td>$r_{xy}[n]=\sum x[k]y[k+n]$</td><td>$4(-1)=\mathbf{-4}$</td><td>$3(-1)+4(1)=\mathbf{1}$</td><td>$2(-1)+3(1)+4(-2)=\mathbf{-7}$</td><td>$-1+2-6+12=\mathbf{7}$</td><td>$1(1)+2(-2)+3(3)=\mathbf{6}$</td><td>$1(-2)+2(3)=\mathbf{4}$</td><td>$1\cdot 3=\mathbf{3}$</td></tr>
+                  <tr><td>$r_{yx}[n]=r_{xy}[-n]$</td><td>$\mathbf{3}$</td><td>$\mathbf{4}$</td><td>$\mathbf{6}$</td><td>$\mathbf{7}$</td><td>$\mathbf{-7}$</td><td>$\mathbf{1}$</td><td>$\mathbf{-4}$</td></tr>
                 </tbody>
               </table>
             </div>
           </li>
         </ul>
       </div>
-      <div class="callout warn">
-        <strong class="title">⚠️ 教材记号核对提醒（必看）</strong>
-        陈后金《数字信号处理》（第三版）正文将互相关定义为 $r_{xy}[n]=\sum_k x[k]y[k+n]$（与上式及 MATLAB <code>xcorr</code> 的 $y[k-n]$ 恰好时间反折），采用教材 $+n$ 定义时只需将上表中的 $r_{xy}[n]$ 与 $r_{yx}[n]$ <strong>相互对调</strong>即可！考场作答务必先在首行写明所用定义式。
+      <div class="callout result">
+        <strong class="title">课本标准答案（$+n$ 定义）</strong>
+        $r_{xy}[n]=\{-4,\;1,\;-7,\;\underset{\uparrow}{7},\;6,\;4,\;3\}$，$r_{yx}[n]=\{3,\;4,\;6,\;\underset{\uparrow}{7},\;-7,\;1,\;-4\}$（$n=-3,\dots,3$）。<br/>
+        <span style="font-size:0.86rem;color:var(--muted);">注：若改用 MATLAB <code>xcorr</code> 的 $y[k-n]$ 定义，两序列恰好互换，卷面首行写明所用定义式即可。</span>
       </div>
       <div class="step-block">
         <span class="step-label">(2) 与 (3) 理论分析</span>
@@ -2163,9 +2164,10 @@ footer {
     </div>
     <div class="solution-section">
       <div class="step-block">
-        <p style="margin:0;">箭头在 $1$ 处，即 $x_1[-1]=0.5,\; x_1[0]=1,\; x_1[1]=0.5$：</p>
+        <p style="margin:0;"><strong>第 1 步（确定样点下标）</strong>：箭头在 $1$ 处，即 $x_1[-1]=0.5,\; x_1[0]=1,\; x_1[1]=0.5$。</p>
+        <p style="margin:4px 0 0;"><strong>第 2 步（代入课本 DTFT 定义式并由欧拉公式化简）</strong>：</p>
         <div class="math-scroll">
-          $$X_1(e^{j\Omega}) = 0.5e^{j\Omega} + 1 + 0.5e^{-j\Omega} = 1 + \cos\Omega$$
+          $$X_1(e^{j\Omega}) = \sum_{k=-\infty}^{\infty} x_1[k]e^{-j\Omega k} = 0.5e^{j\Omega} + 1\cdot e^{0} + 0.5e^{-j\Omega} = 1 + \frac{e^{j\Omega}+e^{-j\Omega}}{2} = 1 + \cos\Omega$$
         </div>
         <p style="margin:4px 0 0;">因 $1+\cos\Omega \ge 0$ 恒成立，故幅度谱 $|X_1(e^{j\Omega})|=1+\cos\Omega$，相位谱 $\varphi_1(\Omega)=0$（零相位），周期为 $2\pi$。</p>
       </div>
@@ -2852,6 +2854,8 @@ footer {
     </div>
     <div class="solution-section">
       <div class="step-block">
+        <span class="step-label">课本标准四步法（周期延拓 → 反折 → 右移 3 位 → 取主值区间 $R_5[k]$）</span>
+        <p style="margin:0 0 6px;">等价于直接按模 $5$ 序号 $(3-k)_5$ 逐点查表：</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>$k$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
@@ -2928,7 +2932,8 @@ footer {
         </div>
       </div>
       <div class="step-block">
-        <span class="step-label">(2)～(4) 卷绕折叠法秒得各循环卷积</span>
+        <span class="step-label">(2)～(4) 由课本“线性卷积周期延拓取主值”定理求各点数循环卷积</span>
+        <p style="margin:0 0 6px;">依据陈后金第三版课本定理：$y_c[k] = \left(\sum_{r=-\infty}^{\infty} y_L[k+rN]\right)R_N[k]$（超出主值区间 $0\sim N-1$ 的尾部点向前卷绕 $N$ 位叠加）：</p>
         <ul>
           <li><strong>(2) $N=6$</strong>（$&lt;7$，发生混叠）：$y_L[6]=-2$ 卷绕叠加到 $k=0$ 处，故 $y_{1c}[0]=-15+(-2)=\mathbf{-17}$，其余不变：
             $$y_{1c}[k] = \{-17,\; 14,\; -9,\; 17,\; -14,\; 9\}$$
@@ -3436,7 +3441,11 @@ footer {
         <div class="diagram-caption">图 3-2 $N=8$ 基 2 DIT-FFT 完整信号流图（每级下支路先乘旋转因子 $W_8^r$ 再分支加减，虚线支路表示乘以 $-1$）</div>
       </div>
       <div class="step-block">
-        <span class="step-label">第 3 级关键复数计算过程展示</span>
+        <span class="step-label">按课本 3 级基 2 DIT-FFT 逐级演算（输入倒位序 → 第 1、2、3 级蝶形）</span>
+        <p style="margin:0 0 6px;"><strong>① 码位倒置输入</strong>：按 $\{0,4,2,6,1,5,3,7\}$ 重排输入得 $\{1,0;\; 2,0;\; 2,0;\; 1,0\}$；</p>
+        <p style="margin:0 0 6px;"><strong>② 第 1 级（4 组 2 点蝶形，$W_8^0=1$）</strong>：得 $\{1,1;\; 2,2;\; 2,2;\; 1,1\}$；</p>
+        <p style="margin:0 0 6px;"><strong>③ 第 2 级（2 组 4 点蝶形，$W_8^0=1,\; W_8^2=-j$）</strong>：上半组 $\{3,\; 1-2j,\; -1,\; 1+2j\}$；下半组 $\{3,\; 2-j,\; 1,\; 2+j\}$；</p>
+        <p style="margin:0 0 4px;"><strong>④ 第 3 级（1 组 8 点蝶形）</strong>：$X[0]=3+3=\mathbf{6}$，$X[4]=3-3=\mathbf{0}$，其余复数蝶形如下：</p>
         <ul>
           <li>$W_8^1(2-j) = \frac{\sqrt{2}}{2}(1-j)(2-j) = \frac{\sqrt{2}}{2}(1-3j) \approx 0.7071 - j2.1213$，故：
             $X[1] = (1-2j) + (0.7071-j2.1213) = \mathbf{1.7071 - j4.1213}$；
@@ -3543,9 +3552,17 @@ footer {
         </svg>
         <div class="diagram-caption">图 3-4 $N=4$ 基 2 DIF-FFT 信号流图（虚线表示减法支路乘以 $-1$，减法汇合后再乘旋转因子 $W_4^r$；自然序结果为 $X[m]=\{6,0,-2,0\}$）</div>
       </div>
+      <div class="step-block">
+        <span class="step-label">按课本 2 级基 2 DIF-FFT 逐级演算（自然序输入 → 先加减后乘 $W_4^r$ → 倒位序输出）</span>
+        <ol style="margin:4px 0 0; padding-left:20px;">
+          <li><strong>自然序输入</strong>：$x[0]=1,\; x[1]=2,\; x[2]=1,\; x[3]=2$；</li>
+          <li><strong>第 1 级（先加减，再对减法支路乘 $W_4^0=1,\; W_4^1=-j$）</strong>：$g[0]=1+1=2,\; g[1]=2+2=4,\; g[2]=(1-1)\cdot 1=0,\; g[3]=(2-2)(-j)=0$；</li>
+          <li><strong>第 2 级（2 点蝶形，输出为倒位序 $X[0],X[2],X[1],X[3]$）</strong>：$X[0]=2+4=6,\; X[2]=2-4=-2,\; X[1]=0+0=0,\; X[3]=0-0=0$。</li>
+        </ol>
+      </div>
       <div class="callout result">
         <strong class="title">最终答案</strong>
-        按自然顺序排列得：$X[m] = \{6,\; 0,\; -2,\; 0\}$。
+        按自然顺序重排得：$X[m] = \{6,\; 0,\; -2,\; 0\}$。
       </div>
     </div>
   </article>
@@ -3765,7 +3782,8 @@ footer {
       </div>
       <div class="step-block">
         <span class="step-label">第 2 步：输出取共轭并除以 $N=4$</span>
-        <p style="margin:0;">（注：第 2 级中 $W_4^1\cdot 2 = -2j$，故 $Y[1]=-4j+(-2j)=-6j$，$Y[3]=-4j-(-2j)=-2j$。）</p>
+        <p style="margin:0 0 4px;"><strong>第 1 级蝶形（$W_4^0=1$）</strong>：上半组 $(-2j+2j,\; -2j-2j)=(0,\; -4j)$；下半组 $(1+(-1),\; 1-(-1))=(0,\; 2)$。</p>
+        <p style="margin:0;"><strong>第 2 级蝶形（$W_4^0=1,\; W_4^1=-j$）</strong>：$Y[0]=0,\; Y[2]=0$；因 $W_4^1\cdot 2 = -2j$，得 $Y[1]=-4j+(-2j)=-6j$，$Y[3]=-4j-(-2j)=-2j$。</p>
         <div class="math-scroll">
           $$x[k] = \frac{1}{4}\bigl(\{0,\; -6j,\; 0,\; -2j\}\bigr)^* = \frac{1}{4}\{0,\; 6j,\; 0,\; 2j\} = \{0,\; 1.5j,\; 0,\; 0.5j\}$$
         </div>
@@ -5188,8 +5206,10 @@ footer {
         <div class="diagram-caption">题 6-2 图（两全极点二阶节级联）</div>
       </div>
       <div class="step-block">
+        <span class="step-label">课本流图分析步骤：设中间节点 $W(z)$ → 分段求子系统函数 → 级联相乘 → 反变换写差分方程</span>
+        <p style="margin:0 0 6px;">设前后两级二阶节连接节点信号为 $W(z)$，由流图列写节点方程 $W(z)=X(z)+3z^{-1}W(z)+z^{-2}W(z)$ 及 $Y(z)=W(z)+z^{-1}Y(z)+2z^{-2}Y(z)$，得：</p>
         <div class="math-scroll">
-          $$H_1(z) = \frac{1}{1 - 3z^{-1} - z^{-2}}, \qquad H_2(z) = \frac{1}{1 - z^{-1} - 2z^{-2}}$$
+          $$H_1(z) = \frac{W(z)}{X(z)} = \frac{1}{1 - 3z^{-1} - z^{-2}}, \qquad H_2(z) = \frac{Y(z)}{W(z)} = \frac{1}{1 - z^{-1} - 2z^{-2}}$$
           $$H(z) = H_1(z)H_2(z) = \frac{1}{(1 - 3z^{-1} - z^{-2})(1 - z^{-1} - 2z^{-2})} = \frac{1}{1 - 4z^{-1} + 7z^{-3} + 2z^{-4}}$$
         </div>
         <p style="margin:4px 0 0; font-size:0.86rem; color:var(--muted);">注：展开时 $z^{-2}$ 系数为 $-2+3-1=0$，恰好抵消！</p>
